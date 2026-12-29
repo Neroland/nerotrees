@@ -37,6 +37,14 @@ public final class NeroTreesConfig {
             "catchUpDays", 7, 0, 100, true,
             "how many days a tree makes up for when its part of the world was not loaded");
 
+    private static final ConfigValue<Integer> WILD = SCHEMA.intRange(
+            "wildTreeOneInChunks", 6, 0, 1_000, true,
+            "how rare living trees are in new forest chunks: about one in this many (0 = none). Only new parts of the "
+                    + "world change");
+    private static final ConfigValue<Boolean> LEAF_GIFTS = SCHEMA.bool(
+            "ordinaryLeafGifts", true, true,
+            "small gifts from the leaves of ordinary trees, such as more apples from oak; false turns all of them off");
+
     private NeroTreesConfig() {
     }
 
@@ -59,6 +67,15 @@ public final class NeroTreesConfig {
 
     public static long catchUpTicks() {
         return CATCH_UP.get() * 24_000L;
+    }
+
+    /** New forest chunks for each wild tree; 0 is none. */
+    public static int wildTreeOneIn() {
+        return WILD.get();
+    }
+
+    public static boolean leafGifts() {
+        return LEAF_GIFTS.get();
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

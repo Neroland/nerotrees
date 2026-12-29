@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerospace:nyxara",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyxara_dayside",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyxara_nightside",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyxara_twilight_band",
+      "required": false
+    },
+    {
+      "id": "nerospace:terraformed_nyxara_hydrated",
+      "required": false
+    },
+    {
+      "id": "nerospace:terraformed_nyxara_rooted",
+      "required": false
+    },
+    {
+      "id": "nerospace:terraformed_nyxara_living",
+      "required": false
+    }
+  ]
+}

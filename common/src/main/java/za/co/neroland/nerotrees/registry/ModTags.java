@@ -19,6 +19,9 @@ public final class ModTags {
     /** Every block of every living tree. */
     public static final TagKey<Block> LIVING = block("living");
 
+    /** Ore a wild tree stands over. */
+    public static final TagKey<Block> SHOWS_ORE = block("shows_ore");
+
     private ModTags() {
     }
 
