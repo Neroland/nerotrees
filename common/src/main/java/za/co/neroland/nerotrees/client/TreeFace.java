@@ -26,7 +26,7 @@ import za.co.neroland.nerotrees.species.Species;
 final class TreeFace {
 
     private static final Identifier PICTURE = Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "textures/entity/face.png");
-    /** Up to here every frame, up to the next every tick, then every fourth tick and without the small things. */
+    /** Up to here every frame, then every other tick, then every fourth and without the small things. */
     private static final double CLOSE = 9;
     private static final double FINE = 24;
     private static final double FAR = 56;
@@ -68,11 +68,13 @@ final class TreeFace {
         double cz = camera.z - at.z();
         float lx = (float) (cx * cos - cz * sin) - skin.side();
         float lz = (float) (cx * sin + cz * cos);
-        if (lz > 0) {
+        if (lz > 0 || !HeartRenderer.Cone.now(Minecraft.getInstance()).sees(-cx, -cy, -cz, skin.size() * 3 + 1.5)) {
             return;
         }
-        double every = tree.away() < CLOSE ? 0 : tree.away() < FINE ? 1 : 4;
-        if (ticks - made >= every || ticks < made || every == 0) {
+        double every = tree.away() < CLOSE ? 0 : tree.away() < FINE ? 2 : 4;
+        // Not all faces in the same frame.
+        int turn = tree.heart().getBlockPos().hashCode() & 3;
+        if (every == 0 || ticks < made || Math.floor((ticks + turn) / every) != Math.floor((made + turn) / every)) {
             made = ticks;
             if (!carved) {
                 live(tree, level, ticks, at, skin, looks);

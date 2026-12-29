@@ -96,12 +96,32 @@ public final class HeartRenderer implements BlockEntityRenderer<HeartBlockEntity
         if (far <= radius) {
             return true;
         }
-        Vec3 look = mc.player.getViewVector(1);
-        double angle = Math.acos(Math.max(-1, Math.min(1, (look.x * x + look.y * y + look.z * z) / far)));
-        double half = Math.toRadians(mc.options.fov().get() / 2.0 + 6);
-        double wide = (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
-        // To the corners of the screen.
-        return angle < Math.atan(Math.tan(half) * Math.sqrt(1 + wide * wide)) + Math.asin(radius / far);
+        return Cone.now(mc).sees(x, y, z, radius);
+    }
+
+    /** What the screen shows, out to its corners and a little further, as a cone around where the player looks. */
+    record Cone(Vec3 look, double cos, double sin) {
+
+        /** Sees everything: from outside the player, nobody knows where the camera looks. */
+        private static final Cone ALL = new Cone(Vec3.ZERO, 0, 1);
+
+        static Cone now(Minecraft mc) {
+            if (mc.player == null || !mc.options.getCameraType().isFirstPerson()) {
+                return ALL;
+            }
+            double half = Math.toRadians(mc.options.fov().get() / 2.0 + 6);
+            double wide = (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
+            double tan = Math.tan(half) * Math.sqrt(1 + wide * wide);
+            double cos = 1 / Math.sqrt(1 + tan * tan);
+            return new Cone(mc.player.getViewVector(1), cos, tan * cos);
+        }
+
+        /** Whether any of a ball can be seen; its middle as the camera sees it. */
+        boolean sees(double x, double y, double z, double radius) {
+            double along = look.x * x + look.y * y + look.z * z;
+            double beside = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
+            return beside * cos - along * sin <= radius;
+        }
     }
 
     @Override
@@ -121,6 +141,7 @@ public final class HeartRenderer implements BlockEntityRenderer<HeartBlockEntity
         state.tree = null;
         if (tree != null && tree.frame(camera, now, ClientTrees.reach(), TreeSettings.reducedMotion(), rain)) {
             state.tree = tree;
+            ClientTrees.want(tree.wants());
             tree.canvas.clear();
             for (TreeLayer layer : ClientTrees.layers()) {
                 try {

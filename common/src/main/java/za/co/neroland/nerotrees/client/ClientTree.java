@@ -1,5 +1,6 @@
 package za.co.neroland.nerotrees.client;
 
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -7,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -14,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
+import za.co.neroland.nerotrees.client.mesh.Detail;
 import za.co.neroland.nerotrees.client.mesh.Sway;
 import za.co.neroland.nerotrees.client.mesh.SwayMesh;
 import za.co.neroland.nerotrees.grow.Grower;
@@ -28,6 +31,9 @@ public final class ClientTree {
 
     private static final int LIGHT_EVERY = 60;
     private static final int LOOKS_EVERY = 200;
+    /** Beyond this the leaves only move every other frame. */
+    private static final double CALM = 24;
+    private static final int CORNER = 6;
 
     private record Made(Dress dress, int shown, Plan plan, SwayMesh mesh) {
     }
@@ -36,16 +42,25 @@ public final class ClientTree {
     private final int offset;
     final Canvas canvas = new Canvas();
     final TreeFace face = new TreeFace();
+    private final MoodSigns signs = new MoodSigns();
     private Vec3 camera = Vec3.ZERO;
     private @Nullable Made made;
     private @Nullable CompletableFuture<Made> making;
-    private float[] places = new float[0];
     private float[] swings = new float[0];
     private int[] light = new int[0];
-    private boolean[] gone = new boolean[0];
+    /** Which quads are drawn at all, and of each corner of those where it is, how far it swings and its picture. */
+    private int[] seen = new int[0];
+    private int drawn;
+    private float[] ready = new float[0];
+    private TextureAtlasSprite[] sprites = new TextureAtlasSprite[0];
+    private boolean stale;
     private double away;
-    private float near;
-    private float far;
+    private float share;
+    /** Which pivots have anything on the screen, and how far what belongs to them reaches. */
+    private boolean[] hidden = new boolean[0];
+    private float[] reaches = new float[0];
+    private int swung;
+    private int wants;
 
     ClientTree(HeartBlockEntity heart) {
         this.heart = heart;
@@ -107,7 +122,12 @@ public final class ClientTree {
     }
 
     int quads() {
-        return made == null ? 0 : (int) (made.mesh.quads() * (near > 0 ? 1 : 0.5F));
+        return made == null ? 0 : Detail.count(share, drawn);
+    }
+
+    /** What it would draw if it stood alone. */
+    int wants() {
+        return wants;
     }
 
     /** Once a tick. */
@@ -121,7 +141,9 @@ public final class ClientTree {
                 made = next;
                 swings = new float[next.mesh.pivots().length];
                 light = new int[next.mesh.pivots().length / 3];
-                gone = new boolean[next.mesh.quads()];
+                seen = new int[next.mesh.quads()];
+                drawn = 0;
+                swung = 0;
                 pictures(next.mesh);
                 light(level);
                 look(level);
@@ -142,6 +164,7 @@ public final class ClientTree {
             if ((time + offset) % LOOKS_EVERY == 0) {
                 look(level);
             }
+            signs.tick(this, level, level.getRandom());
         }
     }
 
@@ -153,16 +176,38 @@ public final class ClientTree {
     }
 
     private void pictures(SwayMesh mesh) {
-        TextureAtlasSprite[] sprites = mesh.pictures().stream().map(picture -> Leaves.sprite(made().dress, picture))
+        sprites = mesh.pictures().stream().map(picture -> Leaves.sprite(made().dress, picture))
                 .toArray(TextureAtlasSprite[]::new);
+        stale = true;
+    }
+
+    /** Puts everything a frame needs next to each other, in the order it is drawn in. */
+    private void prepare(SwayMesh mesh) {
+        stale = false;
         float[] corners = mesh.corners();
-        places = new float[mesh.quads() * 8];
-        for (int i = 0; i < mesh.quads() * 4; i++) {
-            TextureAtlasSprite sprite = sprites[mesh.picture(i / 4)];
-            float u = corners[i * SwayMesh.CORNER + 3];
-            float v = corners[i * SwayMesh.CORNER + 4];
-            places[i * 2] = sprite.getU0() + (sprite.getU1() - sprite.getU0()) * u;
-            places[i * 2 + 1] = sprite.getV0() + (sprite.getV1() - sprite.getV0()) * v;
+        float[] anchors = mesh.anchors();
+        ready = new float[drawn * 4 * CORNER];
+        float[] pivots = mesh.pivots();
+        hidden = new boolean[pivots.length / 3];
+        reaches = new float[hidden.length];
+        for (int i = 0, to = 0; i < drawn; i++) {
+            int quad = seen[i];
+            TextureAtlasSprite sprite = sprites[mesh.picture(quad)];
+            int pivot = mesh.pivot(quad);
+            float px = anchors[quad * 3] - pivots[pivot * 3];
+            float py = anchors[quad * 3 + 1] - pivots[pivot * 3 + 1];
+            float pz = anchors[quad * 3 + 2] - pivots[pivot * 3 + 2];
+            // A strand hangs down up to four blocks from its anchor.
+            float size = mesh.pictures().get(mesh.picture(quad)).strand() ? 5 : 1.6F;
+            reaches[pivot] = Math.max(reaches[pivot], (float) Math.sqrt(px * px + py * py + pz * pz) + size);
+            for (int from = quad * 4 * SwayMesh.CORNER; from < (quad + 1) * 4 * SwayMesh.CORNER; from += SwayMesh.CORNER) {
+                ready[to++] = anchors[quad * 3] + corners[from];
+                ready[to++] = anchors[quad * 3 + 1] + corners[from + 1];
+                ready[to++] = anchors[quad * 3 + 2] + corners[from + 2];
+                ready[to++] = corners[from + 5];
+                ready[to++] = sprite.getU0() + (sprite.getU1() - sprite.getU0()) * corners[from + 3];
+                ready[to++] = sprite.getV0() + (sprite.getV1() - sprite.getV0()) * corners[from + 4];
+            }
         }
     }
 
@@ -191,14 +236,18 @@ public final class ClientTree {
         Made now = made();
         int last = Integer.MIN_VALUE;
         boolean there = false;
-        for (int i = 0; i < gone.length; i++) {
+        drawn = 0;
+        for (int i = 0; i < now.mesh.quads(); i++) {
             int cell = now.mesh.cell(i);
             if (cell != last) {
                 last = cell;
                 there = now.dress.isGreen(level.getBlockState(heart.posOf(cell)));
             }
-            gone[i] = !there;
+            if (there) {
+                seen[drawn++] = i;
+            }
         }
+        stale = true;
     }
 
     /** Works out how much of it is seen from {@code camera}. @return false for nothing */
@@ -215,13 +264,38 @@ public final class ClientTree {
         double z = pos.getZ() + 0.5 - camera.z;
         double radius = radius();
         away = Math.max(0, Math.sqrt(x * x + y * y + z * z) - radius);
-        far = fade(away, ClientTrees.FAR * reach, 10);
-        near = fade(away, ClientTrees.NEAR * reach, 6);
-        if (far <= 0) {
+        share = Detail.share(away, reach);
+        if (share <= 0) {
             return false;
         }
-        Sway.at(now.mesh.pivots(), pos.getX(), pos.getZ(), ticks, still ? Sway.Manner.STILL : manner(rain), swings);
+        wants = Detail.count(share, drawn);
+        share = Detail.crowded(share, away, ClientTrees.wanted());
+        if (!TreeSettings.leaves()) {
+            return true;
+        }
+        if (stale) {
+            prepare(now.mesh);
+        }
+        if (away < CALM) {
+            hide(now.mesh.pivots());
+        } else {
+            Arrays.fill(hidden, false);
+        }
+        // Trees further away take turns, and nobody can tell from there.
+        if (away < CALM || swung == 0 || (swung + offset & 1) == 0) {
+            Sway.at(now.mesh.pivots(), pos.getX(), pos.getZ(), ticks, still ? Sway.Manner.STILL : manner(rain), swings);
+        }
+        swung++;
         return true;
+    }
+
+    /** Somebody in or below a crown sees only some of its limbs. */
+    private void hide(float[] pivots) {
+        HeartRenderer.Cone cone = HeartRenderer.Cone.now(Minecraft.getInstance());
+        for (int i = 0; i < hidden.length; i++) {
+            hidden[i] = !cone.sees(pivots[i * 3] - camera.x, pivots[i * 3 + 1] - camera.y, pivots[i * 3 + 2] - camera.z,
+                    reaches[i]);
+        }
     }
 
     /** Of a ball around the crown. */
@@ -233,10 +307,6 @@ public final class ClientTree {
     double middle() {
         Made now = made;
         return now == null ? 0 : now.plan.height() * 0.6;
-    }
-
-    private static float fade(double away, float most, float over) {
-        return (float) Math.max(0, Math.min(1, (most - away) / over));
     }
 
     private Sway.Manner manner(boolean rain) {
@@ -254,49 +324,53 @@ public final class ClientTree {
     }
 
     boolean sways() {
-        return made != null && made.mesh.quads() > 0;
+        return drawn > 0 && TreeSettings.leaves();
     }
 
     /** Called when the frame is drawn, with the middle of the Heart as the middle of {@code m}. */
     void write(Matrix4f m, float nx, float ny, float nz, VertexConsumer out) {
         SwayMesh mesh = made().mesh;
-        float[] anchors = mesh.anchors();
         float[] corners = mesh.corners();
-        float m00 = m.m00();
-        float m01 = m.m01();
-        float m02 = m.m02();
-        float m10 = m.m10();
-        float m11 = m.m11();
-        float m12 = m.m12();
-        float m20 = m.m20();
-        float m21 = m.m21();
-        float m22 = m.m22();
-        float m30 = m.m30();
-        float m31 = m.m31();
-        float m32 = m.m32();
-        int half = mesh.quads() / 2;
-        int count = near > 0 ? mesh.quads() : half;
-        for (int quad = 0; quad < count; quad++) {
-            if (gone[quad]) {
+        float[] from = ready;
+        // On most versions the pose only moves the tree; then there is nothing to turn.
+        boolean moves = (m.properties() & Matrix4f.PROPERTY_TRANSLATION) != 0;
+        float dx = m.m30();
+        float dy = m.m31();
+        float dz = m.m32();
+        int count = Math.min(Detail.count(share, drawn), from.length / (4 * CORNER));
+        int whole = Detail.whole(share, drawn);
+        float grown = Detail.grown(share) - 1;
+        for (int i = 0; i < count; i++) {
+            int quad = seen[i];
+            int pivot = mesh.pivot(quad);
+            if (hidden[pivot]) {
                 continue;
             }
-            float size = quad < half ? far : near;
-            int pivot = mesh.pivot(quad);
             int shade = mesh.shade(quad);
+            int lit = light[pivot];
             float sx = swings[pivot * 3];
             float sy = swings[pivot * 3 + 1];
             float sz = swings[pivot * 3 + 2];
-            float ax = anchors[quad * 3];
-            float ay = anchors[quad * 3 + 1];
-            float az = anchors[quad * 3 + 2];
-            for (int i = quad * 4, c = i * SwayMesh.CORNER; i < quad * 4 + 4; i++, c += SwayMesh.CORNER) {
-                float swings = corners[c + 5];
-                float x = ax + corners[c] * size + sx * swings;
-                float y = ay + corners[c + 1] * size + sy * swings;
-                float z = az + corners[c + 2] * size + sz * swings;
-                Vertices.put(out, m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31,
-                        m02 * x + m12 * y + m22 * z + m32, shade, places[i * 2], places[i * 2 + 1], light[pivot],
-                        OverlayTexture.NO_OVERLAY, nx, ny, nz);
+            float more = i < whole ? grown : (1 + grown) * (count - i) / (count - whole + 1) - 1;
+            int c = quad * 4 * SwayMesh.CORNER;
+            for (int at = i * 4 * CORNER, end = at + 4 * CORNER; at < end; at += CORNER, c += SwayMesh.CORNER) {
+                float swing = from[at + 3];
+                float x = from[at] + sx * swing;
+                float y = from[at + 1] + sy * swing;
+                float z = from[at + 2] + sz * swing;
+                if (more != 0) {
+                    x += corners[c] * more;
+                    y += corners[c + 1] * more;
+                    z += corners[c + 2] * more;
+                }
+                if (moves) {
+                    Vertices.put(out, x + dx, y + dy, z + dz, shade, from[at + 4], from[at + 5], lit,
+                            OverlayTexture.NO_OVERLAY, nx, ny, nz);
+                } else {
+                    Vertices.put(out, m.m00() * x + m.m10() * y + m.m20() * z + dx,
+                            m.m01() * x + m.m11() * y + m.m21() * z + dy, m.m02() * x + m.m12() * y + m.m22() * z + dz,
+                            shade, from[at + 4], from[at + 5], lit, OverlayTexture.NO_OVERLAY, nx, ny, nz);
+                }
             }
         }
     }

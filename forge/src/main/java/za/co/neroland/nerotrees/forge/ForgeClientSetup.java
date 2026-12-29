@@ -9,12 +9,14 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 //?} else {
 /*import net.minecraftforge.client.event.EntityRenderersEvent;
 *///?}
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import za.co.neroland.nerotrees.client.HeartRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
+import za.co.neroland.nerotrees.client.screen.SettingsScreen;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 
 /**
@@ -29,6 +31,13 @@ final class ForgeClientSetup {
 
     static void init(FMLJavaModLoadingContext context) {
         TreeClient.init();
+        // The mod list opens the settings screen.
+        //? if >=1.20.5 {
+        context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+        //?} else {
+        /*net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+        *///?}
+                () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> new SettingsScreen(parent)));
         //? if >=1.21.6 {
         RegisterClientCommandsEvent.BUS.addListener(event -> TreeClient.commands(event.getDispatcher()));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> TreeClient.tick());

@@ -12,7 +12,7 @@ LANG = {
     "nerotrees.command.planted": "Planted a %s (%s)",
     "nerotrees.command.info": "%s, %s, day %s. Grown: %s%%. Mood: %s. Water: %s. Wounds: %s.",
     "nerotrees.client.timing": "Living trees: %s ms a frame. Drawn: %s trees, %s corners. Frames a second: %s.",
-    "nerotrees.client.settings": "Reduced motion: %s. Faces: %s. Distance: %s%%.",
+    "nerotrees.client.settings": "Reduced motion: %s. Leaves: %s. Faces: %s. Distance: %s%%.",
     "nerotrees.client.on": "on",
     "nerotrees.client.off": "off",
     "nerotrees.stage.seed": "Seed",

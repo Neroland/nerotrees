@@ -73,6 +73,12 @@ public final class Diary {
         }
     }
 
+    /** Takes over what somebody else wrote. */
+    public void fill(List<Entry> from) {
+        entries.clear();
+        entries.addAll(from.subList(Math.max(0, from.size() - MOST), from.size()));
+    }
+
     public int count(Event event) {
         int out = 0;
         for (Entry entry : entries) {

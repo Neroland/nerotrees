@@ -16,6 +16,7 @@ import za.co.neroland.nerotrees.network.TreeNetwork;
 import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModCreativeTab;
 import za.co.neroland.nerotrees.registry.ModDataComponents;
+import za.co.neroland.nerotrees.registry.content.RingContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
@@ -53,6 +54,7 @@ public final class NeroTreesCommon {
         //    blocks before its block entities and items); the creative tab stays last.
         ModDataComponents.init();
         SpeciesContent.init();
+        RingContent.init();
         ModCreativeTab.init();
         Groves.init();
 
