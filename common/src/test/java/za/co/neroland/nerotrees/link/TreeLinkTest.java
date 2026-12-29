@@ -37,7 +37,8 @@ class TreeLinkTest {
 
     @Test
     void neverAPlaceOrAPlayer() {
-        String text = link.snapshot(Forests.OWNER, "groves", Map.of()).toString();
+        String text = link.snapshot(Forests.OWNER, "groves", Map.of()).toString()
+                .replace(GroveHandles.of(7), "handle"); // a handle is random and may hold any digits
         assertFalse(text.contains(Forests.OWNER.toString()));
         assertFalse(text.contains("overworld"));
         assertFalse(text.contains("64"));
