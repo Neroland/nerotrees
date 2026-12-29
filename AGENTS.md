@@ -9,7 +9,7 @@ Vanilla trees are never replaced.
 
 **Status: 1.0.0-alpha.1** (`mod_version`; Core pin 1.40.0): twelve species that grow
 from a seed to an elder, each with its own wood, leaves, strands and Heart, and leaves that sway around the nearest trees.
-Telemetry is opt-out and has the placeholder DSN, so nothing is sent.
+Telemetry is opt-out and goes to the NeroTrees Sentry project (EU).
 
 Rules of the tree code:
 
@@ -48,7 +48,7 @@ Common packages so far:
 | `platform` | `PlatformInfo` (loader facts), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
 | `network` | `TreeNetwork` (channel `nerotrees:main`, payloads declared once, loaders register them: `SpeciesPayload`), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
 | `config` | `NeroTreesConfig` (Core `ConfigSchema`, file `config/nerotrees.properties`: `telemetryEnabled`, and the server keys `growthSpeedPercent`, `growthBlocksPerTick`, `catchUpDays`) |
-| `telemetry` | `NeroTreesTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender` (feeds Core's `RegistrationKnockOn`), `ForeignMixinFailure` |
+| `telemetry` | `NeroTreesTelemetry` (opt-out Sentry, EU DSN), `SentryLogAppender` (feeds Core's `RegistrationKnockOn`), `ForeignMixinFailure` |
 | `menu` | `MenuOpener` (the only way any NeroTrees GUI is opened) |
 | `grow` | Pure: `Shape` (a species' numbers), `Body` (one tree: shape, seed, site), `Grower` (body to `Plan`), `Plan` (its blocks in growing order, the ends of its limbs, its face), `Voxel`, `Cells`, `Stage` |
 | `species` | `Species`, `SpeciesParser`, `SpeciesCatalog` (loaded from data packs, synced to clients), `TreeBlocks` (a species' block states) |
@@ -131,10 +131,10 @@ pictures.
   shows it, and update the gallery in the same change as every later block, item or tree feature.
 - **Config through Core's `ConfigSchema`** (`config/nerotrees.properties`).
 - **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in
-  `NeroTreesTelemetry`; it is still the placeholder, so the build sends nothing. Keep the placeholder guard so a fork
-  stays silent.
+  `NeroTreesTelemetry`; it is the NeroTrees project (EU ingest). Keep the placeholder guard so a
+  fork that blanks the DSN stays silent.
 - **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry
-  loop. The CurseForge project id is the `CURSEFORGE_PROJECT_ID` secret (not created yet). No automatic
+  loop. The CurseForge project is 1915871, set in `publish.yml`. No automatic
   dependency-update workflow.
 - **Own creative tab** (`registry/ModCreativeTab`, id `nerotrees`, title `itemGroup.nerotrees`). Never add
   items to Core's tab.
