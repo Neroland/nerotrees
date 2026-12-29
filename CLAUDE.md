@@ -8,7 +8,7 @@ kitchens are NeroAgriculture's, item networks NeroLogistics', and energy and the
 Vanilla trees are never replaced.
 
 **Status: 1.0.0-alpha.1** (`mod_version`; Core pin 1.40.0): the empty frame. It registers the creative tab, the settings
-file and opt-out telemetry (placeholder DSN, so nothing is sent), and declares no payloads, blocks or items.
+file and opt-out telemetry (the NeroTrees Sentry project, EU), and declares no payloads, blocks or items.
 
 ## Repository layout
 
@@ -30,7 +30,7 @@ Common packages so far:
 | `platform` | `PlatformInfo` (loader facts), `NetworkPlatform` (per-loader payload send) and `Services` (resolved once during init) |
 | `network` | `TreeNetwork` (channel `nerotrees:main`, payloads declared once, loaders register them; none yet), `ClientSink` (where clientbound payloads land; common code never touches client classes) |
 | `config` | `NeroTreesConfig` (Core `ConfigSchema`, file `config/nerotrees.properties`; only `telemetryEnabled` so far) |
-| `telemetry` | `NeroTreesTelemetry` (opt-out Sentry, placeholder DSN), `SentryLogAppender` (feeds Core's `RegistrationKnockOn`), `ForeignMixinFailure` |
+| `telemetry` | `NeroTreesTelemetry` (opt-out Sentry, EU DSN), `SentryLogAppender` (feeds Core's `RegistrationKnockOn`), `ForeignMixinFailure` |
 | `menu` | `MenuOpener` (the only way any NeroTrees GUI is opened) |
 | `registry` | `ModCreativeTab` (id `nerotrees`, title `itemGroup.nerotrees`, through Core's `RegistrationProvider`) |
 
@@ -102,10 +102,10 @@ Neroland Core is resolved from `mavenLocal()` or GitHub Packages; see [USING-COR
   shows it, and update the gallery in the same change as every later block, item or tree feature.
 - **Config through Core's `ConfigSchema`** (`config/nerotrees.properties`).
 - **Opt-out Sentry telemetry** with no personal data. The DSN is a compile-time constant in
-  `NeroTreesTelemetry`; it is still the placeholder, so the build sends nothing. Keep the placeholder guard so a fork
-  stays silent.
+  `NeroTreesTelemetry`; it is the NeroTrees project (EU ingest). Keep the placeholder guard so a
+  fork that blanks the DSN stays silent.
 - **`publish.yml` rules.** Direct-curl CurseForge upload with `max-parallel: 1` and the 4-attempt 5xx retry
-  loop. The CurseForge project id is the `CURSEFORGE_PROJECT_ID` secret (not created yet). No automatic
+  loop. The CurseForge project is 1915871, set in `publish.yml`. No automatic
   dependency-update workflow.
 - **Own creative tab** (`registry/ModCreativeTab`, id `nerotrees`, title `itemGroup.nerotrees`). Never add
   items to Core's tab.

@@ -21,7 +21,7 @@ but adds no blocks or items yet. Each new feature gets its own page here.
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
-| `telemetryEnabled` | `true` | Allows anonymous crash reports. This version has nowhere to send them, so none leave your computer. |
+| `telemetryEnabled` | `true` | Allows anonymous crash reports. Set it to `false` to turn them off (takes effect on restart). |
 
 ## Privacy
 

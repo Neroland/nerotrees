@@ -10,8 +10,7 @@ UUID, player name, position or free text to the log.
 
 ## Crash reports (telemetry)
 
-This version sends no crash reports, because no reporting address is built in. When a later version has one, it
-follows these rules: anonymous reports about NeroTrees's own errors go to Sentry (EU servers).
+Anonymous reports about NeroTrees's own errors go to Sentry (EU servers), under these rules:
 
 - Reporting is on by default and you can turn it off: set `telemetryEnabled=false` in `config/nerotrees.properties`
   (takes effect on restart). This setting is yours; a server cannot change it.
