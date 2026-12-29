@@ -30,6 +30,9 @@ public final class TreeData {
     /** A species that is not there any more. */
     public static final Identifier UNKNOWN = Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "unknown");
 
+    /** In {@link #more}: a tree for show. It stays as old as it is and never wants for anything. */
+    public static final String STILL = "still";
+
     public Identifier species;
     /** Whose leaves it has, and whose gift it bears: its own, unless it is a cross. */
     public Identifier leaves;

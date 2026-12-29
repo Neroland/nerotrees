@@ -32,6 +32,7 @@ if (nerolandNode.mc == "26.4.1") {
     val treesRunDir = "runs/trees"
     extensions.getByType<LoomGradleExtensionAPI>().runs.matching { it.name == "clientGameTest" }.configureEach {
         runDir(treesRunDir)
+        property("neroland.gallery.outDir", rootProject.file("art/gallery").absolutePath)
     }
     val prepareTreesRun = tasks.register("prepareTreesRun") {
         doLast {
@@ -54,4 +55,36 @@ if (nerolandNode.mc == "26.4.1") {
         }
     }
     tasks.matching { it.name == "runClientGameTest" }.configureEach { dependsOn(prepareTreesRun) }
+    // The pictures of the gallery (see art/gallery/README.md); opens a game window.
+    tasks.register("captureGallery") {
+        group = "gallery"
+        description = "Opens the game (Fabric 26.4.1) and captures the gallery images into art/gallery/. Local only."
+        dependsOn(prepareTreesRun, "runClientGameTest")
+    }
+    val captureGalleryPath = "${project.path}:captureGallery"
+    gradle.taskGraph.whenReady {
+        if (hasTask(captureGalleryPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.gallery.capture", "true")
+            }
+        }
+    }
+
+    // The Nero Mods Demo exhibit, through the real world list, picker and demo world; same rules as captureGallery.
+    //   ./gradlew :fabric:26.4.1:captureDemo          (shots go to build/demo-capture/, listed in demo_shots.json)
+    val demoOutDir = layout.buildDirectory.dir("demo-capture")
+    tasks.register("captureDemo") {
+        group = "gallery"
+        description = "Opens the game (Fabric 26.4.1), builds the Nero Mods Demo world and screenshots it. Local only."
+        dependsOn(prepareTreesRun, "runClientGameTest")
+    }
+    val captureDemoPath = "${project.path}:captureDemo"
+    gradle.taskGraph.whenReady {
+        if (hasTask(captureDemoPath)) {
+            tasks.named<JavaExec>("runClientGameTest").configure {
+                systemProperty("neroland.demo.capture", "true")
+                systemProperty("neroland.demo.outDir", demoOutDir.get().asFile.absolutePath)
+            }
+        }
+    }
 }

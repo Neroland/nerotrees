@@ -51,6 +51,8 @@ public final class TreeCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(operators(Commands.literal(NeroTreesCommon.MOD_ID))
                 .then(Commands.literal("info").executes(TreeCommands::info))
+                .then(Commands.literal("gallery").executes(TreeGallery::build)
+                        .then(Commands.literal("clear").executes(TreeGallery::clear)))
                 .then(Commands.literal("grow").then(stage().executes(TreeCommands::grow)))
                 .then(Commands.literal("plant").then(Commands.argument("species", CommandArguments.word())
                         .suggests(CommandArguments.suggest((c, builder) -> {

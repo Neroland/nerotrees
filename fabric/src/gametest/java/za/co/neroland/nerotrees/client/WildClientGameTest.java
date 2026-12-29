@@ -55,6 +55,9 @@ public final class WildClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Boolean.getBoolean("neroland.gallery.capture") || Boolean.getBoolean("neroland.demo.capture")) {
+            return;
+        }
         String wanted = System.getenv("NEROTREES_WILD");
         if (wanted == null) {
             return;

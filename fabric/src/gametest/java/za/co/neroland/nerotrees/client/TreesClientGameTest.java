@@ -29,6 +29,9 @@ public final class TreesClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Boolean.getBoolean("neroland.gallery.capture") || Boolean.getBoolean("neroland.demo.capture")) {
+            return;
+        }
         if (SpeedClientGameTest.asked() || GiftsClientGameTest.asked() || MovesClientGameTest.asked() || FacesClientGameTest.asked()
                 || ScreensClientGameTest.asked() || System.getenv("NEROTREES_WILD") != null) {
             return;

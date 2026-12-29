@@ -555,6 +555,13 @@ public class HeartBlockEntity extends BlockEntity {
     }
 
     private void live(ServerLevel in, Dress now, long ticks) {
+        if (data.more.contains(TreeData.STILL)) {
+            data.water = 100;
+            data.hurt = 0;
+            data.light = true;
+            feel();
+            return;
+        }
         float days = ticks / DAY;
         drink(in, days);
         data.light = !in.dimensionType().hasSkyLight() || in.canSeeSky(aboveCrown());

@@ -90,8 +90,12 @@ public final class Waking {
         return state.is(BlockTags.LOGS) && !(state.getBlock() instanceof LivingBlock);
     }
 
-    /** @param way where its face will look: to whoever woke it. @return the text of what is wrong, or null when it is awake */
-    private static @Nullable String wake(ServerLevel level, BlockPos clicked, ServerPlayer player,
+    /**
+     * @param player who wakes it, asked about the land; null for a tree in the gallery
+     * @param way    where its face will look: to whoever woke it
+     * @return the text of what is wrong, or null when it is awake
+     */
+    public static @Nullable String wake(ServerLevel level, BlockPos clicked, @Nullable ServerPlayer player,
             Direction way) {
         Block log = level.getBlockState(clicked).getBlock();
         WakeSearch.Tree tree = WakeSearch.find((x, y, z) -> look(level, clicked.offset(x, y, z), log));
@@ -104,12 +108,12 @@ public final class Waking {
         }
         for (IntArrayList part : List.of(tree.logs(), tree.leaves())) {
             for (int i = 0; i < part.size(); i++) {
-                if (!ClaimChecks.mayInteract(player, level, pos(clicked, part.getInt(i)))) {
+                if (player != null && !ClaimChecks.mayInteract(player, level, pos(clicked, part.getInt(i)))) {
                     return "nerotrees.wake.claimed";
                 }
             }
         }
-        if (!ClaimChecks.mayInteract(player, level, foot.below())) {
+        if (player != null && !ClaimChecks.mayInteract(player, level, foot.below())) {
             return "nerotrees.wake.claimed";
         }
         Species species = SpeciesCatalog.of(level.getServer()).get(species(log.defaultBlockState()));

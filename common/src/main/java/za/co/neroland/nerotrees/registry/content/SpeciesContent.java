@@ -29,14 +29,13 @@ import za.co.neroland.nerotrees.block.StrandBlock;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.item.TreeBlockItem;
 import za.co.neroland.nerotrees.registry.ModRegistries;
+import za.co.neroland.nerotrees.species.SpeciesNames;
 
 /** The twelve species: log, wood, leaves, strand and Heart of each, and the seed that is the Heart's item. */
 public final class SpeciesContent {
 
     /** The same names, in the same order, as {@code tools/species.py}. */
-    public static final List<String> SPECIES = List.of("heartoak", "veinroot", "larder_tree", "lantern_willow",
-            "strider_elm", "hollowheart", "thornguard", "airbloom", "emberpalm", "frostspire", "voidbloom",
-            "chimewood");
+    public static final List<String> SPECIES = SpeciesNames.ALL;
 
     /** What one species is made of. */
     public record Set(RegistryEntry<Block> log, RegistryEntry<Block> wood, RegistryEntry<Block> leaves,

@@ -1,0 +1,287 @@
+{
+ "prefix": "nerotrees",
+ "origin": {
+  "pos": [
+   0.5,
+   -60,
+   0.5
+  ],
+  "yaw": 0,
+  "pitch": 0
+ },
+ "renderDistance": 12,
+ "setup": [
+  "time set 5000",
+  "weather clear",
+  "gamerule minecraft:advance_time false",
+  "wait 100",
+  "/nerotrees gallery",
+  "wait 200"
+ ],
+ "shots": [
+  {
+   "slug": "elders",
+   "camera": [
+    0.5,
+    -30,
+    -23.5
+   ],
+   "yaw": 0.0,
+   "pitch": 14.8
+  },
+  {
+   "slug": "heartoak",
+   "camera": [
+    -85.5,
+    -53,
+    17.1
+   ],
+   "yaw": -17.0,
+   "pitch": -12.6
+  },
+  {
+   "slug": "veinroot",
+   "camera": [
+    -36.5,
+    -53,
+    18.0
+   ],
+   "yaw": 17.5,
+   "pitch": -12.0
+  },
+  {
+   "slug": "larder_tree",
+   "camera": [
+    -23.5,
+    -53,
+    21.8
+   ],
+   "yaw": -20.0,
+   "pitch": -9.5
+  },
+  {
+   "slug": "lantern_willow",
+   "camera": [
+    25.5,
+    -53,
+    18.0
+   ],
+   "yaw": 17.5,
+   "pitch": -12.0
+  },
+  {
+   "slug": "strider_elm",
+   "camera": [
+    38.5,
+    -53,
+    15.2
+   ],
+   "yaw": -16.0,
+   "pitch": -13.6
+  },
+  {
+   "slug": "hollowheart",
+   "camera": [
+    87.5,
+    -53,
+    19.9
+   ],
+   "yaw": 18.7,
+   "pitch": -10.8
+  },
+  {
+   "slug": "thornguard",
+   "camera": [
+    -85.5,
+    -53,
+    111.8
+   ],
+   "yaw": -164.9,
+   "pitch": -14.5
+  },
+  {
+   "slug": "airbloom",
+   "camera": [
+    -36.5,
+    -53,
+    105.1
+   ],
+   "yaw": 161.3,
+   "pitch": -10.8
+  },
+  {
+   "slug": "emberpalm",
+   "camera": [
+    -23.5,
+    -53,
+    108.9
+   ],
+   "yaw": -163.5,
+   "pitch": -13.1
+  },
+  {
+   "slug": "frostspire",
+   "camera": [
+    25.5,
+    -53,
+    115.5
+   ],
+   "yaw": 166.3,
+   "pitch": -15.9
+  },
+  {
+   "slug": "voidbloom",
+   "camera": [
+    38.5,
+    -53,
+    108.9
+   ],
+   "yaw": -163.5,
+   "pitch": -13.1
+  },
+  {
+   "slug": "chimewood",
+   "camera": [
+    87.5,
+    -53,
+    108.9
+   ],
+   "yaw": 163.5,
+   "pitch": -13.1
+  },
+  {
+   "slug": "face",
+   "camera": [
+    -78.5,
+    -57,
+    33.5
+   ],
+   "yaw": -8.7,
+   "pitch": 2.7
+  },
+  {
+   "slug": "whisper_knots",
+   "camera": [
+    -74.5,
+    -58,
+    39.5
+   ],
+   "yaw": 15.9,
+   "pitch": 4.9
+  },
+  {
+   "slug": "stages",
+   "camera": [
+    -3.5,
+    -57,
+    -3.5
+   ],
+   "yaw": -160.3,
+   "pitch": -1.5
+  },
+  {
+   "slug": "grafts",
+   "camera": [
+    33.5,
+    -53,
+    -2.5
+   ],
+   "yaw": -162.3,
+   "pitch": -7.3
+  },
+  {
+   "slug": "woken_oak",
+   "camera": [
+    63.5,
+    -56,
+    -10.5
+   ],
+   "yaw": -161.6,
+   "pitch": -1.4
+  },
+  {
+   "slug": "ancestor_heart",
+   "camera": [
+    -79.5,
+    -52,
+    -7.5
+   ],
+   "yaw": 180.0,
+   "pitch": 8.6
+  },
+  {
+   "slug": "ancestor_geode",
+   "camera": [
+    -53.5,
+    -54,
+    -11.5
+   ],
+   "yaw": 180.0,
+   "pitch": 7.5
+  },
+  {
+   "slug": "ancestor_moss",
+   "camera": [
+    -31.5,
+    -54,
+    -13.5
+   ],
+   "yaw": 180.0,
+   "pitch": 8.3
+  },
+  {
+   "slug": "blocks",
+   "camera": [
+    -2.5,
+    -57,
+    0.5
+   ],
+   "yaw": 0.0,
+   "pitch": 37.6
+  },
+  {
+   "slug": "woods",
+   "camera": [
+    -0.5,
+    -54,
+    2.5
+   ],
+   "yaw": 0.0,
+   "pitch": 31.0
+  },
+  {
+   "slug": "gifts",
+   "camera": [
+    -6.5,
+    -58.4,
+    13.5
+   ],
+   "yaw": 0.0,
+   "pitch": 11.5
+  },
+  {
+   "slug": "items",
+   "camera": [
+    10.0,
+    -59,
+    14.5
+   ],
+   "yaw": -0.0,
+   "pitch": 15.1
+  },
+  {
+   "slug": "night",
+   "camera": [
+    -51.5,
+    -51,
+    8.5
+   ],
+   "yaw": -41.4,
+   "pitch": -1.4,
+   "commands": [
+    "time set 14000",
+    "wait 20"
+   ]
+  }
+ ]
+}
