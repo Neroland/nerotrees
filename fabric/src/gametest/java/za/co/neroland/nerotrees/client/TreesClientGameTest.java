@@ -29,7 +29,7 @@ public final class TreesClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (SpeedClientGameTest.asked() || GiftsClientGameTest.asked() || FacesClientGameTest.asked()
+        if (SpeedClientGameTest.asked() || GiftsClientGameTest.asked() || MovesClientGameTest.asked() || FacesClientGameTest.asked()
                 || ScreensClientGameTest.asked() || System.getenv("NEROTREES_WILD") != null) {
             return;
         }

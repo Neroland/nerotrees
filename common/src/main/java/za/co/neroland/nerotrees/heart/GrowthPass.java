@@ -11,6 +11,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import za.co.neroland.nerotrees.gift.GiftBlock;
 import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
@@ -207,18 +208,27 @@ final class GrowthPass {
             if (!part.wooden() && !mine) {
                 return;
             }
-        } else if (!Placing.may(now, part, Cells.y(cell))) {
+        } else if (!hangs(all, cell, now) && !Placing.may(now, part, Cells.y(cell))) {
             return;
         }
         if (!beside(cell)) {
             waiting.add(cell);
             return;
         }
+        if (now.getBlock() instanceof GiftBlock gift) {
+            Block.popResource(level, pos, gift.take(level, pos, now));
+        }
         // Tall grass goes with its other half; nothing else around a tree needs to hear of it.
-        level.setBlock(pos, wanted, now.isAir() || dress.owns(now) || before.owns(now) ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+        level.setBlock(pos, wanted, now.isAir() || now.getBlock() instanceof GiftBlock || dress.owns(now) || before.owns(now) ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
                 : Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
         standing.add(cell);
         budget.blocks--;
+    }
+
+    /** Whether a gift of this very tree hangs here. The crown grows over it; what is ripe falls. */
+    private static boolean hangs(Plans all, int cell, BlockState now) {
+        int above = Cells.move(cell, 0, 1, 0);
+        return now.getBlock() instanceof GiftBlock && (all.before().has(above) || all.after().has(above));
     }
 
     /** Whether a block of the tree touches this place, corners included: thin branches climb diagonally. */

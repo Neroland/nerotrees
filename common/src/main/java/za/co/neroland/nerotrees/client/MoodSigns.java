@@ -129,7 +129,7 @@ final class MoodSigns {
     /** Somewhere on the outside of the crown. */
     private static void atLeaves(ClientTree tree, ClientLevel level, ParticleOptions what, double up, RandomSource random) {
         List<Plan.Tip> tips = tree.plan().tips();
-        BlockPos pos = tree.heart().getBlockPos();
+        BlockPos pos = tree.place();
         double x = 0;
         double y = 1;
         double z = 0;
@@ -150,7 +150,7 @@ final class MoodSigns {
     /** A drop of sap that runs down the bark. */
     private static void atTrunk(ClientTree tree, ClientLevel level, RandomSource random) {
         Plan.Face face = tree.plan().face();
-        BlockPos pos = tree.heart().getBlockPos();
+        BlockPos pos = tree.place();
         double angle = random.nextDouble() * Math.PI * 2;
         double out = Math.max(0.5, face.radius()) + 0.12;
         double y = random.nextDouble() * Math.max(1, face.y());
@@ -160,7 +160,7 @@ final class MoodSigns {
     }
 
     private static void sound(ClientTree tree, ClientLevel level, String id, float loud, float pitch) {
-        BlockPos pos = tree.heart().getBlockPos();
+        BlockPos pos = tree.place();
         Plan.Face face = tree.plan().face();
         level.playLocalSound(pos.getX() + 0.5 + face.x(), pos.getY() + 0.5 + face.y(), pos.getZ() + 0.5 + face.z(),
                 SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(id)), SoundSource.BLOCKS, loud, pitch,

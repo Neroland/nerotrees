@@ -24,7 +24,9 @@ import net.minecraft.world.inventory.MenuType;
 
 import za.co.neroland.nerotrees.client.BlockTints;
 import za.co.neroland.nerotrees.client.HeartRenderer;
+import za.co.neroland.nerotrees.client.MovingTreeRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
 import za.co.neroland.nerotrees.client.screen.SettingsScreen;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 
@@ -61,9 +63,14 @@ final class NeoForgeClientSetup {
         modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
                 helper -> helper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(SpeciesContent.HEART.get()),
                         HeartRenderer.provider())));
+        modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.ENTITY_RENDERER,
+                helper -> helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(MoveContent.MOVING_TREE.get()),
+                        MovingTreeRenderer.provider())));
         //?} else {
         /*modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
                 SpeciesContent.HEART.get(), context -> new HeartRenderer()));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(
+                MoveContent.MOVING_TREE.get(), MovingTreeRenderer::new));
         *///?}
         //? if >=26.1 {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) ->

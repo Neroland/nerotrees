@@ -17,6 +17,12 @@ All notable changes to NeroTrees are documented here. The format follows
 - Veinroots grow roots to nearby ore, drink it and bear it as Geode Pods. The ore turns to Spent Stone, which slowly fills again.
 - The Larder Tree's five foods, the Root Hollow that gathers a tree's gifts for hoppers and pipes, the Grafting Knife with
   up to four grafts on one tree, and seeds crossed from two trees.
+- Saplings and mature trees fall as one when you cut the trunk: they tip away from you and leave their wood in a line. Sneak
+  to take one log. A tree with something built on it stays up, and elders never fall. Settings: `treesFall`,
+  `fallingTreeDamage` (0 by default).
+- Elders of the Strider Elm, Lantern Willow and Chimewood can walk. Call one with the Wander Bell, or join two Wander Posts
+  with the bell to send it along a route. A Strider Elm carries up to 256 blocks built on it, with everything in them, and
+  posts load and unload its chests. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
 - Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
   `wildTreeOneInChunks` makes them rarer or turns them off.
 - Heartsap wakes an ordinary tree: use it on the trunk, and a living tree grows in its place.

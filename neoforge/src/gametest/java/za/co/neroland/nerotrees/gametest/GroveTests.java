@@ -178,7 +178,7 @@ final class GroveTests {
             use(field, stranger, ItemStack.EMPTY, at);
             field.check(!field.level.getBlockState(at).getValue(GrovekeepersStoneBlock.OPEN), "a stranger opens it");
 
-            BlockPos fruit = ripe(field);
+            BlockPos fruit = ripe(field, field.heart);
             use(field, stranger, ItemStack.EMPTY, fruit);
             field.check(field.level.getBlockState(fruit).getValue(GiftBlock.RIPE), "a stranger picks fruit");
             field.check(progress(field, stranger, fruit) == 0, "a stranger breaks fruit off");
@@ -199,12 +199,16 @@ final class GroveTests {
     }
 
     /** Hangs a ripe gift under some leaf of the tree. */
-    private static BlockPos ripe(Field field) {
-        for (BlockPos pos : BlockPos.withinManhattan(field.heart.above(5), 8)) {
-            if (field.level.getBlockState(pos).isAir()
-                    && field.level.getBlockState(pos.above()).getBlock() instanceof LivingLeavesBlock) {
-                field.level.setBlockAndUpdate(pos, GiftContent.gift("heartsap_bead").defaultBlockState().setValue(GiftBlock.RIPE, true));
-                return pos.immutable();
+    static BlockPos ripe(Field field, BlockPos heart) {
+        // The crown of an elder can begin a long way up.
+        for (int up = 5; up <= 45; up += 8) {
+            for (BlockPos pos : BlockPos.withinManhattan(heart.above(up), 8)) {
+                if (field.level.getBlockState(pos).isAir()
+                        && field.level.getBlockState(pos.above()).getBlock() instanceof LivingLeavesBlock) {
+                    field.level.setBlockAndUpdate(pos, GiftContent.gift("heartsap_bead").defaultBlockState()
+                            .setValue(GiftBlock.RIPE, true));
+                    return pos.immutable();
+                }
             }
         }
         throw new IllegalStateException("no leaf with room below it");

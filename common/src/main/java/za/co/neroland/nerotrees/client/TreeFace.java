@@ -115,9 +115,9 @@ final class TreeFace {
     private void live(ClientTree tree, ClientLevel level, double ticks, Plan.Face at, TrunkFront skin, FaceStyle looks) {
         HeartBlockEntity heart = tree.heart();
         BlockPos pos = heart.getBlockPos();
-        double x = pos.getX() + 0.5 + at.x();
-        double y = pos.getY() + 0.5 + at.y();
-        double z = pos.getZ() + 0.5 + at.z();
+        double x = pos.getX() + 0.5 + at.x() + tree.moved().x;
+        double y = pos.getY() + 0.5 + at.y() + tree.moved().y;
+        double z = pos.getZ() + 0.5 + at.z() + tree.moved().z;
         if (ticks - looked >= 5 || ticks < looked) {
             looked = ticks;
             sees = nearest(level, x, y, z);

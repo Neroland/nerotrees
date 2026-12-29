@@ -52,6 +52,7 @@ import za.co.neroland.nerotrees.block.HeartBlock;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.grove.GroveRibbon;
+import za.co.neroland.nerotrees.gift.Gifts;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.grow.Voxel;
@@ -394,6 +395,7 @@ public class GroveTenderBlockEntity extends BaseContainerBlockEntity implements 
         }
         server.playSound(null, at, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1, 0.7F);
         wood.merge(tree.getBlockState().getBlock().asItem(), 1 + server.getRandom().nextInt(2), Integer::sum);
+        Gifts.shed(tree, true);
         TreeData old = Groves.clear(server, tree);
         // The ground closes where the roots were.
         below.sort(java.util.Comparator.comparingInt(BlockPos::getY));

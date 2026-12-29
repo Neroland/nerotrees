@@ -32,6 +32,10 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("crossed_seed", () -> GiftTests::crossedSeed);
         FUNCTIONS.register("hollowheart_room", () -> GiftTests::hollowheartRoom);
         FUNCTIONS.register("sun_melon_quenches", () -> GiftTests::sunMelonQuenches);
+        FUNCTIONS.register("a_sapling_falls", () -> MoveTests::aSaplingFalls);
+        FUNCTIONS.register("an_elm_walks_to_a_post", () -> MoveTests::anElmWalksToAPost);
+        FUNCTIONS.register("a_walk_is_put_right", () -> MoveTests::aWalkIsPutRight);
+        FUNCTIONS.register("a_fall_is_put_right", () -> MoveTests::aFallIsPutRight);
         FUNCTIONS.register("a_trunk_leaves_a_slice", () -> RingTests::aTrunkLeavesASlice);
         FUNCTIONS.register("a_knot_whispers", () -> RingTests::aKnotWhispers);
         FUNCTIONS.register("a_wild_tree_joins", () -> GroveTests::aWildTreeJoins);

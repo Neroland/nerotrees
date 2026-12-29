@@ -24,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.gift.Gifts;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Voxel;
@@ -215,8 +216,9 @@ public final class Groves {
         return heart;
     }
 
-    /** Takes a tree away, every block of it, dropping nothing. Nobody hears of it. */
+    /** Takes a tree away, every block of it, dropping nothing. Nobody hears of it. Its data keeps its ripe gifts. */
     public static TreeData clear(ServerLevel level, HeartBlockEntity heart) {
+        Gifts.shed(heart, false);
         Plan plan = heart.plan();
         Dress dress = heart.standing();
         TreeData out = heart.lift();
@@ -347,6 +349,11 @@ public final class Groves {
             }
         }
         return false;
+    }
+
+    /** A whole tree is about to come down: the others hear of it as of any wound. */
+    public static void felled(HeartBlockEntity tree) {
+        tell("hurt", listener -> listener.hurt(tree, Diary.Event.CUT));
     }
 
     static void tell(String what, Consumer<HeartListener> call) {

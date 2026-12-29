@@ -52,6 +52,21 @@ public final class NeroTreesConfig {
     private static final ConfigValue<Boolean> HOLD_STRANGERS = SCHEMA.bool(
             "thornguardHoldsStrangers", false, true,
             "whether an elder Thornguard on claimed land also slows players who may not build there");
+    private static final ConfigValue<Boolean> FALL = SCHEMA.bool(
+            "treesFall", true, true,
+            "whether a tree without a face falls as one when its trunk is cut; sneaking always cuts a single log");
+    private static final ConfigValue<Integer> FALL_DAMAGE = SCHEMA.intRange(
+            "fallingTreeDamage", 0, 0, 20, true,
+            "how much a falling tree hurts whoever it falls on, in half hearts (0 = it only pushes)");
+    private static final ConfigValue<Boolean> WALK = SCHEMA.bool(
+            "treesWalk", true, true, "whether elders of the species that can walk come to a Wander Bell or Post");
+    private static final ConfigValue<Integer> WANDER_REACH = SCHEMA.intRange(
+            "wanderReach", 64, 16, 128, true,
+            "how far a Wander Bell is heard, and how far apart two Wander Posts can be, in blocks");
+    private static final ConfigValue<Integer> WANDER_STAY = SCHEMA.intRange(
+            "wanderPostStaySeconds", 300, 10, 86_400, true,
+            "how long a tree stays at a Wander Post before it walks to the next one, in seconds");
+
     private static final ConfigValue<Integer> WILD = SCHEMA.intRange(
             "wildTreeOneInChunks", 6, 0, 1_000, true,
             "how rare living trees are in new forest chunks: about one in this many (0 = none). Only new parts of the "
@@ -110,6 +125,26 @@ public final class NeroTreesConfig {
 
     public static boolean thornguardHoldsStrangers() {
         return HOLD_STRANGERS.get();
+    }
+
+    public static boolean treesFall() {
+        return FALL.get();
+    }
+
+    public static int fallingTreeDamage() {
+        return FALL_DAMAGE.get();
+    }
+
+    public static boolean treesWalk() {
+        return WALK.get();
+    }
+
+    public static int wanderReach() {
+        return WANDER_REACH.get();
+    }
+
+    public static int wanderPostStay() {
+        return WANDER_STAY.get() * 20;
     }
 
     /** New forest chunks for each wild tree; 0 is none. */

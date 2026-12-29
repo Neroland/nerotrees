@@ -56,6 +56,12 @@ public final class Grower {
         return new Grower(body, growth).grow(growth);
     }
 
+    /** How high the legs of this body reach; 0 for one that stands on roots. */
+    public static float hip(Body body, int growth) {
+        Grower grower = new Grower(body, growth);
+        return grower.walks() ? grower.hip() : 0;
+    }
+
     private Plan grow(int growth) {
         if (growth > 0) {
             if (growth < 60) {

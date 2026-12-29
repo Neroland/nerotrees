@@ -13,15 +13,23 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
+
+import za.co.neroland.nerolandcore.client.notify.HudNotification;
+import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.client.screen.HollowScreen;
 import za.co.neroland.nerotrees.client.screen.ReadingScreen;
 import za.co.neroland.nerotrees.client.screen.SettingsScreen;
 import za.co.neroland.nerotrees.client.screen.TenderScreen;
+import za.co.neroland.nerotrees.move.MovingTree;
 import za.co.neroland.nerotrees.network.ClientSink;
+import za.co.neroland.nerotrees.network.MovePayload;
+import za.co.neroland.nerotrees.network.NoticePayload;
 import za.co.neroland.nerotrees.network.SpeciesPayload;
 import za.co.neroland.nerotrees.registry.ModMenus;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
 import za.co.neroland.nerotrees.rings.Reading;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
@@ -46,10 +54,24 @@ public final class TreeClient {
             }
 
             @Override
+            public void move(MovePayload payload) {
+                MovingTrees.told(payload);
+            }
+
+            @Override
+            public void notice(NoticePayload payload) {
+                NeroNotifications.post(HudNotification.builder(NeroTreesCommon.MOD_ID)
+                        .title(Component.translatable(payload.title().isEmpty() ? "itemGroup.nerotrees" : payload.title()))
+                        .body(Component.translatable(payload.text())).icon(new ItemStack(MoveContent.WANDER_BELL.get()))
+                        .accent(0xFF7BE08A).collapseKey(payload.title() + payload.text()).build());
+            }
+
+            @Override
             public void reading(Reading reading, boolean standing) {
                 ReadingScreen.open(reading, standing);
             }
         });
+        MovingTree.watch(MovingTrees::tick);
     }
 
     /** Makes the screen of a menu; the same as Minecraft's own, which is not public on every version. */
@@ -74,6 +96,7 @@ public final class TreeClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.isPaused()) {
             ClientTrees.tick(minecraft);
+            MovingTrees.tick(minecraft);
         }
         if (opening) {
             opening = false;

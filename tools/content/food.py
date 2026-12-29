@@ -251,6 +251,7 @@ FOODS = [n for n in ("applebread", "honeycomb_pod", "sun_melon", "night_plum", "
 TAGS.update({
     "nerotrees:item/windows": ["#c:glass_blocks", "#c:glass_panes"],
     "nerotrees:block/gifts": sorted(GIFTS),
+    "nerotrees:block/goes_along": ["#nerotrees:gifts"],
     "nerotrees:block/drinkable_ores": VANILLA + maybe("#c:ores", "#forge:ores"),
     "nerotrees:block/not_drinkable": maybe("minecraft:ancient_debris", "#c:ores/netherite_scrap"),
     "nerotrees:block/no_refill": ["#minecraft:diamond_ores", "#minecraft:emerald_ores"],

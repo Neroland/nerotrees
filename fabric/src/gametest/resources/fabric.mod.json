@@ -10,6 +10,7 @@
       "za.co.neroland.nerotrees.client.WildClientGameTest",
       "za.co.neroland.nerotrees.client.SpeedClientGameTest",
       "za.co.neroland.nerotrees.client.GiftsClientGameTest",
+      "za.co.neroland.nerotrees.client.MovesClientGameTest",
       "za.co.neroland.nerotrees.client.FacesClientGameTest",
       "za.co.neroland.nerotrees.client.ScreensClientGameTest"
     ]

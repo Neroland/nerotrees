@@ -1,5 +1,8 @@
 package za.co.neroland.nerotrees.registry;
 
+import java.util.Optional;
+
+import net.minecraft.core.GlobalPos;
 import net.minecraft.world.item.ItemStack;
 
 //? if >=1.20.5 {
@@ -33,6 +36,10 @@ public final class ModDataComponents {
                     .persistent(SeedTraits.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(SeedTraits.CODEC))
                     .build());
+    /** {@code nerotrees:post}: the Wander Post a Wander Bell was rung at last. */
+    private static final RegistryEntry<DataComponentType<GlobalPos>> POST =
+            COMPONENTS.register("post", key -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC)
+                    .networkSynchronized(GlobalPos.STREAM_CODEC).build());
 
     /** {@code nerotrees:reading}, what a Ring Slice remembers. */
     private static final RegistryEntry<DataComponentType<Reading>> READING =
@@ -42,6 +49,7 @@ public final class ModDataComponents {
                     .build());
     //?} else {
     /*private static final String TRAITS = NeroTreesCommon.MOD_ID + ":traits";
+    private static final String POST = NeroTreesCommon.MOD_ID + ":post";
     private static final String READING = NeroTreesCommon.MOD_ID + ":reading";
     *///?}
 
@@ -64,6 +72,26 @@ public final class ModDataComponents {
         //?} else {
         /*SeedTraits.CODEC.encodeStart(NbtOps.INSTANCE, traits).result()
                 .ifPresent(tag -> stack.getOrCreateTag().put(TRAITS, tag));
+        *///?}
+    }
+
+    public static Optional<GlobalPos> post(ItemStack bell) {
+        //? if >=1.20.5 {
+        return Optional.ofNullable(bell.get(POST.get()));
+        //?} else {
+        /*CompoundTag tag = bell.getTag();
+        return tag == null || !tag.contains(POST) ? Optional.empty()
+                : GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get(POST)).result();
+        *///?}
+    }
+
+    public static void setPost(ItemStack bell, Optional<GlobalPos> post) {
+        //? if >=1.20.5 {
+        bell.set(POST.get(), post.orElse(null));
+        //?} else {
+        /*bell.removeTagKey(POST);
+        post.flatMap(at -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, at).result())
+                .ifPresent(tag -> bell.getOrCreateTag().put(POST, tag));
         *///?}
     }
 

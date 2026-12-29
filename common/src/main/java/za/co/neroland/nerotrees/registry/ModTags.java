@@ -32,6 +32,9 @@ public final class ModTags {
     /** What a Hollowheart grows into its wall as a window. */
     public static final TagKey<Item> WINDOWS =
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "windows"));
+    /** What grows on a tree and goes with it when it walks: fruit, nests, gifts. Never what a player builds. */
+    public static final TagKey<Block> GOES_ALONG = block("goes_along");
+
     /** Ore a wild tree stands over. */
     public static final TagKey<Block> SHOWS_ORE = block("shows_ore");
 

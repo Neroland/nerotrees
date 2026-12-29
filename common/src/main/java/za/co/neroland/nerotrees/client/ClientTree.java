@@ -2,6 +2,7 @@ package za.co.neroland.nerotrees.client;
 
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.IntPredicate;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -44,6 +45,8 @@ public final class ClientTree {
     final TreeFace face = new TreeFace();
     private final MoodSigns signs = new MoodSigns();
     private Vec3 camera = Vec3.ZERO;
+    /** How far it has walked from its Heart. */
+    private Vec3 moved = Vec3.ZERO;
     private @Nullable Made made;
     private @Nullable CompletableFuture<Made> making;
     private float[] swings = new float[0];
@@ -62,8 +65,16 @@ public final class ClientTree {
     private int swung;
     private int wants;
 
+    /** For a tree on its way: which of its leaves it has. Null while its blocks stand in the world. */
+    private final @Nullable IntPredicate has;
+
     ClientTree(HeartBlockEntity heart) {
+        this(heart, null);
+    }
+
+    ClientTree(HeartBlockEntity heart, @Nullable IntPredicate has) {
         this.heart = heart;
+        this.has = has;
         this.offset = heart.getBlockPos().hashCode() & 0xFFFF;
     }
 
@@ -93,6 +104,20 @@ public final class ClientTree {
         return away;
     }
 
+    void moved(Vec3 by) {
+        moved = by;
+    }
+
+    Vec3 moved() {
+        return moved;
+    }
+
+    /** The block its foot is in now: its Heart, but for a tree that walks. */
+    BlockPos place() {
+        return moved == Vec3.ZERO ? heart.getBlockPos()
+                : heart.getBlockPos().offset((int) Math.round(moved.x), (int) Math.round(moved.y), (int) Math.round(moved.z));
+    }
+
     /** Where the camera is this frame, from the middle of the Heart. */
     public Vec3 camera() {
         return camera;
@@ -101,8 +126,8 @@ public final class ClientTree {
     /** The light at a place around the Heart, or just outside when that is inside a block. */
     public int light(float x, float y, float z) {
         return heart.getLevel() instanceof ClientLevel level
-                ? Vertices.light(level, BlockPos.containing(at(x, heart.getBlockPos().getX()), at(y, heart.getBlockPos().getY()),
-                        at(z, heart.getBlockPos().getZ()))) : 0;
+                ? Vertices.light(level, BlockPos.containing(at(x, place().getX()), at(y, place().getY()),
+                        at(z, place().getZ()))) : 0;
     }
 
     private static double at(float offset, int block) {
@@ -215,9 +240,9 @@ public final class ClientTree {
         float[] pivots = made().mesh.pivots();
         for (int i = 0; i < light.length; i++) {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            pos.set(heart.getBlockPos().getX() + Math.round(pivots[i * 3]),
-                    heart.getBlockPos().getY() + Math.round(pivots[i * 3 + 1]),
-                    heart.getBlockPos().getZ() + Math.round(pivots[i * 3 + 2]));
+            pos.set(place().getX() + Math.round(pivots[i * 3]),
+                    place().getY() + Math.round(pivots[i * 3 + 1]),
+                    place().getZ() + Math.round(pivots[i * 3 + 2]));
             int block = 0;
             int sky = 0;
             // The end of a limb is inside its leaves: the brightest place above it is what the leaves around it get.
@@ -241,7 +266,7 @@ public final class ClientTree {
             int cell = now.mesh.cell(i);
             if (cell != last) {
                 last = cell;
-                there = now.dress.isGreen(level.getBlockState(heart.posOf(cell)));
+                there = has == null ? now.dress.isGreen(level.getBlockState(heart.posOf(cell))) : has.test(cell);
             }
             if (there) {
                 seen[drawn++] = i;

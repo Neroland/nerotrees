@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:a_sapling_falls",
+  "environment": "nerotrees_gametest:a_sapling_falls",
+  "structure": "nerotrees_gametest:tree_field",
+  "max_ticks": 20000
+}
