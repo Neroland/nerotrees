@@ -40,6 +40,8 @@ public final class Openings {
 
     /** The bottom of the world stays shut. */
     private static final int ABOVE_BOTTOM = 6;
+    /** All of them together, in one tick: so it takes most of a day. */
+    private static final int BLOCKS = 5;
     /** How long the first yes counts. */
     private static final int YES_LASTS = 200;
     /** How often a tree that is ready says so. */
@@ -137,7 +139,9 @@ public final class Openings {
         Opening opening = resume(tree);
         for (int idle = 0; opening != null && !opening.over() && idle < 3;) {
             opening.await();
-            idle = opening.work(Integer.MAX_VALUE, Integer.MAX_VALUE) > 0 ? 0 : idle + 1;
+            long before = opening.progress();
+            opening.work(Integer.MAX_VALUE, Integer.MAX_VALUE);
+            idle = opening.progress() != before ? 0 : idle + 1;
         }
     }
 
@@ -148,8 +152,7 @@ public final class Openings {
         }
         long start = System.nanoTime();
         RUNNING.values().removeIf(Opening::over);
-        int most = NeroTreesConfig.growthBlocksPerTick();
-        int left = Groves.spare(Math.max(1, most * 2 / 5));
+        int left = Groves.spare(Math.min(BLOCKS, NeroTreesConfig.growthBlocksPerTick()));
         for (Opening opening : java.util.List.copyOf(RUNNING.values())) {
             if (left <= 0) {
                 break;

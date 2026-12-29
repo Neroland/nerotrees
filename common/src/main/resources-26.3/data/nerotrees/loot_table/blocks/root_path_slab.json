@@ -11,11 +11,11 @@
               "type": "minecraft:item",
               "name": "nerotrees:root_path_slab",
               "condition": {
-                "block": "nerotrees:root_path_slab",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:root_path_slab",
+                "state": {
                   "type": "double"
-                },
-                "type": "minecraft:block_state_property"
+                }
               },
               "modifier": {
                 "type": "minecraft:set_count",

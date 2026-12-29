@@ -96,7 +96,8 @@ def slab():
              "conditions": [dict(double, condition="minecraft:block_state_property")]}])]}],
         [{"rolls": 1, "entries": [
             {"type": "minecraft:alternatives", "children": [
-                dict(entry, condition=dict(double, type="minecraft:block_state_property"),
+                dict(entry, condition={"type": "minecraft:match_block", "blocks": double["block"],
+                                       "state": double["properties"]},
                      modifier={"type": "minecraft:set_count", "count": 2}), entry]}]}])
 
 
@@ -169,7 +170,8 @@ def crystals():
         a, b = stack(*what)
         need = {"block": kit.rid("crystal_cluster"), "properties": {"metal": metal}}
         old.append(dict(a, conditions=[dict(need, condition="minecraft:block_state_property")]))
-        new.append(dict(b, condition=dict(need, type="minecraft:block_state_property")))
+        new.append(dict(b, condition={"type": "minecraft:match_block", "blocks": need["block"],
+                                      "state": need["properties"]}))
     return kit._tables([{"rolls": 1.0, "entries": [{"type": "minecraft:alternatives", "children": old}]}],
                        [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": new}]}])
 

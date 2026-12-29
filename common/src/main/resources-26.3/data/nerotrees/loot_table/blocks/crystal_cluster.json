@@ -19,11 +19,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "coal"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -38,11 +38,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "iron"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -57,11 +57,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "copper"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -76,11 +76,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "gold"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -95,11 +95,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "redstone"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -114,33 +114,33 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "lapis"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:diamond",
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "diamond"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
               "type": "minecraft:item",
               "name": "minecraft:emerald",
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "emerald"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -155,11 +155,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "quartz"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             },
             {
@@ -174,11 +174,11 @@
                 }
               },
               "condition": {
-                "block": "nerotrees:crystal_cluster",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "nerotrees:crystal_cluster",
+                "state": {
                   "metal": "amethyst"
-                },
-                "type": "minecraft:block_state_property"
+                }
               }
             }
           ]

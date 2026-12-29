@@ -67,13 +67,12 @@ final class Opening {
     private final BlockPos heart;
     private final CompoundTag kept;
     private final AncestorStory story;
-    private final CompletableFuture<Roots> made;
+    private final CompletableFuture<Made> made;
     private final BitSet done;
     private final LongList allowed;
     private int step;
     private int cursor;
 
-    private @Nullable List<int[]> pieces;
     private @Nullable RootDress dress;
     /** The piece in work, or -1. */
     private int piece = -1;
@@ -81,6 +80,18 @@ final class Opening {
     private @Nullable IntOpenHashSet rooms;
     private @Nullable IntOpenHashSet walls;
     private boolean wall;
+
+    /** The roots, and their pieces from the trunk outwards. */
+    private record Made(Roots roots, List<int[]> pieces) {
+
+        static Made of(AncestorStory story, int x0, int z0) {
+            Roots roots = new Roots(story.plan());
+            List<int[]> pieces = new ArrayList<>(roots.pieces(x0, z0));
+            pieces.sort(Comparator.comparingInt((int[] one) -> far(one)).thenComparingInt(one -> one[0])
+                    .thenComparingInt(one -> one[1]));
+            return new Made(roots, pieces);
+        }
+    }
 
     /** The chunks that were somebody's when the tree was asked, and whose people allowed it. */
     private record LongList(long[] all) {
@@ -104,7 +115,8 @@ final class Opening {
             chunks[i] = ChunkPos.pack((heart.getX() >> 4) + raw[2 * i], (heart.getZ() >> 4) + raw[2 * i + 1]);
         }
         this.allowed = new LongList(chunks);
-        this.made = CompletableFuture.supplyAsync(() -> new Roots(story.plan()), Util.backgroundExecutor());
+        this.made = CompletableFuture.supplyAsync(() -> Made.of(story, -(heart.getX() & 15), -(heart.getZ() & 15)),
+                Util.backgroundExecutor());
     }
 
     /** Null when the tree is none, or has finished. */
@@ -159,6 +171,11 @@ final class Opening {
 
     boolean over() {
         return tree.isRemoved() || tree.lifted() || step >= DONE;
+    }
+
+    /** Changes whenever it gets on, also through ground where there is nothing to do. */
+    long progress() {
+        return ((long) step << 56) + ((long) done.cardinality() << 32) + cursor;
     }
 
     /** Waits for all that is worked out elsewhere. */
@@ -283,13 +300,9 @@ final class Opening {
     }
 
     private int dig(int blocks, int looks) {
-        Roots roots = made.join();
-        List<int[]> all = pieces;
-        if (all == null) {
-            all = new ArrayList<>(roots.pieces(-(heart.getX() & 15), -(heart.getZ() & 15)));
-            all.sort(Comparator.comparingInt((int[] one) -> far(one)).thenComparingInt(one -> one[0])
-                    .thenComparingInt(one -> one[1]));
-            pieces = all;
+        Roots roots = made.join().roots();
+        List<int[]> all = made.join().pieces();
+        if (dress == null) {
             dress = new RootDress(story, roots.heart(), SpeciesCatalog.of(level));
         }
         int used = 0;
@@ -402,7 +415,7 @@ final class Opening {
             return;
         }
         next(DONE);
-        BlockPos door = tree.posOf(made.join().doorstep());
+        BlockPos door = tree.posOf(made.join().roots().doorstep());
         level.playSound(null, door, SoundEvents.CREAKING_HEART_SPAWN, SoundSource.BLOCKS, 2, 0.6F);
         level.playSound(null, door, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 2, 0.8F);
         level.sendParticles(ParticleTypes.END_ROD, door.getX() + 0.5, door.getY() + 1.5, door.getZ() + 0.5, 60, 1, 1.2, 1, 0.06);
