@@ -276,6 +276,17 @@ LANG.update({
     "nerotrees.ancestor.opened": "A door has opened between the roots",
     "nerotrees.ancestor.seed_given": "The Heart gives you its seed. Follow the light back up.",
     "nerotrees.ancestor.taken": "The Heart has given its seed. It rests now.",
+    "nerotrees.ancestor.far.none": "The roots feel no wild Ancestor near here",
+    "nerotrees.ancestor.far.here": "A wild Ancestor sleeps right here",
+    "nerotrees.ancestor.far.way": "The roots feel a wild Ancestor to the %s, about %s blocks away",
+    "nerotrees.way.north": "north",
+    "nerotrees.way.north_east": "north-east",
+    "nerotrees.way.east": "east",
+    "nerotrees.way.south_east": "south-east",
+    "nerotrees.way.south": "south",
+    "nerotrees.way.south_west": "south-west",
+    "nerotrees.way.west": "west",
+    "nerotrees.way.north_west": "north-west",
     "nerotrees.sap_door.pulse": "This door opens with every pulse of sap. Wait for it.",
     "nerotrees.sap_door.loves": "This door remembers something the tree loved: %s",
     "nerotrees.amber.scene.0": "The day it opened its first leaf",
@@ -285,3 +296,19 @@ LANG.update({
     "nerotrees.amber.scene.4": "The first gift it gave away",
     "nerotrees.amber.scene.5": "The night it went for a walk",
 })
+
+# ---- wild ones --------------------------------------------------------------------------------------------------
+
+# Where one may stand; and where its roots may go on, which is under everything.
+TAGS["nerotrees:worldgen/biome/wild_ancestor"] = [
+    "#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna", "#minecraft:is_jungle", "minecraft:plains",
+    "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:cherry_grove", "minecraft:swamp", "minecraft:snowy_plains"]
+TAGS["nerotrees:worldgen/biome/wild_ancestor_roots"] = ["#minecraft:is_overworld"]
+# From Minecraft 26.3 a feature is one file; before, a configured feature.
+DATA["26.3:data/nerotrees/worldgen/feature/wild_ancestor.json"] = {"type": "nerotrees:wild_ancestor"}
+DATA["data/nerotrees/worldgen/configured_feature/wild_ancestor.json"] = {"type": "nerotrees:wild_ancestor", "config": {}}
+DATA["data/nerotrees/worldgen/placed_feature/wild_ancestor.json"] = {"feature": "nerotrees:wild_ancestor", "placement": []}
+for loader in ("neoforge", "forge"):
+    DATA["data/nerotrees/%s/biome_modifier/wild_ancestor.json" % loader] = {
+        "type": loader + ":add_features", "biomes": "#nerotrees:wild_ancestor_roots", "features": "nerotrees:wild_ancestor",
+        "step": "fluid_springs"}

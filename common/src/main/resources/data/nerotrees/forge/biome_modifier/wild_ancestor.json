@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#nerotrees:wild_ancestor_roots",
+  "features": "nerotrees:wild_ancestor",
+  "step": "fluid_springs"
+}

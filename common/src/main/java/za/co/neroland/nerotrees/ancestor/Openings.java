@@ -175,6 +175,8 @@ public final class Openings {
         RUNNING.clear();
         ASKED.clear();
         SAID.clear();
+        WildAncestors.forget();
+        FarRoots.forget();
     }
 
     private static final class Listener implements HeartListener {
@@ -226,11 +228,15 @@ public final class Openings {
         @Override
         public InteractionResult use(HeartBlockEntity tree, BlockPos pos, BlockState state, ServerPlayer player,
                 InteractionHand hand, ItemStack stack) {
-            if (!stack.isEmpty() || !player.isShiftKeyDown() || !ready(tree)) {
+            if (!stack.isEmpty() || !player.isShiftKeyDown() || tree.data().stage != Stage.ELDER) {
                 return InteractionResult.PASS;
             }
             ServerLevel level = (ServerLevel) player.level();
             BlockPos heart = tree.getBlockPos();
+            if (!ready(tree)) {
+                FarRoots.ask(level, heart, player);
+                return InteractionResult.SUCCESS;
+            }
             if (!ClaimChecks.mayInteract(player, level, heart)) {
                 return InteractionResult.PASS;
             }

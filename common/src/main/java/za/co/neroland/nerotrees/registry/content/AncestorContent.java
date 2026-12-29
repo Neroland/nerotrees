@@ -3,9 +3,18 @@ package za.co.neroland.nerotrees.registry.content;
 import java.util.List;
 import java.util.function.Function;
 
+//? if >=26.3 {
+import com.mojang.serialization.MapCodec;
+
+//?}
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -16,11 +25,16 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 *///?}
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
+import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
+import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.ancestor.AncestorHeartEntity;
+import za.co.neroland.nerotrees.ancestor.WildAncestorFeature;
 import za.co.neroland.nerotrees.block.AncestorHeartBlock;
 import za.co.neroland.nerotrees.block.RootDecorBlock;
 import za.co.neroland.nerotrees.block.RootThings;
@@ -31,6 +45,19 @@ import za.co.neroland.nerotrees.registry.ModRegistries;
 
 /** What an Ancestor and the rooms in its roots are made of. */
 public final class AncestorContent {
+
+    /** Every biome of the ordinary world: the roots of a wild one go on under all of them. */
+    public static final TagKey<Biome> ROOTS_REACH = TagKey.create(Registries.BIOME, id("wild_ancestor_roots"));
+    public static final ResourceKey<PlacedFeature> WILD_ANCESTOR = ResourceKey.create(Registries.PLACED_FEATURE,
+            id("wild_ancestor"));
+
+    //? if >=26.3 {
+    private static final RegistrationProvider<MapCodec<? extends Feature>> FEATURES =
+            RegistrationProvider.get(Registries.FEATURE_TYPE, NeroTreesCommon.MOD_ID);
+    //?} else {
+    /*private static final RegistrationProvider<Feature<?>> FEATURES =
+            RegistrationProvider.get(Registries.FEATURE, NeroTreesCommon.MOD_ID);
+    *///?}
 
     private enum Feel { WOOD, STONE, GLASS, SOFT, GREEN }
 
@@ -94,6 +121,15 @@ public final class AncestorContent {
     }
 
     public static void init() {
+        //? if >=26.3 {
+        FEATURES.register("wild_ancestor", key -> WildAncestorFeature.CODEC);
+        //?} else {
+        /*FEATURES.register("wild_ancestor", key -> new WildAncestorFeature());
+        *///?}
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, path);
     }
 
     private static RegistryEntry<Block> wood(String id, Function<BlockBehaviour.Properties, Block> make, int light) {

@@ -33,6 +33,7 @@ import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.heart.Dress;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
+import za.co.neroland.nerotrees.heart.TreeData;
 import za.co.neroland.nerotrees.registry.content.AncestorContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.roots.Bit;
@@ -121,6 +122,14 @@ final class Opening {
         kept.putByteArray("allowed", allowed);
         tree.data().more.put(KEPT, kept);
         tree.changed();
+    }
+
+    /** One whose roots have been open for ages. */
+    static void finished(TreeData tree, AncestorStory story) {
+        CompoundTag kept = new CompoundTag();
+        kept.put("story", story.save());
+        kept.putInt("step", DONE);
+        tree.more.put(KEPT, kept);
     }
 
     static int step(HeartBlockEntity tree) {

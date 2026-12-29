@@ -37,6 +37,11 @@ public final class NeroTreesConfig {
             "catchUpDays", 7, 0, 100, true,
             "how many days a tree makes up for when its part of the world was not loaded");
 
+    private static final ConfigValue<Integer> WILD_ANCESTORS = SCHEMA.intRange(
+            "wildAncestorChunks", 48, 0, 1_000, true,
+            "how far apart wild Ancestors stand, in chunks: at most one in a square of this side (0 = none, else at "
+                    + "least 18). Only new parts of the world change");
+
     private NeroTreesConfig() {
     }
 
@@ -64,5 +69,10 @@ public final class NeroTreesConfig {
     /** Registers the schema with Core's ConfigManager. Called once from common init. */
     public static void init() {
         ConfigManager.register(SCHEMA);
+    }
+
+    /** The side of the square that has at most one wild Ancestor, in chunks; 0 is none. */
+    public static int wildAncestorChunks() {
+        return WILD_ANCESTORS.get();
     }
 }
