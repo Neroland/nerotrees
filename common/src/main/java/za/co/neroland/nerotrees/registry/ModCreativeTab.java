@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 import org.jetbrains.annotations.Nullable;
@@ -18,13 +17,14 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 
 /**
  * NeroTrees' own creative tab, registered cross-loader through Neroland Core's {@link RegistrationProvider} over
  * the vanilla {@code CREATIVE_MODE_TAB} registry. Every Nero mod owns its tab; nothing is added to Core's
  * "Neroland" tab, which lists Core's own items only.
  *
- * <p>The icon is vanilla's cherry sapling until the first living tree exists; the game hides the tab while it is empty.
+ * <p>The icon is a Heartoak's seed.
  */
 public final class ModCreativeTab {
 
@@ -39,7 +39,7 @@ public final class ModCreativeTab {
     public static final RegistryEntry<CreativeModeTab> NEROTREES = TABS.register("nerotrees",
             key -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
                     .title(Component.translatable("itemGroup.nerotrees"))
-                    .icon(() -> new ItemStack(Items.CHERRY_SAPLING))
+                    .icon(() -> new ItemStack(SpeciesContent.of("heartoak").seed().get()))
                     .displayItems((params, output) -> CONTENTS.forEach(s -> {
                         ItemLike item = resolve(s);
                         if (item != null) {

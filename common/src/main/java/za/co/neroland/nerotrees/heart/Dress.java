@@ -1,0 +1,145 @@
+package za.co.neroland.nerotrees.heart;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
+
+import org.jetbrains.annotations.Nullable;
+
+import za.co.neroland.nerotrees.grow.Body;
+import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Part;
+import za.co.neroland.nerotrees.grow.Plan;
+import za.co.neroland.nerotrees.grow.Shape;
+import za.co.neroland.nerotrees.grow.Voxel;
+import za.co.neroland.nerotrees.species.Species;
+import za.co.neroland.nerotrees.species.SpeciesCatalog;
+import za.co.neroland.nerotrees.species.TreeBlocks;
+
+/**
+ * Turns a plan into blocks: the body of a tree together with the blocks of its own species, the species whose leaves it
+ * has, and its grafts. Never changes, so world generation and background work can use one from any thread.
+ */
+public final class Dress {
+
+    private final Species species;
+    private final Identifier leaves;
+    private final List<Identifier> kinds;
+    private final Body body;
+    private final TreeBlocks own;
+    private final TreeBlocks green;
+    private final List<TreeBlocks> grafts;
+
+    private Dress(Species species, TreeData data, Body body, TreeBlocks green, List<TreeBlocks> grafts) {
+        this.species = species;
+        this.leaves = data.leaves;
+        this.kinds = List.copyOf(data.grafts);
+        this.body = body;
+        this.own = TreeBlocks.of(species);
+        this.green = green;
+        this.grafts = grafts;
+    }
+
+    /** Null when its species is not there (any more). */
+    public static @Nullable Dress of(TreeData data, SpeciesCatalog catalog) {
+        Species species = catalog.get(data.species);
+        if (species == null) {
+            return null;
+        }
+        Species leaves = catalog.get(data.leaves);
+        leaves = leaves == null ? species : leaves;
+        List<Shape> shapes = new ArrayList<>();
+        List<TreeBlocks> blocks = new ArrayList<>();
+        for (Identifier id : data.grafts) {
+            Species graft = catalog.get(id);
+            graft = graft == null ? species : graft;
+            shapes.add(graft.shape());
+            blocks.add(TreeBlocks.of(graft));
+        }
+        return new Dress(species, data, new Body(data.seed, species.shape(), leaves.shape(), shapes, data.site),
+                TreeBlocks.of(leaves), blocks);
+    }
+
+    public Species species() {
+        return species;
+    }
+
+    Identifier id() {
+        return species.id();
+    }
+
+    Identifier leaves() {
+        return leaves;
+    }
+
+    /** The species of its grafts. */
+    List<Identifier> grafts() {
+        return kinds;
+    }
+
+    public Body body() {
+        return body;
+    }
+
+    public TreeBlocks blocks() {
+        return own;
+    }
+
+    /** What belongs at {@code cell} of {@code plan}; null when nothing does. */
+    public @Nullable BlockState state(Plan plan, int cell) {
+        int voxel = plan.voxel(cell);
+        if (voxel < 0) {
+            return null;
+        }
+        int graft = Voxel.graft(voxel);
+        TreeBlocks wood = graft == 0 || graft > grafts.size() ? own : grafts.get(graft - 1);
+        TreeBlocks leaf = graft == 0 || graft > grafts.size() ? green : wood;
+        return switch (Voxel.part(voxel)) {
+            case HEART -> own.heart(plan.size() > 1);
+            case LOG -> wood.log(Voxel.axis(voxel));
+            case WOOD, ROOT -> wood.wood(Voxel.axis(voxel));
+            case LEAF -> leaf.leaf(Voxel.tone(voxel));
+            case STRAND -> {
+                int below = plan.voxel(Cells.move(cell, 0, -1, 0));
+                yield leaf.strand(below < 0 || Voxel.part(below) != Part.STRAND);
+            }
+        };
+    }
+
+    /** Whether {@code state} is wood of one of the species this tree is made of. */
+    public boolean isWood(BlockState state) {
+        if (own.isWood(state)) {
+            return true;
+        }
+        for (TreeBlocks graft : grafts) {
+            if (graft.isWood(state)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The same for leaves and strands. */
+    public boolean isGreen(BlockState state) {
+        if (green.isGreen(state) || own.isGreen(state)) {
+            return true;
+        }
+        for (TreeBlocks graft : grafts) {
+            if (graft.isGreen(state)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the same tree has the same body and the same blocks in both. */
+    public boolean same(Dress other) {
+        return body.equals(other.body) && own == other.own && green == other.green && grafts.equals(other.grafts);
+    }
+
+    public boolean owns(BlockState state) {
+        return isWood(state) || isGreen(state);
+    }
+}
