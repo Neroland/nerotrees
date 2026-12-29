@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_strand",
+    "nerotrees:veinroot_strand",
+    "nerotrees:larder_tree_strand",
+    "nerotrees:lantern_willow_strand",
+    "nerotrees:strider_elm_strand",
+    "nerotrees:hollowheart_strand",
+    "nerotrees:thornguard_strand",
+    "nerotrees:airbloom_strand",
+    "nerotrees:emberpalm_strand",
+    "nerotrees:frostspire_strand",
+    "nerotrees:voidbloom_strand",
+    "nerotrees:chimewood_strand"
+  ]
+}

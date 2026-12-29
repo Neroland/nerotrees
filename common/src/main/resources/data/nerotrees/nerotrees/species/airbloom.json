@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "round",
+    "height": 22,
+    "spread": 12,
+    "trunk": 1.8,
+    "limbs": 11,
+    "cloud": 4.8,
+    "bare": 0.5,
+    "bend": 0.3,
+    "roots": 6,
+    "paint": "spreading",
+    "tones": 4
+  },
+  "sap": "#A8FFE8",
+  "bark": "#A6B9B8",
+  "job": "nerotrees:airbloom",
+  "gift": "nerotrees:airbloom_gift",
+  "walks": false
+}

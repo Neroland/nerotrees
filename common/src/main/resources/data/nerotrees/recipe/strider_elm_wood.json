@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "nerotrees:strider_elm_log"
+  },
+  "result": {
+    "id": "nerotrees:strider_elm_wood",
+    "count": 3
+  }
+}

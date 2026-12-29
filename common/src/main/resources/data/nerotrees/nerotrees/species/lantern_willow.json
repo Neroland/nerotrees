@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "weeping",
+    "height": 25,
+    "spread": 14,
+    "trunk": 2.3,
+    "limbs": 13,
+    "cloud": 3.9,
+    "bare": 0.5,
+    "bend": 0.6,
+    "roots": 8,
+    "paint": "wheel",
+    "tones": 8
+  },
+  "sap": "#8DEBFF",
+  "bark": "#53577A",
+  "job": "nerotrees:lantern_willow",
+  "gift": "nerotrees:lantern_willow_gift",
+  "walks": true
+}

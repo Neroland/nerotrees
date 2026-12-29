@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "palm",
+    "height": 24,
+    "spread": 14,
+    "trunk": 1.5,
+    "limbs": 15,
+    "cloud": 3.0,
+    "bare": 0.8,
+    "bend": 0.9,
+    "roots": 5,
+    "paint": "spreading",
+    "tones": 7
+  },
+  "sap": "#FF8A30",
+  "bark": "#64372B",
+  "job": "nerotrees:emberpalm",
+  "gift": "nerotrees:emberpalm_gift",
+  "walks": false
+}

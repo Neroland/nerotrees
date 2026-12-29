@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_seed",
+    "nerotrees:veinroot_seed",
+    "nerotrees:larder_tree_seed",
+    "nerotrees:lantern_willow_seed",
+    "nerotrees:strider_elm_seed",
+    "nerotrees:hollowheart_seed",
+    "nerotrees:thornguard_seed",
+    "nerotrees:airbloom_seed",
+    "nerotrees:emberpalm_seed",
+    "nerotrees:frostspire_seed",
+    "nerotrees:voidbloom_seed",
+    "nerotrees:chimewood_seed"
+  ]
+}

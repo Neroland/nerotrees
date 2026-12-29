@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "nerotrees:block/frostspire_sprout"
+  }
+}

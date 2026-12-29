@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "hollow",
+    "height": 21,
+    "spread": 14,
+    "trunk": 4.8,
+    "limbs": 12,
+    "cloud": 5.0,
+    "bare": 0.55,
+    "bend": 0.25,
+    "roots": 10,
+    "paint": "mixed",
+    "tones": 4
+  },
+  "sap": "#FFAE5C",
+  "bark": "#57433A",
+  "job": "nerotrees:hollowheart",
+  "gift": "nerotrees:hollowheart_gift",
+  "walks": false
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "nerotrees:lantern_willow_log"
+  },
+  "result": {
+    "id": "nerotrees:lantern_willow_wood",
+    "count": 3
+  }
+}

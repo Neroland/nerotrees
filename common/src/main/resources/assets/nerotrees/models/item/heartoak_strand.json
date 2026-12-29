@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nerotrees:block/heartoak_strand_end"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "torch",
+    "height": 25,
+    "spread": 10,
+    "trunk": 2.2,
+    "limbs": 13,
+    "cloud": 2.8,
+    "bare": 0.3,
+    "bend": 0.7,
+    "roots": 9,
+    "paint": "rising",
+    "tones": 4
+  },
+  "sap": "#FF6B52",
+  "bark": "#4E3841",
+  "job": "nerotrees:thornguard",
+  "gift": "nerotrees:thornguard_gift",
+  "walks": false
+}

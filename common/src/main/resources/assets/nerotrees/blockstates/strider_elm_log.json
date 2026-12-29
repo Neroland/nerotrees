@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "nerotrees:block/strider_elm_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "nerotrees:block/strider_elm_log"
+    },
+    "axis=z": {
+      "model": "nerotrees:block/strider_elm_log_horizontal",
+      "x": 90
+    }
+  }
+}

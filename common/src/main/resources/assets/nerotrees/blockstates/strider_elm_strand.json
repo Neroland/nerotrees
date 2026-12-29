@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/strider_elm_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/strider_elm_strand_end"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/larder_tree_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/larder_tree_strand_end"
+    }
+  }
+}

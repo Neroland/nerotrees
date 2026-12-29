@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "nerotrees:block/thornguard_strand_end"
+  }
+}

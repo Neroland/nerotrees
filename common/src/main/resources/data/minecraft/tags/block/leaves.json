@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_leaves",
+    "nerotrees:veinroot_leaves",
+    "nerotrees:larder_tree_leaves",
+    "nerotrees:lantern_willow_leaves",
+    "nerotrees:strider_elm_leaves",
+    "nerotrees:hollowheart_leaves",
+    "nerotrees:thornguard_leaves",
+    "nerotrees:airbloom_leaves",
+    "nerotrees:emberpalm_leaves",
+    "nerotrees:frostspire_leaves",
+    "nerotrees:voidbloom_leaves",
+    "nerotrees:chimewood_leaves"
+  ]
+}

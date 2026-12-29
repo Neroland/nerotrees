@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "nerotrees:thornguard_strand",
+              "conditions": [
+                {
+                  "predicate": {
+                    "items": [
+                      "minecraft:shears"
+                    ]
+                  },
+                  "condition": "minecraft:match_tool"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/thornguard_strand"
+}

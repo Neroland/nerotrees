@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_leaves",
+    "nerotrees:veinroot_leaves",
+    "nerotrees:larder_tree_leaves",
+    "nerotrees:lantern_willow_leaves",
+    "nerotrees:strider_elm_leaves",
+    "nerotrees:hollowheart_leaves",
+    "nerotrees:thornguard_leaves",
+    "nerotrees:airbloom_leaves",
+    "nerotrees:emberpalm_leaves",
+    "nerotrees:frostspire_leaves",
+    "nerotrees:voidbloom_leaves",
+    "nerotrees:chimewood_leaves",
+    "nerotrees:heartoak_strand",
+    "nerotrees:veinroot_strand",
+    "nerotrees:larder_tree_strand",
+    "nerotrees:lantern_willow_strand",
+    "nerotrees:strider_elm_strand",
+    "nerotrees:hollowheart_strand",
+    "nerotrees:thornguard_strand",
+    "nerotrees:airbloom_strand",
+    "nerotrees:emberpalm_strand",
+    "nerotrees:frostspire_strand",
+    "nerotrees:voidbloom_strand",
+    "nerotrees:chimewood_strand"
+  ]
+}

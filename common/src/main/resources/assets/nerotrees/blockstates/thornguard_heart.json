@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "grown=false": {
+      "model": "nerotrees:block/thornguard_sprout"
+    },
+    "grown=true": {
+      "model": "nerotrees:block/thornguard_heart"
+    }
+  }
+}

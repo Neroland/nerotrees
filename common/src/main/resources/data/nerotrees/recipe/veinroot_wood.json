@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "nerotrees:veinroot_log"
+  },
+  "result": {
+    "id": "nerotrees:veinroot_wood",
+    "count": 3
+  }
+}

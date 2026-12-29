@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "nerotrees:veinroot_leaves",
+              "conditions": [
+                {
+                  "predicate": {
+                    "items": [
+                      "minecraft:shears"
+                    ]
+                  },
+                  "condition": "minecraft:match_tool"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "nerotrees:veinroot_seed",
+              "conditions": [
+                {
+                  "condition": "minecraft:random_chance",
+                  "chance": 0.01
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/veinroot_leaves"
+}

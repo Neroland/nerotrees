@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "nerotrees:block/voidbloom_strand_end"
+  }
+}
