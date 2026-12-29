@@ -1,13 +1,22 @@
 package za.co.neroland.nerotrees;
 
+import com.mojang.brigadier.CommandDispatcher;
+
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import za.co.neroland.nerotrees.command.TreeCommands;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
 import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModCreativeTab;
+import za.co.neroland.nerotrees.registry.ModDataComponents;
+import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
 /**
@@ -40,9 +49,12 @@ public final class NeroTreesCommon {
         //    the placeholder stays inert (see NeroTreesTelemetry's PLACEHOLDER_DSN guard).
         NeroTreesTelemetry.init();
 
-        // 3. Content registries, in dependency order: data components, blocks, block entities, entities, items and
-        //    menus come here with the first living tree; the creative tab stays last.
+        // 3. Content registries: data components, then one family after the other (registry/content; each registers its
+        //    blocks before its block entities and items); the creative tab stays last.
+        ModDataComponents.init();
+        SpeciesContent.init();
         ModCreativeTab.init();
+        Groves.init();
 
         // 4. Player data (reserved): every store that names a player registers its eraser and exporter with Neroland
         //    Core here. There is none yet.
@@ -55,11 +67,22 @@ public final class NeroTreesCommon {
 
     /** Each loader calls this once the server has started. */
     public static void onServerStarted(MinecraftServer server) {
-        // Reserved: the index of living trees starts here.
+        // Trees find each other as their chunks load; nothing to do yet.
+    }
+
+    /** Each loader calls this at the end of every server tick. */
+    public static void onServerTick(MinecraftServer server) {
+        SpeciesSync.tick(server);
+        Groves.tick(server);
+    }
+
+    /** Each loader calls this when commands are registered. */
+    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        TreeCommands.register(dispatcher);
     }
 
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
-        // Reserved: the index of living trees is dropped here.
+        Groves.stop();
     }
 }

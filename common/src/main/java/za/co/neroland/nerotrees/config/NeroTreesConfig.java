@@ -27,6 +27,16 @@ public final class NeroTreesConfig {
                     + "are scrubbed of your account name. Set false to opt out of all of it (takes effect "
                     + "on restart). See PRIVACY.md");
 
+    private static final ConfigValue<Integer> GROWTH_SPEED = SCHEMA.intRange(
+            "growthSpeedPercent", 100, 1, 10_000, true,
+            "how fast living trees grow, in percent (100 = an elder after 30 days of good care)");
+    private static final ConfigValue<Integer> BLOCKS_PER_TICK = SCHEMA.intRange(
+            "growthBlocksPerTick", 40, 1, 400, true,
+            "the most blocks all living trees together may change in one tick; lower it on a slow server");
+    private static final ConfigValue<Integer> CATCH_UP = SCHEMA.intRange(
+            "catchUpDays", 7, 0, 100, true,
+            "how many days a tree makes up for when its part of the world was not loaded");
+
     private NeroTreesConfig() {
     }
 
@@ -36,6 +46,19 @@ public final class NeroTreesConfig {
      */
     public static boolean isTelemetryEnabled() {
         return TELEMETRY.get();
+    }
+
+    /** 1 for the usual speed. */
+    public static float growthSpeed() {
+        return GROWTH_SPEED.get() / 100F;
+    }
+
+    public static int growthBlocksPerTick() {
+        return BLOCKS_PER_TICK.get();
+    }
+
+    public static long catchUpTicks() {
+        return CATCH_UP.get() * 24_000L;
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

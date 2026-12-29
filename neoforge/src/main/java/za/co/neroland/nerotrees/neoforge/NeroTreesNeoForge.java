@@ -23,6 +23,22 @@ public final class NeroTreesNeoForge {
                 (net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
                         NeroTreesCommon.onServerStarted(event.getServer()));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.RegisterCommandsEvent event) ->
+                        NeroTreesCommon.registerCommands(event.getDispatcher()));
+        //? if >=1.20.5 {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) ->
+                        NeroTreesCommon.onServerTick(event.getServer()));
+        //?} else {
+        /*// Before 1.20.5 the server tick is one event with a phase.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.event.TickEvent.ServerTickEvent event) -> {
+                    if (event.phase == net.neoforged.neoforge.event.TickEvent.Phase.END) {
+                        NeroTreesCommon.onServerTick(event.getServer());
+                    }
+                });
+        *///?}
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.server.ServerStoppingEvent event) ->
                         NeroTreesCommon.onServerStopping(event.getServer()));
     }
