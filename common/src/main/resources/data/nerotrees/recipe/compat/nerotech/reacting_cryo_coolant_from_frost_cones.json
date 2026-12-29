@@ -1,0 +1,47 @@
+{
+  "type": "nerotech:reacting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "nerotech"
+    }
+  ],
+  "forge:condition": {
+    "type": "forge:mod_loaded",
+    "modid": "nerotech"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "nerotech"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "nerotech"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "ingredient": "nerotrees:frost_cone",
+      "count": 4
+    },
+    {
+      "ingredient": "nerolandcore:heartsap",
+      "count": 1
+    }
+  ],
+  "fluid_in": {
+    "id": "minecraft:water",
+    "amount": 1000
+  },
+  "fluid_out": {
+    "id": "nerotech:cryo_coolant",
+    "amount": 1000
+  },
+  "energy": 40,
+  "time": 400
+}

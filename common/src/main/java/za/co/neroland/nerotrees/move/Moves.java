@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
 /**
@@ -71,7 +72,7 @@ public final class Moves {
     }
 
     /** Whether that tree has been called already. */
-    static boolean goes(za.co.neroland.nerotrees.heart.HeartBlockEntity tree) {
+    static boolean goes(HeartBlockEntity tree) {
         return java.util.stream.Stream.concat(RUNNING.stream(), WAITING.stream())
                 .anyMatch(one -> one instanceof Walking walks && walks.tree() == tree);
     }
@@ -162,6 +163,22 @@ public final class Moves {
         return Journal.of(server).moves().stream().map(move -> move.phase).toList();
     }
 
+    /** The world has just been saved, with everything that lies on the ground. */
+    public static void saved(ServerLevel level) {
+        Journal journal = Journal.of(level.getServer());
+        String name = Move.name(level);
+        boolean any = false;
+        for (Move move : journal.moves()) {
+            if (move.unsaved != null && move.dimension.equals(name)) {
+                move.unsaved = null;
+                any = true;
+            }
+        }
+        if (any) {
+            journal.saveNow(level.getServer());
+        }
+    }
+
     private static void forget() {
         RUNNING.clear();
         WAITING.clear();
@@ -204,7 +221,7 @@ public final class Moves {
         }
         if (!move.live && move.phase != Phase.DONE) {
             for (long chunk : open.keySet()) {
-                if (chunk(level, chunk) == null) {
+                if (chunk(level, chunk) == null || !level.areEntitiesLoaded(chunk)) {
                     return;
                 }
             }
@@ -225,7 +242,9 @@ public final class Moves {
         }
         if (open.isEmpty()) {
             if (move.phase == Phase.DONE) {
-                journal.remove(move);
+                if (move.unsaved == null) {
+                    journal.remove(move);
+                }
             } else if (move.phase == Phase.PREPARED) {
                 journal.phase(move, Phase.MOVING);
                 journal.saveNow(server);
@@ -237,15 +256,23 @@ public final class Moves {
     private static void recover(MinecraftServer server, ServerLevel level, Journal journal, Move move) {
         List<Piece> pieces = move.pieces(level);
         List<BlockPos> changed = new ArrayList<>();
-        if (move.phase == Phase.PREPARED) {
+        Phase was = move.phase;
+        if (was == Phase.PREPARED) {
             changed.addAll(Handling.sweep(level, move.from, pieces, pos -> true, null));
+            Handling.heal(level, move.from, move.tree, changed);
         }
         journal.phase(move, Phase.DONE);
-        journal.saveNow(server);
         if (move.walk) {
+            journal.saveNow(server);
             changed.addAll(Handling.plant(level, move, pos -> true));
         } else {
-            Falling.drop(level, move.from, pieces);
+            // A woken tree that had not fallen yet when the game crashed: its Heart is still in the ground.
+            if (level.getBlockEntity(move.from.below()) instanceof HeartBlockEntity heart && heart.woken()) {
+                Groves.sleep(level, heart);
+            }
+            move.unsaved = was;
+            Falling.takeBack(level, move);
+            Falling.drop(level, move.from, pieces, move);
         }
         Handling.settle(level, changed);
         watch(level, move);
@@ -277,11 +304,12 @@ public final class Moves {
         }
         List<Piece> swept = new ArrayList<>();
         List<BlockPos> changed = Handling.sweep(level, move.from, pieces, pos -> Move.chunk(pos) == chunk, swept);
+        Handling.heal(level, move.from, move.tree, changed);
         if (move.walk) {
             // Also when it only has blocks here that stood here before as well.
             changed.addAll(Handling.plant(level, move, pos -> Move.chunk(pos) == chunk));
         } else {
-            Falling.drop(level, move.from, swept);
+            Falling.drop(level, move.from, swept, move);
         }
         Handling.settle(level, changed);
     }

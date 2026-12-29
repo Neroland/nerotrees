@@ -29,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerotrees.block.MachineBlock;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 
 /** The Grovekeeper's Stone: the trees around it belong to whoever placed it. Open, guests may pick from them. */
 public class GrovekeepersStoneBlock extends MachineBlock implements EntityBlock {
@@ -67,6 +68,7 @@ public class GrovekeepersStoneBlock extends MachineBlock implements EntityBlock 
         super.setPlacedBy(level, pos, state, by, stack);
         if (by instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof GrovekeepersStoneBlockEntity stone) {
             stone.claim(player);
+            TreeMilestones.record(player, TreeMilestones.FIRST_GROVE);
             say(player, "nerotrees.stone.yours", (ServerLevel) level, pos);
         }
     }
@@ -88,6 +90,7 @@ public class GrovekeepersStoneBlock extends MachineBlock implements EntityBlock 
                 return InteractionResult.FAIL;
             }
             stone.claim(player);
+            TreeMilestones.record(player, TreeMilestones.FIRST_GROVE);
             say(player, "nerotrees.stone.yours", level, pos);
         } else if (GroveGuard.owns(player, stone, level)) {
             boolean open = !state.getValue(OPEN);

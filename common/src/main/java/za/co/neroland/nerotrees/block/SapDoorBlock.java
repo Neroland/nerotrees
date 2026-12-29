@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -39,6 +40,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerotrees.compat.Siblings;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.species.Species;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
@@ -193,6 +195,10 @@ public class SapDoorBlock extends Block {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (level instanceof ServerLevel server) {
+            if (player instanceof ServerPlayer opener && !Siblings.mayOpen(opener, server, pos)) {
+                player.sendOverlayMessage(Component.translatable("nerotrees.sap_door.shut"));
+                return InteractionResult.CONSUME;
+            }
             openFor(server, pos);
             if (!player.hasInfiniteMaterials()) {
                 stack.shrink(1);

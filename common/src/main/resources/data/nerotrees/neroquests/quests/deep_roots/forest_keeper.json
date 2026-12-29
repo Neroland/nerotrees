@@ -1,0 +1,27 @@
+{
+  "title": "quest.nerotrees.deep_roots.forest_keeper.title",
+  "description": "quest.nerotrees.deep_roots.forest_keeper.desc",
+  "icon": "nerotrees:voidbloom_seed",
+  "prerequisites": [
+    "nerotrees:deep_roots/warm_and_cold",
+    "nerotrees:deep_roots/music"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:forest_keeper"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 150
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:amber",
+      "count": 6
+    }
+  ],
+  "scope": "player"
+}

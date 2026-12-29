@@ -9,7 +9,8 @@
     "BlockMixin",
     "BlockStateMixin",
     "ItemStackMixin",
-    "LeavesBlockMixin"
+    "LeavesBlockMixin",
+    "ServerLevelMixin"
   ],
   "client": [],
   "injectors": {

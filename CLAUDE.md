@@ -27,6 +27,11 @@ Rules of the tree code:
   the trunk and `heart/Woken` lists the blocks. `HeartBlockEntity.woken()` says so; it does not grow, walk, graft or become an
   Ancestor. Ask `Dress.plan`, `LivingBlock.woody` and `LivingBlock.ofTree`, never `instanceof LivingBlock`, for a tree's own
   blocks. `BlockStateMixin` and `BlockMixin` bring what players do to them to the tree.
+- **Ties to other mods are data first** (`tools/content/ties.py`: tags, dishes, contracts, prices, stories). `OptionalDataTest` fails
+  on an entry that is neither ours, Core's nor Minecraft's and is not `"required": false`; `TieTests` runs with and without the
+  other mods (put their jars into the `mods` folder of the GameTest run).
+- **A tree that moves is in the journal** (`move/Journal`) from the first tick. The page of a fallen tree goes only once the world with its
+  drops is saved (`Moves.saved`). What a walked tree stood on is in its data under `ground` and goes back with `Handling.heal`.
 - **Enum orders are saved and sent.** `Stage`, `Mood` and `Diary.Event` are append only.
 
 ## Repository layout
@@ -40,7 +45,7 @@ Rules of the tree code:
 | `common/src/main/resources-26.3/` | The loot tables in the format of Minecraft 26.3 and newer (the base copy is the older format) |
 | `neoforge/src/gametest/` | Server GameTests, dev-only: a seed grows to an elder, every species stands whole |
 | `fabric/src/gametest/` | Client game tests, dev-only: every species as an elder, with pictures, and the speed check |
-| `tools/` | `species.py` (the twelve species), `gen_resources.py` with `content/` (writes all JSON and the lang file; `--check`), `ecj.prefs` (analyzer settings), `gen_logo.py` (the logo and its animation; `--gif`), `launch.py` (Run/Debug), `neroland_style.py` (the shared block texture finish, the same file in every mod), the Gradle MCP server |
+| `tools/` | `species.py` (the twelve species), `gen_resources.py` with `content/` (writes all JSON and the lang file; `--check`), `gen_colony_blueprints.py` (the NeroColonies Grovekeeper's Lodge with its tending and morale files; stdlib, `--check`), `ecj.prefs` (analyzer settings), `gen_logo.py` (the logo and its animation; `--gif`), `launch.py` (Run/Debug), `neroland_style.py` (the shared block texture finish, the same file in every mod), the Gradle MCP server |
 | `art/` | Logo outputs, `concept/` art and the website / CurseForge descriptions |
 | `wiki/` | Player-facing wiki pages, published to the public GitHub wiki |
 
@@ -58,7 +63,12 @@ Common packages so far:
 | `species` | `Species`, `SpeciesParser`, `SpeciesCatalog` (loaded from data packs, synced to clients), `TreeBlocks` (a species' block states) |
 | `heart` | `HeartBlockEntity`, `TreeData`, `Diary`, `Mood`, `Growth` (pure sums), `SiteScan` (water, walls, other trees), `GrowthPass` (puts blocks right a few at a time), `Groves` (every loaded tree; look up, place, clear, kill), `HeartListener`, `Dress` (which block belongs where), `Care` (bone meal and water) |
 | `block`, `item` | Logs, leaves with a tone, strands, the Heart; seeds |
+| `compat` | `Siblings` (what trees ask of Nerospace, NeroTech and NeroSecurity; off for the session after one failure), one `*Bridge` for each, the only class that names its types, `LeafFinishes` (Core's palette), and small stand-ins for vanilla helpers |
 | `command` | `/nerotrees grow`, `plant`, `info` (operators) |
+| `progression` | `TreeMilestones` (player record gates in `data/nerotrees/neroland_gates/`: written, never read to allow anything; the UUID goes only into `ProgressionGates.open`). Quests and trophies are data from `tools/content/story.py`; no quest depends on a gate a setting can shut |
+| `forest` | What the map and the app see: `ForestSource` (tests fake it), `ServerForest`, `GroveView`, `TreeView`, `RoomView`, `GroveHandles` (new at every server start), `GroveWatch`, `RoomVisits` (memory only), `OreSurvey` (loaded chunks only), `SoilReading` (the Ring Lens), `ForestTies` (init and server hooks) |
+| `map` | `TreeMapLayers`: `groves` (owner), `trees_nearby` (64 blocks), `ancestor_rooms` (whoever was there), field `ore_for_roots` (measured only); `MapLayerConformance` in the tests |
+| `link` | The NeroLink module, schema 1, last in init, contract in `USING-NEROLINK.md`: own groves only, never a place. Raise `SCHEMA_VERSION` when a section changes its shape |
 | `client` | Client only: `TreeClient` (start, tick, `/nerotrees-client`), `ClientTrees` (the nearest 24, timing), `ClientTree`, `HeartRenderer`, `TreeLayer` and `Canvas` (for features that draw on a tree), `TreeSettings` (`config/nerotrees-client.properties`, never sent); `client.mesh` (`SwayMesh`, `Sway`; pure), `client.compat` (render-state shims below 1.21.9) |
 | `registry` | `ModBlocks`, `ModItems`, `ModBlockEntities`, one holder a family in `registry/content/`, `ModCreativeTab` (id `nerotrees`, title `itemGroup.nerotrees`, through Core's `RegistrationProvider`) |
 

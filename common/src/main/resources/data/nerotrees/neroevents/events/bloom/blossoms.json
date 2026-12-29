@@ -1,0 +1,39 @@
+{
+  "type": "neroevents:supply_drop",
+  "category": "reward",
+  "severity": "REWARD",
+  "display": {
+    "title": "event.nerotrees.bloom.blossoms.title",
+    "what_to_do": "event.nerotrees.bloom.blossoms.what_to_do",
+    "announce": "event.nerotrees.bloom.blossoms.announce"
+  },
+  "weight": 0,
+  "cooldown_ticks": 0,
+  "announce_ticks": 400,
+  "duration_ticks": 12000,
+  "location_public": true,
+  "bounds": {
+    "kind": "radius",
+    "radius": 64
+  },
+  "payload": {
+    "tier": 1,
+    "pod_drop_height": 80,
+    "loot_table": "nerotrees:events/blossoms",
+    "loot_rolls": 3,
+    "pod_loot_budget": 150
+  },
+  "rewards": {
+    "budget": 150,
+    "lines": [
+      {
+        "kind": "currency",
+        "amount": 50
+      },
+      {
+        "kind": "xp",
+        "amount": 100
+      }
+    ]
+  }
+}

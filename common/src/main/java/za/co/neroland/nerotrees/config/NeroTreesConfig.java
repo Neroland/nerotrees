@@ -62,6 +62,8 @@ public final class NeroTreesConfig {
     private static final ConfigValue<Integer> FALL_DAMAGE = SCHEMA.intRange(
             "fallingTreeDamage", 0, 0, 20, true,
             "how much a falling tree hurts whoever it falls on, in half hearts (0 = it only pushes)");
+    private static final ConfigValue<Boolean> LINK = SCHEMA.bool(
+            "linkModuleEnabled", true, true, "whether players see their own groves in the companion app");
     private static final ConfigValue<Boolean> WALK = SCHEMA.bool(
             "treesWalk", true, true, "whether elders of the species that can walk come to a Wander Bell or Post");
     private static final ConfigValue<Integer> WANDER_REACH = SCHEMA.intRange(
@@ -83,6 +85,21 @@ public final class NeroTreesConfig {
             "groveRetentionDays", 365, 1, 3_650, true,
             "how many days a Grovekeeper's Stone stays its owner's after they were last online; then the stone is "
                     + "nobody's and the player id is deleted");
+
+    private static final ConfigValue<Integer> CROP_HELP = SCHEMA.intRange(
+            "elderCropBoostPercent", 50, 0, 300, true,
+            "how much faster crops grow within 10 blocks of an elder, in percent (0 = no help)");
+    private static final ConfigValue<Integer> HEAT_POWER = SCHEMA.intRange(
+            "emberpalmEnergyPerTick", 8, 0, 1_000, true,
+            "how much Neroland energy a hot Emberpalm gives to machines beside its trunk, each tick; an elder gives "
+                    + "twice as much (0 = none)");
+    private static final ConfigValue<Integer> SCRUBS = SCHEMA.intRange(
+            "airbloomScrubs", 3, 0, 1_000, true,
+            "how much NeroTech pollution an Airbloom takes away every five seconds; an elder takes three times as much "
+                    + "(0 = none)");
+    private static final ConfigValue<Boolean> TERRAFORM = SCHEMA.bool(
+            "airbloomTerraforms", true, true,
+            "whether an Airbloom makes the ground round it friendlier on Nerospace's airless worlds");
 
     private NeroTreesConfig() {
     }
@@ -139,6 +156,10 @@ public final class NeroTreesConfig {
         return FALL_DAMAGE.get();
     }
 
+    public static boolean linkModuleEnabled() {
+        return LINK.get();
+    }
+
     public static boolean treesWalk() {
         return WALK.get();
     }
@@ -162,6 +183,23 @@ public final class NeroTreesConfig {
 
     public static int groveRetentionDays() {
         return GROVE_RETENTION.get();
+    }
+
+    /** How much faster crops grow near an elder, in percent. */
+    public static int cropHelp() {
+        return CROP_HELP.get();
+    }
+
+    public static int emberpalmEnergy() {
+        return HEAT_POWER.get();
+    }
+
+    public static int airbloomScrubs() {
+        return SCRUBS.get();
+    }
+
+    public static boolean airbloomTerraforms() {
+        return TERRAFORM.get();
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

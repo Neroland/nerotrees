@@ -62,6 +62,7 @@ final class Fall implements Moves.Running {
     private @Nullable MovingTree entity;
     private int age;
     private int looted;
+    private boolean swept;
     private final Map<Integer, List<ItemStack>> heaps = new TreeMap<>();
 
     private Fall(ServerLevel level, HeartBlockEntity heart, List<Piece> pieces, int way, double lands, double hinge,
@@ -145,6 +146,17 @@ final class Fall implements Moves.Running {
         return FallRules.lands(floors, height);
     }
 
+    /** From here on the journal has the tree, before the player's cut can be saved without the rest of the fall. */
+    void write() {
+        Journal journal = Journal.of(level.getServer());
+        Move old = move;
+        Move next = new Move(old == null ? journal.nextId() : old.id, false, Move.name(level), heart, heart, tree, pieces);
+        next.live = true;
+        journal.add(next);
+        journal.saveNow(level.getServer());
+        move = next;
+    }
+
     @Override
     public boolean ready() {
         return true;
@@ -183,7 +195,7 @@ final class Fall implements Moves.Running {
         now.age(age);
         if (age == GETS_READY) {
             sweep();
-            if (move == null) {
+            if (!swept) {
                 now.discard();
                 entity = null;
                 return false;
@@ -203,26 +215,30 @@ final class Fall implements Moves.Running {
         return false;
     }
 
-    /** The blocks go. From here on the journal has the tree. */
+    /** The blocks go. */
     private void sweep() {
         if (!Handling.loaded(level, heart, pieces)) {
             // Its part of the world has gone. It stands there when it comes back, or loses its leaves without its Heart.
             if (pieces.stream().noneMatch(piece -> piece.cell() == Cells.at(0, 0, 0))) {
                 Groves.wither(level, standing);
             }
+            Move page = move;
+            if (page != null) {
+                Journal.of(level.getServer()).remove(page);
+                move = null;
+            }
             return;
         }
         BlockPos at = heart;
-        pieces.removeIf(piece -> !Handling.is(level.getBlockState(Move.at(at, piece.cell())), piece.state()));
-        Journal journal = Journal.of(level.getServer());
-        Move next = new Move(journal.nextId(), false, Move.name(level), heart, heart, tree, pieces);
-        next.live = true;
-        journal.add(next);
-        journal.saveNow(level.getServer());
-        move = next;
+        if (pieces.removeIf(piece -> !Handling.is(level.getBlockState(Move.at(at, piece.cell())), piece.state()))
+                || move == null) {
+            write();
+        }
+        swept = true;
         List<BlockPos> changed = Handling.sweep(level, heart, pieces, pos -> true, null);
+        Handling.heal(level, heart, tree, changed);
         Handling.settle(level, changed);
-        Moves.watch(level, next);
+        Moves.watch(level, Objects.requireNonNull(move));
         ServerPlayer who = player;
         if (drops && who != null && !tool.isEmpty() && !who.hasDisconnected()
                 && who.getMainHandItem().is(tool.getItem()) && who.getMainHandItem().isDamageableItem()) {
@@ -309,11 +325,10 @@ final class Fall implements Moves.Running {
             entity.discard();
             entity = null;
         }
-        Move done = move;
-        if (done == null) {
+        if (!swept) {
             sweep();
-            done = move;
         }
+        Move done = move;
         if (done == null || done.phase == Phase.DONE) {
             return;
         }
@@ -327,13 +342,14 @@ final class Fall implements Moves.Running {
         for (Map.Entry<Integer, List<ItemStack>> heap : heaps.entrySet()) {
             Vec3 at = lies((heap.getKey() + 0.5) * HEAP);
             Vec3 place = level.isLoaded(BlockPos.containing(at)) ? at : Vec3.atCenterOf(heart);
-            heap.getValue().forEach(stack -> Falling.spawn(level, place.x, place.y, place.z, stack));
+            heap.getValue().forEach(stack -> Falling.spawn(level, place.x, place.y, place.z, stack, done));
         }
         heaps.clear();
+        // The disk goes on saying that it falls, until the drops are saved as well.
+        done.unsaved = done.phase;
         Journal.of(level.getServer()).phase(done, Phase.DONE);
         if (done.open == null || done.open.isEmpty()) {
             Moves.watch(level, done);
         }
-        Journal.of(level.getServer()).saveNow(level.getServer());
     }
 }

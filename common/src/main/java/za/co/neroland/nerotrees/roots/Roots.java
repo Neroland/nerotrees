@@ -82,6 +82,16 @@ public final class Roots {
         return Cells.at(Math.round(room.x), room.floor + HEART_UP, Math.round(room.z));
     }
 
+    /** One room below the tree, measured from its Heart block: the middle of the floor, how far it reaches and how high. */
+    public record Place(Hall kind, int number, float x, int floor, float z, float radius, float height) {
+    }
+
+    /** Every room, for a floor plan. */
+    public List<Place> places() {
+        return layout.rooms.stream().map(room -> new Place(room.kind, room.number, room.x, room.floor, room.z, room.r, room.h))
+                .toList();
+    }
+
     private Layout.Room heartRoom() {
         return layout.rooms.stream().filter(room -> room.kind == Hall.HEART).findFirst().orElseThrow();
     }

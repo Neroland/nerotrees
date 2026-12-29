@@ -16,7 +16,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.nerotrees.grove.Rootweb;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.Moods;
-import za.co.neroland.nerotrees.item.HintItem;
+import za.co.neroland.nerotrees.forest.SoilReading;
 import za.co.neroland.nerotrees.item.RingSliceItem;
 import za.co.neroland.nerotrees.knot.WhisperKnotBlock;
 import za.co.neroland.nerotrees.registry.ModRegistries;
@@ -26,7 +26,7 @@ import za.co.neroland.nerotrees.rings.Slices;
 public final class RingContent {
 
     public static final RegistryEntry<Item> RING_LENS =
-            ModRegistries.item("ring_lens", p -> new HintItem(p.stacksTo(1)));
+            ModRegistries.item("ring_lens", p -> new SoilReading(p.stacksTo(1)));
     public static final RegistryEntry<Item> RING_SLICE =
             ModRegistries.item("ring_slice", p -> new RingSliceItem(p.stacksTo(1)));
     public static final RegistryEntry<Block> WHISPER_KNOT = ModRegistries.block("whisper_knot",

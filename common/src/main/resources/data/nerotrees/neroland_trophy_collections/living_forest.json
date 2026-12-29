@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:heartoak_leaves",
+  "title": "collection.nerotrees.living_forest.title",
+  "description": "collection.nerotrees.living_forest.description",
+  "trim": "neon_pink",
+  "members": [
+    "nerotrees:green_thumb",
+    "nerotrees:stone_fruit",
+    "nerotrees:matchmaker",
+    "nerotrees:grovekeeper",
+    "nerotrees:face_to_face",
+    "nerotrees:twelve_of_twelve",
+    "nerotrees:under_the_roots"
+  ],
+  "trophy": "nerotrees:forest_legend",
+  "requires_mod": "nerotrees"
+}

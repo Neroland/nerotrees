@@ -1,0 +1,31 @@
+{
+  "title": "quest.nerotrees.deep_roots.music.title",
+  "description": "quest.nerotrees.deep_roots.music.desc",
+  "icon": "nerotrees:crystal_chime",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_cross"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:planted_chimewood"
+    },
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerotrees:whisper_knot",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 60
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:crystal_chime",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

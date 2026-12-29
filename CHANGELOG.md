@@ -19,10 +19,10 @@ All notable changes to NeroTrees are documented here. The format follows
   up to four grafts on one tree, and seeds crossed from two trees.
 - Saplings and mature trees fall as one when you cut the trunk: they tip away from you and leave their wood in a line. Sneak
   to take one log. A tree with something built on it stays up, and elders never fall. Settings: `treesFall`,
-  `fallingTreeDamage` (0 by default).
+  `fallingTreeDamage` (0 by default). After a crash, a tree that was falling still gives everything it had.
 - Elders of the Strider Elm, Lantern Willow and Chimewood can walk. Call one with the Wander Bell, or join two Wander Posts
   with the bell to send it along a route. A Strider Elm carries up to 256 blocks built on it, with everything in them, and
-  posts load and unload its chests. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
+  posts load and unload its chests. The ground is left as it was. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
 - Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
   `wildTreeOneInChunks` makes them rarer or turns them off.
 - Heartsap wakes an ordinary tree, also one from another mod: use it on the trunk. It keeps its shape and its wood, its sap
@@ -49,6 +49,33 @@ All notable changes to NeroTrees are documented here. The format follows
 - Whisper Knot: hangs on a living tree and gives a redstone signal for the one thing you choose.
 - A settings screen, from the mod list or with `/nerotrees-client settings`: reduced motion, moving leaves, faces and
   distance.
+- Milestones for quests and trophies, from the first seed to an Ancestor's Heart. They never lock anything.
+- With NeroQuests, the chapter *Deep Roots*: 17 quests from the first seed to an Ancestor's Heart. With NeroTrophies, eight
+  trophies and the collection *Living Forest*.
+- With a map mod that reads Neroland Core's layers: your groves, living trees nearby, the rooms of an Ancestor as a floor plan
+  once you walked into them, and how much ore the ground holds for roots where you used the Ring Lens on it.
+- With NeroLink, the companion app shows your own groves: how the trees feel, what is ripe, and a message when one is hurt. The
+  setting `linkModuleEnabled` turns it off.
+- With NeroColonies, the Grovekeeper's Lodge: a building in three levels where Nerans keep a Grove Tender supplied and carry
+  the gifts it gathers to the colony's storage.
+- An elder helps the crops within 10 blocks grow. The setting `elderCropBoostPercent` says how much, or turns it off.
+- An Emberpalm that stands by lava, magma or a fire fills the machines and batteries beside its trunk with Neroland energy.
+  The setting `emberpalmEnergyPerTick` says how much.
+- Two dishes from the garden: Grove Platter and Night Plum Tart.
+- Any fertiliser feeds a living tree, not only bone meal.
+- The colours of the leaves are in the shared palette, for every Neroland mod that paints or dyes.
+- With Nerospace, an Airbloom makes the ground of an airless world friendlier (`airbloomTerraforms`). With NeroTech, it takes
+  pollution out of the air (`airbloomScrubs`), Heartsap and Ember Nuts are fuel for the Bio Generator, Heartsap and Amber
+  make resin, and Frost Cones make Cryo Coolant.
+- With NeroAgriculture, both dishes can be cooked in a kitchen. With NeroStorage, tree seeds go into the Seed Pouch, and a
+  Crate Dolly leaves the Heart of a tree alone.
+- With NeroFactions, six contracts ask for what trees give. With NeroEconomy, it has a price. With NeroRuins, old seeds lie in
+  vaults.
+- With NeroEvents, two stories: The Blight and The Great Bloom.
+
+### Fixed
+
+- A Hollowheart takes glass for its windows on every version of Minecraft.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 

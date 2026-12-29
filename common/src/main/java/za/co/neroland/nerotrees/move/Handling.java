@@ -2,7 +2,9 @@ package za.co.neroland.nerotrees.move;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -10,7 +12,10 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Part;
@@ -43,6 +49,7 @@ final class Handling {
     /*static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     *///?}
     private static final int LOOKS = 10;
+    private static final String GROUND = "ground";
 
     private Handling() {
     }
@@ -71,6 +78,7 @@ final class Handling {
             return null;
         }
         List<Piece> out = new ArrayList<>();
+        Map<Integer, BlockState> ground = ground(level, heart.data().more);
         BlockPos at = heart.getBlockPos();
         for (int cell : plan.order()) {
             BlockPos pos = Move.at(at, cell);
@@ -81,7 +89,8 @@ final class Handling {
             BlockState state = own ? heartState : level.getBlockState(pos);
             if (own || dress.owns(state)) {
                 Part part = Voxel.part(plan.voxel(cell));
-                out.add(new Piece(cell, state, under(level, pos, Cells.y(cell), part), null, false));
+                BlockState was = ground.get(cell);
+                out.add(new Piece(cell, state, was == null ? under(level, pos, Cells.y(cell), part) : was, null, false));
             }
         }
         return out;
@@ -111,6 +120,95 @@ final class Handling {
             }
         }
         return ground == null || count < (y < 0 ? 2 : 4) ? Blocks.AIR.defaultBlockState() : ground;
+    }
+
+    /** What was there before a tree that has walked was put down on it: world data, by cell. */
+    private static Map<Integer, BlockState> ground(ServerLevel level, CompoundTag more) {
+        Map<Integer, BlockState> out = new LinkedHashMap<>();
+        CompoundTag tag = Tags.part(more, GROUND);
+        List<BlockState> kinds = new ArrayList<>();
+        Tags.each(tag, "kinds", kind -> kinds.add(NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK), kind)));
+        int[] cells = Tags.ints(tag, "cells");
+        int[] states = Tags.ints(tag, "states");
+        for (int i = 0; i < Math.min(cells.length, states.length); i++) {
+            if (states[i] >= 0 && states[i] < kinds.size()) {
+                out.put(cells[i], kinds.get(states[i]));
+            }
+        }
+        return out;
+    }
+
+    private static void remember(ServerLevel level, BlockPos at, Map<Integer, BlockState> found) {
+        if (found.isEmpty() || !level.isLoaded(at) || !(level.getBlockEntity(at) instanceof HeartBlockEntity heart)) {
+            return;
+        }
+        Map<Integer, BlockState> all = ground(level, heart.data().more);
+        all.putAll(found);
+        List<BlockState> known = new ArrayList<>();
+        int[] cells = new int[all.size()];
+        int[] states = new int[all.size()];
+        int i = 0;
+        for (Map.Entry<Integer, BlockState> one : all.entrySet()) {
+            if (!known.contains(one.getValue())) {
+                known.add(one.getValue());
+            }
+            cells[i] = one.getKey();
+            states[i++] = known.indexOf(one.getValue());
+        }
+        ListTag kinds = new ListTag();
+        known.forEach(state -> kinds.add(NbtUtils.writeBlockState(state)));
+        CompoundTag tag = new CompoundTag();
+        tag.put("kinds", kinds);
+        tag.putIntArray("cells", cells);
+        tag.putIntArray("states", states);
+        heart.data().more.put(GROUND, tag);
+        heart.setChanged();
+    }
+
+    /** Ground that is only earth once something stands on it. */
+    private static boolean turf(BlockState state) {
+        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM);
+    }
+
+    /** Gives bare earth that a tree has left behind the green it had, or that the ground beside it has. */
+    static void heal(ServerLevel level, BlockPos heart, CompoundTag tree, List<BlockPos> changed) {
+        Map<Integer, BlockState> ground = ground(level, Tags.part(tree, "more"));
+        LongSet seen = new LongOpenHashSet();
+        for (BlockPos pos : List.copyOf(changed)) {
+            for (BlockPos earth : List.of(pos, pos.below())) {
+                if (!seen.add(earth.asLong()) || !level.getBlockState(earth).is(Blocks.DIRT)
+                        || !level.isLoaded(earth.above()) || !bare(level, earth.above())) {
+                    continue;
+                }
+                BlockState was = ground.get(Cells.at(earth.getX() - heart.getX(), earth.getY() - heart.getY(),
+                        earth.getZ() - heart.getZ()));
+                BlockState green = was != null && turf(was) ? was : beside(level, earth);
+                if (green != null) {
+                    level.setBlock(earth, green, QUIET);
+                    changed.add(earth);
+                }
+            }
+        }
+    }
+
+    private static boolean bare(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getFluidState().isEmpty() && !solid(level, pos, state);
+    }
+
+    /** The nearest green ground on about the same height. Null when there is none near. */
+    private static @Nullable BlockState beside(ServerLevel level, BlockPos pos) {
+        for (int far = 1; far <= LOOKS; far++) {
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                for (int y = 1; y >= -1; y--) {
+                    BlockPos next = pos.relative(way, far).above(y);
+                    if (level.isLoaded(next) && turf(level.getBlockState(next))) {
+                        return level.getBlockState(next).getBlock().defaultBlockState();
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Ground as the world made it. */
@@ -183,6 +281,7 @@ final class Handling {
     static List<BlockPos> plant(ServerLevel level, Move move, Predicate<BlockPos> where) {
         List<BlockPos> out = new ArrayList<>();
         List<Piece> pieces = move.pieces(level);
+        Map<Integer, BlockState> ground = new LinkedHashMap<>();
         for (Piece piece : pieces) {
             BlockPos pos = Move.at(move.to, piece.cell());
             if (piece.load() || piece.cell() == Cells.at(0, 0, 0) || !where.test(pos)) {
@@ -192,6 +291,13 @@ final class Handling {
             boolean wood = piece.state().getBlock() instanceof LivingBlock living && living.wooden();
             if (Placing.may(there, wood ? Part.WOOD : Part.LEAF, Cells.y(piece.cell()))
                     || wood && Cells.y(piece.cell()) < 0 && natural(there)) {
+                if (wood && natural(there)) {
+                    ground.put(piece.cell(), there);
+                }
+                BlockState below = level.getBlockState(pos.below());
+                if (wood && turf(below)) {
+                    ground.put(Cells.at(Cells.x(piece.cell()), Cells.y(piece.cell()) - 1, Cells.z(piece.cell())), below);
+                }
                 put(level, pos, piece.state(), null);
                 out.add(pos);
             }
@@ -200,6 +306,7 @@ final class Handling {
             heart(level, move);
             out.add(move.to);
         }
+        remember(level, move.to, ground);
         for (Piece piece : pieces) {
             BlockPos pos = Move.at(move.to, piece.cell());
             if (!piece.load() || !where.test(pos)) {
@@ -228,6 +335,7 @@ final class Handling {
                 && there.getFluidState().isEmpty()) {
             level.destroyBlock(move.to, true);
         }
+        tree.more.remove(GROUND);
         put(level, move.to, TreeBlocks.of(species).heart(tree.shown > 0), null);
         if (level.getBlockEntity(move.to) instanceof HeartBlockEntity heart) {
             heart.take(tree);

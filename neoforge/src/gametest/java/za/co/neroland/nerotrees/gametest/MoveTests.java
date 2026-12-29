@@ -190,6 +190,10 @@ final class MoveTests {
         }).then(() -> Groves.heartAt(field.level, from) == null).now(() -> {
             field.check(field.level.getBlockState(at[0]).isAir() && field.level.getBlockState(at[1]).isAir(),
                     "the chests stayed where the tree was");
+            int[] brown = new int[1];
+            field.each((pos, y) -> brown[0] += field.level.getBlockState(pos).is(Blocks.DIRT)
+                    && field.level.getBlockState(pos.above()).isAir() && pos.closerThan(from, 12) ? 1 : 0);
+            field.check(brown[0] == 0, brown[0] + " brown patches where it stood");
             field.check(items(field).isEmpty(), "it lost " + items(field));
             field.check(pig[0].getVehicle() instanceof MovingTree, "the pig does not ride");
         }).then(() -> Moves.running() == 0).now(() -> {
@@ -244,7 +248,7 @@ final class MoveTests {
 
     // The game stops at a bad moment.
 
-    private enum Old { NONE, HALF, ALL }
+    private enum Old { NONE, HALF, ALL, LOST }
 
     private record Stop(Phase phase, Old old) {
     }
@@ -256,7 +260,7 @@ final class MoveTests {
         for (Phase phase : Phase.values()) {
             for (Old old : Old.values()) {
                 // While it moves, all chunks have been saved without it.
-                if (phase != Phase.MOVING || old == Old.NONE) {
+                if (old != Old.LOST && (phase != Phase.MOVING || old == Old.NONE)) {
                     walk(field, steps, new Stop(phase, old));
                 }
             }
@@ -318,7 +322,8 @@ final class MoveTests {
         Field field = new Field(helper);
         Steps steps = field.steps();
         for (Stop stop : List.of(new Stop(Phase.PREPARED, Old.NONE), new Stop(Phase.PREPARED, Old.ALL),
-                new Stop(Phase.MOVING, Old.NONE), new Stop(Phase.DONE, Old.NONE), new Stop(Phase.DONE, Old.ALL))) {
+                new Stop(Phase.MOVING, Old.NONE), new Stop(Phase.DONE, Old.NONE), new Stop(Phase.DONE, Old.LOST),
+                new Stop(Phase.DONE, Old.ALL))) {
             Map<String, Integer> gives = new TreeMap<>();
             @SuppressWarnings("unchecked")
             Map<BlockPos, Object[]>[] before = new Map[1];
@@ -338,6 +343,9 @@ final class MoveTests {
                     && Moves.phases(server(field)).size() == 1 && save(field)).now(() -> {
                 Moves.crash(server(field));
                 field.level.getEntitiesOfClass(MovingTree.class, around(field)).forEach(MovingTree::discard);
+                if (stop.old() == Old.LOST) {
+                    items(field).forEach(ItemEntity::discard);
+                }
                 if (stop.old() == Old.ALL) {
                     // What lay there had not been saved either.
                     items(field).forEach(ItemEntity::discard);

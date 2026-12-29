@@ -112,7 +112,14 @@ final class GroveTests {
             field.check(Reading.of(tree).stage() == Stage.MATURE, "its rings say " + Reading.of(tree).stage());
             tree.data().age = Stage.ELDER.day() - 0.5F;
             field.sleep(3);
-        }).then(() -> field.tree().data().stage == Stage.ELDER).now(() -> {
+        }).then(() -> {
+            // It has looked around once before it lives through days, or it counts them as dark and dry.
+            if (field.tree().data().stage != Stage.ELDER && field.tree().data().thought > field.level.getGameTime() - 2) {
+                field.tree().data().water = 90;
+                field.sleep(1);
+            }
+            return field.tree().data().stage == Stage.ELDER;
+        }).now(() -> {
             HeartBlockEntity tree = field.tree();
             same(field, before, "as an elder");
             field.check(tree.data().stage.hasFace(), "an elder without a face");

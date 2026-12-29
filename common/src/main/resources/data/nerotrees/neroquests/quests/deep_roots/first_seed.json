@@ -1,0 +1,24 @@
+{
+  "title": "quest.nerotrees.deep_roots.first_seed.title",
+  "description": "quest.nerotrees.deep_roots.first_seed.desc",
+  "icon": "nerotrees:heartoak_seed",
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:first_seed"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 20
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:larder_tree_seed",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

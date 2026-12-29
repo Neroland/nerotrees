@@ -1,0 +1,91 @@
+{
+  "title": "chapter.nerotrees.deep_roots.title",
+  "icon": "nerotrees:heartoak_seed",
+  "quests": [
+    {
+      "quest": "nerotrees:deep_roots/first_seed",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_gift",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "quest": "nerotrees:deep_roots/read_rings",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "quest": "nerotrees:deep_roots/woken_tree",
+      "x": 2,
+      "y": -2
+    },
+    {
+      "quest": "nerotrees:deep_roots/drinker",
+      "x": 4,
+      "y": -2
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_pod",
+      "x": 6,
+      "y": -3
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_grove",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "quest": "nerotrees:deep_roots/tender",
+      "x": 6,
+      "y": -1
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_graft",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_cross",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "quest": "nerotrees:deep_roots/bell",
+      "x": 6,
+      "y": 1
+    },
+    {
+      "quest": "nerotrees:deep_roots/warm_and_cold",
+      "x": 8,
+      "y": 0
+    },
+    {
+      "quest": "nerotrees:deep_roots/music",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "quest": "nerotrees:deep_roots/forest_keeper",
+      "x": 10,
+      "y": 2
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_elder",
+      "x": 8,
+      "y": -2
+    },
+    {
+      "quest": "nerotrees:deep_roots/first_ancestor",
+      "x": 10,
+      "y": -2
+    },
+    {
+      "quest": "nerotrees:deep_roots/heart_reached",
+      "x": 12,
+      "y": 0
+    }
+  ]
+}

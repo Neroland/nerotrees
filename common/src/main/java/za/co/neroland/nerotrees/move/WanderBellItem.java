@@ -28,6 +28,7 @@ import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.network.NoticePayload;
 import za.co.neroland.nerotrees.network.TreeNetwork;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.ModDataComponents;
 
 /** Calls the nearest elder that can walk. Rung at a Wander Post, and then at another, it joins the two. */
@@ -95,7 +96,7 @@ public class WanderBellItem extends Item {
             return;
         }
         new Walking.Call(level, tree, here, pos -> !ClaimChecks.active() || ClaimChecks.mayInteract(ringer, level, pos))
-                .ringer(ringer).go();
+                .ringer(ringer).arrives(at -> TreeMilestones.record(ringer, TreeMilestones.FIRST_WALK)).go();
     }
 
     static void tell(ServerPlayer player, String key) {

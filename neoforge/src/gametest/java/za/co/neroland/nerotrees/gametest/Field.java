@@ -39,6 +39,17 @@ final class Field {
     private final BlockPos corner;
 
     Field(GameTestHelper helper) {
+        this(helper, helper.makeMockServerPlayerInLevel());
+        player.setGameMode(GameType.SURVIVAL);
+        player.snapTo(heart.getX() + 1.5, heart.getY(), heart.getZ() + 0.5, 90, 0);
+    }
+
+    /** With somebody who only stands for a player: other mods cannot send anything to the made-up one above. */
+    static Field alone(GameTestHelper helper) {
+        return new Field(helper, net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel()));
+    }
+
+    private Field(GameTestHelper helper, ServerPlayer player) {
         this.helper = helper;
         this.level = helper.getLevel();
         this.corner = helper.absolutePos(BlockPos.ZERO);
@@ -46,9 +57,7 @@ final class Field {
         each((pos, y) -> level.setBlock(pos, (y < GROUND ? Blocks.DIRT : y == GROUND ? Blocks.GRASS_BLOCK : Blocks.AIR)
                 .defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         level.setBlockAndUpdate(heart.offset(5, -1, 0), Blocks.WATER.defaultBlockState());
-        this.player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
-        player.snapTo(heart.getX() + 1.5, heart.getY(), heart.getZ() + 0.5, 90, 0);
+        this.player = player;
     }
 
     interface Visitor {

@@ -1,0 +1,28 @@
+{
+  "buildings": [
+    "nerotrees:grovekeepers_lodge_1",
+    "nerotrees:grovekeepers_lodge_2",
+    "nerotrees:grovekeepers_lodge_3"
+  ],
+  "machines": [
+    {
+      "block": "nerotrees:grove_tender",
+      "inputs": [
+        {
+          "item": "minecraft:bone_meal",
+          "keep": 16,
+          "reserve": 16
+        }
+      ],
+      "fuel": [
+        {
+          "tag": "neroland:heartsap",
+          "keep": 8,
+          "reserve": 0,
+          "face": "side"
+        }
+      ],
+      "budget": 32
+    }
+  ]
+}

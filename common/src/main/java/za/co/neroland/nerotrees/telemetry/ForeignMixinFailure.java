@@ -51,6 +51,7 @@ final class ForeignMixinFailure {
             "net.minecraft.world.item.ItemStack",
             "net.minecraft.world.level.block.Block",
             "net.minecraft.world.level.block.LeavesBlock",
+            "net.minecraft.server.level.ServerLevel",
             "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase",
             "net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity");
 

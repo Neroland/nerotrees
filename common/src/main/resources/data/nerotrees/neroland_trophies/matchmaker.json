@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:moonwheel_leaves",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerotrees:first_cross"
+  },
+  "hidden": false,
+  "title": "trophy.nerotrees.matchmaker.title",
+  "description": "trophy.nerotrees.matchmaker.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 30
+}

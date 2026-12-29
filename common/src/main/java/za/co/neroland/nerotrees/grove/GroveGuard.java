@@ -75,6 +75,37 @@ public final class GroveGuard implements HeartListener {
         return out;
     }
 
+    /** A loaded stone that belongs to somebody. The owner decides who may see it and is never shown, logged or sent. */
+    public record Kept(ServerLevel level, BlockPos pos, long id, boolean open, UUID owner) {
+
+        public List<HeartBlockEntity> trees() {
+            return Groves.near(level, pos, REACH).stream()
+                    .filter(tree -> Math.abs(tree.getBlockPos().getY() - pos.getY()) <= HEIGHT).toList();
+        }
+    }
+
+    /** Every loaded stone that has an owner. */
+    public static List<Kept> kept() {
+        List<Kept> out = new ArrayList<>();
+        STONES.forEach((level, here) -> here.forEach((pos, stone) -> {
+            UUID owner = stone.owner(level);
+            if (owner != null) {
+                out.add(new Kept(level, pos, stone.id(), stone.open(), owner));
+            }
+        }));
+        return out;
+    }
+
+    /** Whether somebody's stone keeps strangers away from the Heart at {@code pos}. */
+    public static boolean closed(ServerLevel level, BlockPos pos) {
+        return near(level, pos, REACH).stream().anyMatch(stone -> !stone.open() && stone.owner(level) != null);
+    }
+
+    /** Whether the stone with this number still belongs to {@code owner}, loaded or not. */
+    public static boolean keeps(net.minecraft.server.MinecraftServer server, long stone, UUID owner) {
+        return owner.equals(GroveRecords.owner(server, stone));
+    }
+
     /** Whose stone looks after a Heart at {@code pos}, or null. For access only: never show, log or send it. */
     public static @Nullable UUID ownerOf(ServerLevel level, BlockPos pos) {
         for (GrovekeepersStoneBlockEntity stone : near(level, pos, REACH)) {

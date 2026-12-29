@@ -1,0 +1,7 @@
+{
+  "buildings": [
+    {"building": "nerotrees:grovekeepers_lodge_1", "bonus": 1},
+    {"building": "nerotrees:grovekeepers_lodge_2", "bonus": 2},
+    {"building": "nerotrees:grovekeepers_lodge_3", "bonus": 3}
+  ]
+}

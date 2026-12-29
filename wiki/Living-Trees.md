@@ -38,3 +38,15 @@ The leaves show the mood too: they move widely when a tree thrives, and hang whe
 
 Airbloom, Chimewood, Emberpalm, Frostspire, Heartoak, Hollowheart, Lantern Willow, Larder Tree, Strider Elm, Thornguard,
 Veinroot and Voidbloom. Each has its own wood, leaves, colours and shape, and no two trees of a species look the same.
+
+## Waking an ordinary tree
+
+Use Heartsap on the trunk of an oak, a cherry, a jungle tree or a tree from another mod to wake it. It keeps its shape, its
+wood and its leaves; only the ground under the trunk becomes its Heart.
+
+- Its sap glows at night, and it has moods like the other living trees: it wants light and water and does not like being cut.
+- The higher the tree, the older it wakes. When it is old enough to be an elder, it gets a face.
+- Now and then it drops a small gift: an oak apples, a cherry petals, a jungle tree cocoa beans. A Root Hollow beside it
+  gathers them.
+- A Ring Lens reads its rings, a Grovekeeper's Stone protects it, and it falls as one when you cut the trunk.
+- It does not grow bigger, walk, take grafts or become an Ancestor.

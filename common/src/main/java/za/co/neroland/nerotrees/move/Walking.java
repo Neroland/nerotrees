@@ -397,7 +397,9 @@ public final class Walking implements Moves.Running {
         journal.add(next);
         journal.saveNow(level.getServer());
         move = next;
-        Handling.settle(level, Handling.sweep(level, from, pieces, pos -> true, null));
+        List<BlockPos> changed = Handling.sweep(level, from, pieces, pos -> true, null);
+        Handling.heal(level, from, saved, changed);
+        Handling.settle(level, changed);
         room.left();
         Moves.watch(level, next);
         for (LivingEntity one : on) {

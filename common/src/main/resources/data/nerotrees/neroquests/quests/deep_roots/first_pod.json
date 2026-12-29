@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerotrees.deep_roots.first_pod.title",
+  "description": "quest.nerotrees.deep_roots.first_pod.desc",
+  "icon": "nerotrees:geode_stone",
+  "prerequisites": [
+    "nerotrees:deep_roots/drinker"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:first_pod"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 60
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:geode_stone",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

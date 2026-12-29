@@ -15,6 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -96,6 +97,7 @@ final class Falling implements HeartListener {
             Groves.sleep(level, tree);
         }
         tree.lift();
+        fall.write();
         Moves.add(fall);
         return true;
     }
@@ -157,8 +159,20 @@ final class Falling implements HeartListener {
         to.add(stack);
     }
 
+    /** Which drops are from that tree. */
+    private static String mark(Move move) {
+        return "nerotrees.fall." + move.id;
+    }
+
+    /** Takes back the drops of a tree that is about to fall once more: some may have been saved before the game crashed. */
+    static void takeBack(ServerLevel level, Move move) {
+        String mark = mark(move);
+        level.getEntitiesOfClass(ItemEntity.class, new AABB(move.from).inflate(64), item -> item.entityTags().contains(mark))
+                .forEach(ItemEntity::discard);
+    }
+
     /** Lets everything lie where the tree stood: nobody saw which way it fell. */
-    static void drop(ServerLevel level, BlockPos heart, List<Piece> pieces) {
+    static void drop(ServerLevel level, BlockPos heart, List<Piece> pieces, Move move) {
         Map<Integer, List<ItemStack>> out = new HashMap<>();
         for (Piece piece : pieces) {
             for (ItemStack stack : loot(level, heart, piece, null, ItemStack.EMPTY)) {
@@ -166,12 +180,13 @@ final class Falling implements HeartListener {
             }
         }
         out.values().forEach(all -> all.forEach(stack -> spawn(level, heart.getX() + 0.5, heart.getY() + 1,
-                heart.getZ() + 0.5, stack)));
+                heart.getZ() + 0.5, stack, move)));
     }
 
-    static void spawn(ServerLevel level, double x, double y, double z, ItemStack stack) {
+    static void spawn(ServerLevel level, double x, double y, double z, ItemStack stack, Move move) {
         ItemEntity item = new ItemEntity(level, x, y, z, stack);
         item.setDefaultPickUpDelay();
+        item.addTag(mark(move));
         level.addFreshEntity(item);
     }
 }

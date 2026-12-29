@@ -10,6 +10,8 @@ drink ore through their roots, bear food, and open their eyes when they are old 
 ## Pages
 
 - [Living Trees](Living-Trees.md): the twelve species, how they grow and what they need
+- [Quests, Map and Lodge](Quests-Map-and-Lodge.md): quests, trophies, maps, the companion app and the Grovekeeper's Lodge
+- [Other Neroland Mods](Other-Neroland-Mods.md): what trees do together with the rest of the family
 - [Commands and Settings](Commands-and-Settings.md)
 
 ![Concept art: a meadow with four living trees that have faces](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_living_forest.jpg)

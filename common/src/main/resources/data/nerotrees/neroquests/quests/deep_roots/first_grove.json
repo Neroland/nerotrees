@@ -1,0 +1,31 @@
+{
+  "title": "quest.nerotrees.deep_roots.first_grove.title",
+  "description": "quest.nerotrees.deep_roots.first_grove.desc",
+  "icon": "nerotrees:grovekeepers_stone",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_gift"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerotrees:grovekeepers_stone",
+      "count": 1
+    },
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:first_grove"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 50
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:grove_ribbon",
+      "count": 4
+    }
+  ],
+  "scope": "player"
+}

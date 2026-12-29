@@ -250,7 +250,8 @@ KINDS = ("coal", "copper", "diamond", "emerald", "gold", "iron", "lapis", "quart
 VANILLA = [ore for ores, _, _, _ in METALS.values() for ore in ores]
 FOODS = [n for n in ("applebread", "honeycomb_pod", "sun_melon", "night_plum", "moon_cheese", "void_fruit")]
 TAGS.update({
-    "nerotrees:item/windows": ["#c:glass_blocks", "#c:glass_panes"],
+    "nerotrees:item/windows": ["minecraft:glass", "minecraft:glass_pane", "minecraft:tinted_glass"]
+                              + maybe("#c:glass_blocks", "#c:glass_panes", "#forge:glass", "#forge:glass_panes"),
     "nerotrees:block/gifts": sorted(GIFTS),
     "nerotrees:block/goes_along": ["#nerotrees:gifts"],
     "nerotrees:block/ancestor_passes": ["vein_root"],

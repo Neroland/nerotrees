@@ -33,6 +33,7 @@ import za.co.neroland.nerolandcore.protection.ClaimChecks;
 import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.ModTags;
 
 /**
@@ -115,6 +116,7 @@ public class GiftBlock extends Block {
             level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1,
                     0.8F + level.getRandom().nextFloat() * 0.4F);
             Gifts.give(who, got);
+            TreeMilestones.picked(who, BuiltInRegistries.BLOCK.getKey(this).getPath(), tree);
         }
         return InteractionResult.SUCCESS;
     }

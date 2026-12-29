@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerotrees.deep_roots.first_cross.title",
+  "description": "quest.nerotrees.deep_roots.first_cross.desc",
+  "icon": "nerotrees:moonwheel_leaves",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_graft"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:first_cross"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 80
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:amber",
+      "count": 2
+    }
+  ],
+  "scope": "player"
+}

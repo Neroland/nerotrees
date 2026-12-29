@@ -45,6 +45,11 @@ final class Move {
 
     /** The chunks this page is still about. True: it has been looked at and only waits to be saved. */
     @Nullable Long2BooleanOpenHashMap open;
+    /**
+     * What the disk still says of a tree that has fallen: its drops lie there, but the world has not been saved since.
+     * After a crash they would be gone, so it falls once more. Null when they are saved.
+     */
+    @Nullable Phase unsaved;
     /** It is moving right now, and whoever moves it looks after it. */
     boolean live;
 
@@ -82,7 +87,7 @@ final class Move {
         out.putString("dimension", dimension);
         out.putLong("from", from.asLong());
         out.putLong("to", to.asLong());
-        out.putInt("phase", phase.ordinal());
+        out.putInt("phase", (unsaved == null ? phase : unsaved).ordinal());
         out.put("tree", tree);
         out.put("blocks", blocks);
         return out;

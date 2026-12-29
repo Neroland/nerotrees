@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:ancestor_heart",
+  "tier": "gold",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerotrees:heart_reached"
+  },
+  "hidden": false,
+  "title": "trophy.nerotrees.under_the_roots.title",
+  "description": "trophy.nerotrees.under_the_roots.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 70
+}

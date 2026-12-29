@@ -95,7 +95,7 @@ NEED = {
 
 LANG = {
     "item.nerotrees.ring_lens": "Ring Lens",
-    "item.nerotrees.ring_lens.tooltip": "Use it on a living tree to see how it feels and what it remembers",
+    "item.nerotrees.ring_lens.tooltip": "Use it on a living tree to see how it feels, or on the ground to find ore for roots",
     "item.nerotrees.ring_slice": "Ring Slice",
     "item.nerotrees.ring_slice.tooltip": "Use it to read the rings",
     "tooltip.nerotrees.slice": "%s, %s, %s days old",

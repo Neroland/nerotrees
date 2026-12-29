@@ -30,6 +30,7 @@ import za.co.neroland.nerotrees.block.SapVeinBlock;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.item.SeedTraits;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.content.AncestorContent;
 import za.co.neroland.nerotrees.roots.Hall;
 import za.co.neroland.nerotrees.roots.Roots;
@@ -140,6 +141,7 @@ public class AncestorHeartEntity extends BlockEntity {
         setChanged();
         Block.popResource(level, who.blockPosition(), seed(of));
         who.giveExperiencePoints(250);
+        TreeMilestones.record(who, TreeMilestones.HEART_REACHED);
         who.sendOverlayMessage(Component.translatable("nerotrees.ancestor.seed_given"));
         way = new Roots(of.plan()).vein();
         at = 0;
