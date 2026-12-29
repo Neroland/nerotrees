@@ -7,11 +7,19 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.client.screen.HollowScreen;
 import za.co.neroland.nerotrees.network.ClientSink;
 import za.co.neroland.nerotrees.network.SpeciesPayload;
+import za.co.neroland.nerotrees.registry.ModMenus;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /** Everything NeroTrees does on a client. Each loader's client setup calls this; only a physical client loads it. */
@@ -25,12 +33,23 @@ public final class TreeClient {
     /** Once, while the client starts. Features add their {@link TreeLayer}s here. */
     public static void init() {
         TreeSettings.load();
+        ClientTrees.layer(new OreSap());
         ClientSink.Holder.install(new ClientSink() {
             @Override
             public void species(SpeciesPayload payload) {
                 SpeciesCatalog.setClient(payload.species());
             }
         });
+    }
+
+    /** Takes the screens, whatever the loader calls it. */
+    public interface Screens {
+        <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
+                MenuScreens.ScreenConstructor<M, S> screen);
+    }
+
+    public static void screens(Screens out) {
+        out.add(ModMenus.ROOT_HOLLOW.get(), HollowScreen::new);
     }
 
     /** At the end of every client tick. */

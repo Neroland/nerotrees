@@ -10,7 +10,13 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
+import za.co.neroland.nerotrees.client.BlockTints;
 import za.co.neroland.nerotrees.client.HeartRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
@@ -42,6 +48,42 @@ final class NeoForgeClientSetup {
         //?} else {
         /*modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
                 SpeciesContent.HEART.get(), context -> new HeartRenderer()));
+        *///?}
+        //? if >=26.1 {
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) ->
+                BlockTints.register((tint, blocks) -> event.register(java.util.List.of(tint), blocks)));
+        //?} else {
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) ->
+                BlockTints.register(event::register));
+        *///?}
+        //? if >=26.4 {
+        modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.MENU_SCREEN,
+                helper -> TreeClient.screens(new TreeClient.Screens() {
+                    @Override
+                    public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
+                            MenuScreens.ScreenConstructor<M, S> screen) {
+                        helper.register(BuiltInRegistries.MENU.getKey(type), screen);
+                    }
+                })));
+        //?} else if >=1.20.4 {
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
+                TreeClient.screens(new TreeClient.Screens() {
+                    @Override
+                    public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
+                            MenuScreens.ScreenConstructor<M, S> screen) {
+                        event.register(type, screen);
+                    }
+                }));
+        *///?} else {
+        /*// Before 1.20.4 menu screens are registered on client setup (NeoForge opens MenuScreens.register).
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                event.enqueueWork(() -> TreeClient.screens(new TreeClient.Screens() {
+                    @Override
+                    public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
+                            MenuScreens.ScreenConstructor<M, S> screen) {
+                        MenuScreens.register(type, screen);
+                    }
+                })));
         *///?}
     }
 }

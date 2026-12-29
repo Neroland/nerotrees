@@ -12,7 +12,13 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
+import za.co.neroland.nerotrees.client.BlockTints;
 import za.co.neroland.nerotrees.client.HeartRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
@@ -29,6 +35,27 @@ final class ForgeClientSetup {
 
     static void init(FMLJavaModLoadingContext context) {
         TreeClient.init();
+        //? if >=26.1 {
+        net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.BUS.addListener(event -> BlockTints.register(
+                (tint, blocks) -> event.getBlockColors().register(java.util.List.of(tint), blocks)));
+        //?} else if >=1.21.9 {
+        /*net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.BUS.addListener(
+                event -> BlockTints.register(event::register));
+        *///?} else if >=1.21.6 {
+        /*net.minecraftforge.client.event.RegisterColorHandlersEvent.Block.getBus(context.getModBusGroup()).addListener(
+                event -> BlockTints.register(event::register));
+        *///?} else {
+        /*context.getModEventBus().addListener(
+                (net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) ->
+                        BlockTints.register(event::register));
+        *///?}
+        //? if >=1.21.6 <26.4 {
+        /*net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(
+                event -> event.enqueueWork(ForgeClientSetup::screens));
+        *///?} else if <1.21.6 {
+        /*context.getModEventBus().addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                event.enqueueWork(ForgeClientSetup::screens));
+        *///?}
         //? if >=1.21.6 {
         RegisterClientCommandsEvent.BUS.addListener(event -> TreeClient.commands(event.getDispatcher()));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> TreeClient.tick());
@@ -65,6 +92,7 @@ final class ForgeClientSetup {
     private static void register() {
         add(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
                 BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(SpeciesContent.HEART.get()), HeartRenderer.provider());
+        screens();
     }
 
     private static <T> void add(Registry<T> registry, net.minecraft.resources.Identifier id, T value) {
@@ -81,4 +109,18 @@ final class ForgeClientSetup {
         event.registerBlockEntityRenderer(SpeciesContent.HEART.get(), context -> new HeartRenderer());
     }
     *///?}
+
+    private static void screens() {
+        TreeClient.screens(new TreeClient.Screens() {
+            @Override
+            public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
+                    MenuScreens.ScreenConstructor<M, S> screen) {
+                //? if >=26.4 {
+                ForgeClientSetup.add(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), screen);
+                //?} else {
+                /*MenuScreens.register(type, screen);
+                *///?}
+            }
+        });
+    }
 }

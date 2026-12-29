@@ -12,7 +12,13 @@ import net.minecraft.resources.ResourceKey;
 //?} else {
 /*import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 *///?}
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
+import za.co.neroland.nerotrees.client.BlockTints;
 import za.co.neroland.nerotrees.client.HeartRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
@@ -33,6 +39,24 @@ public final class NeroTreesFabricClient implements ClientModInitializer {
                 HeartRenderer.provider());
         //?} else {
         /*BlockEntityRendererRegistry.register(SpeciesContent.HEART.get(), context -> new HeartRenderer());
+        *///?}
+        TreeClient.screens(new TreeClient.Screens() {
+            @Override
+            public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
+                    MenuScreens.ScreenConstructor<M, S> screen) {
+                //? if >=26.4 {
+                Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+                        ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type)), screen);
+                //?} else {
+                /*MenuScreens.register(type, screen);
+                *///?}
+            }
+        });
+        //? if >=26.1 {
+        BlockTints.register((tint, blocks) -> net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry
+                .register(java.util.List.of(tint), blocks));
+        //?} else {
+        /*BlockTints.register(net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK::register);
         *///?}
     }
 }
