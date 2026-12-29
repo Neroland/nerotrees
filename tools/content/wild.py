@@ -1,5 +1,6 @@
 """Living trees in new chunks: which species grows in which biomes, and the feature that puts them there."""
 
+from . import kit
 from .species import maybe
 
 TAGS, DATA = {}, {}
@@ -58,3 +59,28 @@ for loader in ("neoforge", "forge"):
     DATA["data/nerotrees/%s/biome_modifier/wild_tree.json" % loader] = {
         "type": loader + ":add_features", "biomes": "#nerotrees:grows_wild", "features": "nerotrees:wild_tree",
         "step": "fluid_springs"}
+
+# Which living tree sleeps in which wood. Wood of other mods wakes as a Heartoak.
+LOGS = {
+    "heartoak": ["#minecraft:oak_logs"],
+    "strider_elm": ["#minecraft:birch_logs", maybe("#minecraft:poplar_logs")[0]],
+    "thornguard": ["#minecraft:spruce_logs"],
+    "larder_tree": ["#minecraft:jungle_logs", "#minecraft:acacia_logs"],
+    "hollowheart": ["#minecraft:dark_oak_logs", maybe("#minecraft:pale_oak_logs")[0]],
+    "lantern_willow": ["#minecraft:mangrove_logs"],
+    "airbloom": ["#minecraft:cherry_logs"],
+}
+for name, logs in LOGS.items():
+    TAGS["nerotrees:block/wakes/" + name] = logs
+
+ITEMS = {"paper_bark": "item/paper_bark"}
+MODELS = {"item/paper_bark": kit.flat(kit.item("paper_bark"))}
+HIGHLIGHT = {"materials": ["paper_bark"]}
+RECIPES = {"paper_from_bark": kit.shapeless("minecraft:paper", 1, "misc", ["paper_bark"], "paper_bark")}
+LANG = {
+    "item.nerotrees.paper_bark": "Paper Bark",
+    "item.nerotrees.paper_bark.tooltip": "Birch leaves drop a strip now and then. It makes paper.",
+    "nerotrees.wake.no_tree": "The sap finds no tree in this wood.",
+    "nerotrees.wake.no_ground": "This tree does not stand on living ground.",
+    "nerotrees.wake.claimed": "This tree stands on somebody else's land.",
+}

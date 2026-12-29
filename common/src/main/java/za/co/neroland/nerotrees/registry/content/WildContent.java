@@ -8,15 +8,21 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
+import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.item.TipItem;
+import za.co.neroland.nerotrees.leaves.LeafGifts;
+import za.co.neroland.nerotrees.registry.ModRegistries;
 import za.co.neroland.nerotrees.wild.WildTreeFeature;
 
-/** Living trees in new chunks. Fabric adds the feature to the biomes in code, NeoForge and Forge by a file. */
+/** Living trees in new chunks, and what the ordinary ones give. Fabric adds the feature to the biomes in code, NeoForge and Forge by a file. */
 public final class WildContent {
 
     /** Every biome where some species grows by itself. */
@@ -32,6 +38,10 @@ public final class WildContent {
             RegistrationProvider.get(Registries.FEATURE, NeroTreesCommon.MOD_ID);
     *///?}
 
+    /** What birch leaves drop now and then; it makes paper. */
+    public static final RegistryEntry<Item> PAPER_BARK = ModRegistries.item("paper_bark",
+            properties -> new TipItem(properties, "item.nerotrees.paper_bark.tooltip"));
+
     private WildContent() {
     }
 
@@ -41,6 +51,7 @@ public final class WildContent {
         //?} else {
         /*FEATURES.register("wild_tree", key -> new WildTreeFeature());
         *///?}
+        Groves.ticker(LeafGifts::tick);
     }
 
     private static Identifier id(String path) {
