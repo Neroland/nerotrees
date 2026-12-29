@@ -9,6 +9,13 @@ plugins {
     id("za.co.neroland.fabric")
 }
 
+// Nerospace, NeroTech and NeroSecurity, compileOnly against their public classes (compat/*Bridge); never shipped or required.
+dependencies {
+    for (sibling in listOf("nerospace", "nerotech", "nerosecurity")) {
+        nerolandNode.siblingCompileOnly(sibling, rootProject.property("${sibling}_version").toString())
+    }
+}
+
 // Client game tests (Fabric API fabric-client-gametest-api-v1), on the 26.4.1 Fabric cell only. They live in a source set
 // of their own (fabric/src/gametest) that Loom runs as a second mod, so nothing of them reaches the shipped jar, and no
 // build task depends on them. Server game tests stay off here: NeoForge has those.

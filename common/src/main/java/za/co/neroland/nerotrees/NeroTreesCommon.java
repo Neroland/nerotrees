@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerotrees.command.TreeCommands;
 import za.co.neroland.nerotrees.ancestor.Openings;
+import za.co.neroland.nerotrees.compat.LeafFinishes;
+import za.co.neroland.nerotrees.compat.Siblings;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.data.TreePlayerData;
 import za.co.neroland.nerotrees.forest.ForestTies;
@@ -94,7 +96,10 @@ public final class NeroTreesCommon {
 
         // 4. Player data: the one store that names players registers its eraser and exporter with Neroland Core.
         TreePlayerData.init();
-        // 5. Integrations through Neroland Core's APIs.
+        // 5. Integrations: colours in Neroland Core's palette, and the other Neroland mods, where they are installed.
+        LeafFinishes.init();
+        Siblings.init();
+        // Milestones, the map and what the companion app sees.
         ForestTies.init();
         // 6. Network payloads on NeroTrees' own channel, nerotrees:main. Each loader registers the declared
         //    payloads right after this init returns.

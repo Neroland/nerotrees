@@ -1,0 +1,50 @@
+{
+  "display": {
+    "title": "story.nerotrees.the_great_bloom.title",
+    "summary": "story.nerotrees.the_great_bloom.summary"
+  },
+  "weight": 3,
+  "cooldown_ticks": 216000,
+  "chain_budget": 900,
+  "conditions": {
+    "min_online": 1
+  },
+  "steps": [
+    {
+      "id": "blossoms",
+      "events": [
+        "nerotrees:bloom/blossoms"
+      ],
+      "title": "story.nerotrees.the_great_bloom.blossoms.title",
+      "branches": [
+        {
+          "next": "gleaners"
+        }
+      ]
+    },
+    {
+      "id": "gleaners",
+      "events": [
+        "nerotrees:bloom/gleaners"
+      ],
+      "title": "story.nerotrees.the_great_bloom.gleaners.title",
+      "intro": "story.nerotrees.the_great_bloom.gleaners.intro",
+      "interlude_ticks": 1800,
+      "branches": [
+        {
+          "min_score": 40,
+          "next": "harvest"
+        }
+      ]
+    },
+    {
+      "id": "harvest",
+      "events": [
+        "nerotrees:bloom/harvest"
+      ],
+      "title": "story.nerotrees.the_great_bloom.harvest.title",
+      "intro": "story.nerotrees.the_great_bloom.harvest.intro",
+      "interlude_ticks": 1800
+    }
+  ]
+}

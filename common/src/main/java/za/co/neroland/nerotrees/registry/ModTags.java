@@ -44,6 +44,9 @@ public final class ModTags {
     /** Ore a wild tree stands over. */
     public static final TagKey<Block> SHOWS_ORE = block("shows_ore");
 
+    /** Crops that grow faster near an elder. */
+    public static final TagKey<Block> ELDERS_HELP = block("elders_help");
+
     /** The sap of a living tree, whichever mod it comes from. */
     public static final TagKey<Item> HEARTSAP = item("neroland", "heartsap");
     /** What a Grove Tender feeds trees with. */

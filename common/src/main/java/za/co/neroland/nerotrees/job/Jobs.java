@@ -70,6 +70,9 @@ public final class Jobs implements HeartListener {
     @Override
     public void thinks(HeartBlockEntity tree, long ticks) {
         Mothers.helps(tree, ticks);
+        if (tree.data().stage == Stage.ELDER && works(tree) && tree.getLevel() instanceof ServerLevel level) {
+            Fields.helps(level, tree);
+        }
         Job job = of(tree);
         if (job != null && tree.getLevel() instanceof ServerLevel level) {
             if (works(tree)) {

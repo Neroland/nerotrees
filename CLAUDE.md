@@ -23,6 +23,9 @@ Rules of the tree code:
   from `tools/species.py`. The server sends its species to its clients.
 - **Features hook in through `heart/HeartListener`** (`Groves.listen`), `Groves.ticker` and `client/TreeLayer`
   (`ClientTrees.layer`); they never reach into the growth code. State of a feature goes into `TreeData.more` under its own key.
+- **Ties to other mods are data first** (`tools/content/ties.py`: tags, dishes, contracts, prices, stories). `OptionalDataTest` fails
+  on an entry that is neither ours, Core's nor Minecraft's and is not `"required": false`; `TieTests` runs with and without the
+  other mods (put their jars into the `mods` folder of the GameTest run).
 - **Enum orders are saved and sent.** `Stage`, `Mood` and `Diary.Event` are append only.
 
 ## Repository layout
@@ -54,6 +57,7 @@ Common packages so far:
 | `species` | `Species`, `SpeciesParser`, `SpeciesCatalog` (loaded from data packs, synced to clients), `TreeBlocks` (a species' block states) |
 | `heart` | `HeartBlockEntity`, `TreeData`, `Diary`, `Mood`, `Growth` (pure sums), `SiteScan` (water, walls, other trees), `GrowthPass` (puts blocks right a few at a time), `Groves` (every loaded tree; look up, place, clear, kill), `HeartListener`, `Dress` (which block belongs where), `Care` (bone meal and water) |
 | `block`, `item` | Logs, leaves with a tone, strands, the Heart; seeds |
+| `compat` | `Siblings` (what trees ask of Nerospace, NeroTech and NeroSecurity; off for the session after one failure), one `*Bridge` for each, the only class that names its types, `LeafFinishes` (Core's palette), and small stand-ins for vanilla helpers |
 | `command` | `/nerotrees grow`, `plant`, `info` (operators) |
 | `progression` | `TreeMilestones` (player record gates in `data/nerotrees/neroland_gates/`: written, never read to allow anything; the UUID goes only into `ProgressionGates.open`). Quests and trophies are data from `tools/content/story.py`; no quest depends on a gate a setting can shut |
 | `forest` | What the map and the app see: `ForestSource` (tests fake it), `ServerForest`, `GroveView`, `TreeView`, `RoomView`, `GroveHandles` (new at every server start), `GroveWatch`, `RoomVisits` (memory only), `OreSurvey` (loaded chunks only), `SoilReading` (the Ring Lens), `ForestTies` (init and server hooks) |

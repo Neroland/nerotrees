@@ -1,0 +1,11 @@
+{
+  "faction": "nerofactions:terraforming_authority",
+  "type": "deliver",
+  "target": "#nerotrees:seeds",
+  "count": 4,
+  "reputation": 45,
+  "credits": 25,
+  "min_tier": 0,
+  "max_tier": 4,
+  "weight": 1
+}

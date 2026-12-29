@@ -1,0 +1,11 @@
+{
+  "faction": "nerofactions:free_colonists",
+  "type": "deliver",
+  "target": "#nerotrees:tree_foods",
+  "count": 16,
+  "reputation": 45,
+  "credits": 25,
+  "min_tier": 0,
+  "max_tier": 4,
+  "weight": 1
+}

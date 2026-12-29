@@ -30,3 +30,7 @@ They are kept in `config/nerotrees-client.properties` and never sent to a server
 | `growthBlocksPerTick` | `40` | The most blocks all living trees together change in one tick; lower it on a slow server |
 | `catchUpDays` | `7` | How many days a tree makes up for when its part of the world was not loaded |
 | `linkModuleEnabled` | `true` | Whether the companion app may show players their own groves |
+| `elderCropBoostPercent` | `50` | How much faster crops near an elder grow, 0 to 300. 0 turns it off |
+| `emberpalmEnergyPerTick` | `8` | Energy an Emberpalm by a fire gives a tick; an elder gives twice as much. 0 turns it off |
+| `airbloomScrubs` | `3` | With NeroTech: how much pollution an Airbloom takes away each time. 0 turns it off |
+| `airbloomTerraforms` | `true` | With Nerospace: whether an Airbloom changes the ground of an airless world |

@@ -1,0 +1,19 @@
+{
+  "result": "nerotrees:grove_platter",
+  "serves": 3,
+  "time": 200,
+  "ingredients": [
+    {
+      "item": "nerotrees:applebread",
+      "count": 1
+    },
+    {
+      "item": "nerotrees:moon_cheese",
+      "count": 1
+    },
+    {
+      "item": "nerotrees:honeycomb_pod",
+      "count": 1
+    }
+  ]
+}

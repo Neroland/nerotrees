@@ -1,6 +1,7 @@
-# With Other Nero Mods
+# Quests, Map and Lodge
 
-NeroTrees needs only Neroland Core. With these mods installed it does more.
+What NeroTrees has for quests, trophies, maps, the companion app and colonies. What the trees themselves do with other mods
+is on the page [Other Neroland Mods](Other-Neroland-Mods.md).
 
 ## NeroQuests: Deep Roots
 

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_heart",
+    "nerotrees:veinroot_heart",
+    "nerotrees:larder_tree_heart",
+    "nerotrees:lantern_willow_heart",
+    "nerotrees:strider_elm_heart",
+    "nerotrees:hollowheart_heart",
+    "nerotrees:thornguard_heart",
+    "nerotrees:airbloom_heart",
+    "nerotrees:emberpalm_heart",
+    "nerotrees:frostspire_heart",
+    "nerotrees:voidbloom_heart",
+    "nerotrees:chimewood_heart"
+  ]
+}

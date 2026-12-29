@@ -1,0 +1,39 @@
+{
+  "type": "neroevents:scavengers",
+  "category": "raid",
+  "severity": "COMBAT",
+  "display": {
+    "title": "event.nerotrees.blight.loggers.title",
+    "what_to_do": "event.nerotrees.blight.loggers.what_to_do",
+    "announce": "event.nerotrees.blight.loggers.announce"
+  },
+  "weight": 0,
+  "cooldown_ticks": 0,
+  "announce_ticks": 400,
+  "duration_ticks": 12000,
+  "location_public": true,
+  "bounds": {
+    "kind": "radius",
+    "radius": 48
+  },
+  "payload": {
+    "mode": "raid",
+    "waves": 3,
+    "base_count": 4,
+    "per_player": 2,
+    "max_alive": 20
+  },
+  "rewards": {
+    "budget": 300,
+    "lines": [
+      {
+        "kind": "currency",
+        "amount": 150
+      },
+      {
+        "kind": "xp",
+        "amount": 150
+      }
+    ]
+  }
+}

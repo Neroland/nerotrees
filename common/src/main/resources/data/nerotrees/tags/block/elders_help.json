@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:crops",
+    {
+      "id": "neroagriculture:alien_crop",
+      "required": false
+    },
+    {
+      "id": "neroagriculture:engineered_food_crop",
+      "required": false
+    },
+    {
+      "id": "neroagriculture:prospora_crop",
+      "required": false
+    },
+    {
+      "id": "neroagriculture:resource_crop",
+      "required": false
+    }
+  ]
+}

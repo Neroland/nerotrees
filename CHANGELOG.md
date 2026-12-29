@@ -57,6 +57,24 @@ All notable changes to NeroTrees are documented here. The format follows
   setting `linkModuleEnabled` turns it off.
 - With NeroColonies, the Grovekeeper's Lodge: a building in three levels where Nerans keep a Grove Tender supplied and carry
   the gifts it gathers to the colony's storage.
+- An elder helps the crops within 10 blocks grow. The setting `elderCropBoostPercent` says how much, or turns it off.
+- An Emberpalm that stands by lava, magma or a fire fills the machines and batteries beside its trunk with Neroland energy.
+  The setting `emberpalmEnergyPerTick` says how much.
+- Two dishes from the garden: Grove Platter and Night Plum Tart.
+- Any fertiliser feeds a living tree, not only bone meal.
+- The colours of the leaves are in the shared palette, for every Neroland mod that paints or dyes.
+- With Nerospace, an Airbloom makes the ground of an airless world friendlier (`airbloomTerraforms`). With NeroTech, it takes
+  pollution out of the air (`airbloomScrubs`), Heartsap and Ember Nuts are fuel for the Bio Generator, Heartsap and Amber
+  make resin, and Frost Cones make Cryo Coolant.
+- With NeroAgriculture, both dishes can be cooked in a kitchen. With NeroStorage, tree seeds go into the Seed Pouch, and a
+  Crate Dolly leaves the Heart of a tree alone.
+- With NeroFactions, six contracts ask for what trees give. With NeroEconomy, it has a price. With NeroRuins, old seeds lie in
+  vaults.
+- With NeroEvents, two stories: The Blight and The Great Bloom.
+
+### Fixed
+
+- A Hollowheart takes glass for its windows on every version of Minecraft.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 
