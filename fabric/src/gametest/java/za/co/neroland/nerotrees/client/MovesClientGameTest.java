@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.block.LivingBlock;
+import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
@@ -79,10 +80,12 @@ public final class MovesClientGameTest implements FabricClientGameTest {
 
     private static void walks(ClientGameTestContext context, TestSingleplayerContext world, String species, int x,
             boolean loaded) {
+        Plan.Face[] face = new Plan.Face[1];
         TreesClientGameTest.look(world, x + 14, -48, -44, 0, 5);
         context.waitTicks(60);
         world.getServer().runOnServer(server -> {
             HeartBlockEntity tree = plant(server, species, x, Stage.ELDER);
+            face[0] = tree.plan().face();
             ServerLevel level = server.overworld();
             // A few steps to climb.
             for (int dx = 14; dx < 40; dx++) {
@@ -124,7 +127,14 @@ public final class MovesClientGameTest implements FabricClientGameTest {
                     }
                     return x + 0.0;
                 });
-                TreesClientGameTest.look(world, heart + 3, -57, -13, 10, -8);
+                if (i < 5) {
+                    TreesClientGameTest.look(world, heart + 3, -57, -13, 10, -8);
+                } else {
+                    // Before its face.
+                    double turn = Math.toRadians(-90 * face[0].way());
+                    TreesClientGameTest.look(world, heart + face[0].x() - Math.sin(turn) * 9, -58 + face[0].y(),
+                            face[0].z() - Math.cos(turn) * 9, -Math.toDegrees(turn), 0);
+                }
                 context.waitTicks(3);
             }
             context.takeScreenshot("walk_" + species + "_" + (char) ('a' + i) + (near ? "_near" : ""));
