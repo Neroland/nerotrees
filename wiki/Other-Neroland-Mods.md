@@ -5,7 +5,7 @@ NeroTrees needs only Neroland Core. With other mods of the family installed, tre
 | Mod | What happens |
 |-----|--------------|
 | Nerospace | An Airbloom on an airless world makes the ground around it friendlier. When the tree is gone, the ground goes back |
-| NeroTech | An Airbloom takes pollution out of the air. Heartsap and Ember Nuts are fuel for the Biomass Generator. Heartsap and Amber make resin, and Frost Cones with Heartsap make Cryo Coolant |
+| NeroTech | An Airbloom takes pollution out of the air. Heartsap and Ember Nuts are fuel for the Bio Generator. Heartsap and Amber make resin, and Frost Cones with Heartsap make Cryo Coolant |
 | NeroPower | An Emberpalm that stands by lava, magma or a fire fills batteries beside its trunk |
 | NeroAgriculture | Grove Platter and Night Plum Tart can be cooked in a kitchen. Its fertilisers feed trees, and elders help its crops grow |
 | NeroLogistics | A network reaches the Root Hollow and the Grove Tender like any other container |

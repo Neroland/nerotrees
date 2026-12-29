@@ -55,7 +55,7 @@ All notable changes to NeroTrees are documented here. The format follows
 - Any fertiliser feeds a living tree, not only bone meal.
 - The colours of the leaves are in the shared palette, for every Neroland mod that paints or dyes.
 - With Nerospace, an Airbloom makes the ground of an airless world friendlier (`airbloomTerraforms`). With NeroTech, it takes
-  pollution out of the air (`airbloomScrubs`), Heartsap and Ember Nuts are fuel for the Biomass Generator, Heartsap and Amber
+  pollution out of the air (`airbloomScrubs`), Heartsap and Ember Nuts are fuel for the Bio Generator, Heartsap and Amber
   make resin, and Frost Cones make Cryo Coolant.
 - With NeroAgriculture, both dishes can be cooked in a kitchen. With NeroStorage, tree seeds go into the Seed Pouch, and a
   Crate Dolly leaves the Heart of a tree alone.
