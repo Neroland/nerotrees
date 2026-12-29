@@ -117,11 +117,10 @@ public final class HeartRenderer implements BlockEntityRenderer<HeartBlockEntity
             ClientTrees.frame();
         }
         ClientTree tree = ClientTrees.get(heart);
-        Minecraft mc = Minecraft.getInstance();
         boolean rain = heart.getLevel() != null && heart.getLevel().isRaining();
-        state.tree = tree != null && tree.frame(camera, now, ClientTrees.reach(), TreeSettings.reducedMotion(), rain)
-                && mc.player != null ? tree : null;
-        if (state.tree != null) {
+        state.tree = null;
+        if (tree != null && tree.frame(camera, now, ClientTrees.reach(), TreeSettings.reducedMotion(), rain)) {
+            state.tree = tree;
             tree.canvas.clear();
             for (TreeLayer layer : ClientTrees.layers()) {
                 try {
