@@ -12,8 +12,11 @@ public final class BlockMesh implements VertexConsumer {
 
     /** x, y, z, u, v, normal x, y, z, and how far it goes with its foot. */
     public static final int FLOATS = 9;
-    /** Colour, light, leg. */
-    public static final int INTS = 3;
+    /** Colour, light, leg, and from where it is hidden, see {@link Veil}. */
+    public static final int INTS = 4;
+
+    /** Beside the sides of a {@link Veil}: a leaf behind the outermost ones, which only shows through their holes. */
+    public static final int INNER = 1 << 30;
 
     /** How far a corner of the block that is being drawn goes with its foot. */
     public interface Follows {
@@ -22,15 +25,23 @@ public final class BlockMesh implements VertexConsumer {
 
     private float[] floats = new float[1024 * FLOATS];
     private int[] ints = new int[1024 * INTS];
+    /** What a frame asks of every square before it touches its corners: which way it looks and how far out, and its veil. */
     private float[] ways = new float[0];
+    private int[] veils = new int[0];
     private int count;
     private int leg = -1;
+    private int veil;
     private Follows follows = (x, y, z) -> 0;
 
     /** Which leg the next corners are part of; -1 for none. */
     public void leg(int number, Follows by) {
         leg = number;
         follows = by;
+    }
+
+    /** From where the next corners are hidden behind other blocks. */
+    public void veil(int sides) {
+        veil = sides;
     }
 
     public int count() {
@@ -47,8 +58,10 @@ public final class BlockMesh implements VertexConsumer {
 
     /** Gives every corner of a square that keeps its shape the way the square really looks; no square looks nowhere. */
     private void ways() {
-        ways = new float[count / 4 * 3];
+        ways = new float[count];
+        veils = new int[count / 4];
         for (int quad = 0; quad < count / 4; quad++) {
+            veils[quad] = ints[quad * 4 * INTS + 3];
             int a = quad * 4 * FLOATS;
             int b = a + FLOATS;
             int c = b + FLOATS;
@@ -64,18 +77,24 @@ public final class BlockMesh implements VertexConsumer {
                 float x2 = floats[d] - floats[b];
                 float y2 = floats[d + 1] - floats[b + 1];
                 float z2 = floats[d + 2] - floats[b + 2];
-                ways[quad * 3] = y1 * z2 - z1 * y2;
-                ways[quad * 3 + 1] = z1 * x2 - x1 * z2;
-                ways[quad * 3 + 2] = x1 * y2 - y1 * x2;
+                ways[quad * 4] = y1 * z2 - z1 * y2;
+                ways[quad * 4 + 1] = z1 * x2 - x1 * z2;
+                ways[quad * 4 + 2] = x1 * y2 - y1 * x2;
+                ways[quad * 4 + 3] = -(ways[quad * 4] * floats[a] + ways[quad * 4 + 1] * floats[a + 1]
+                        + ways[quad * 4 + 2] * floats[a + 2]);
             }
         }
     }
 
     /** Whether a square cannot be seen from a place, because it looks away. The graphics card would leave it out too. */
     public boolean away(int quad, float x, float y, float z) {
-        int f = quad * 4 * FLOATS;
-        return ways[quad * 3] * (x - floats[f]) + ways[quad * 3 + 1] * (y - floats[f + 1])
-                + ways[quad * 3 + 2] * (z - floats[f + 2]) < 0;
+        int at = quad * 4;
+        return ways[at] * x + ways[at + 1] * y + ways[at + 2] * z + ways[at + 3] < 0;
+    }
+
+    /** Its veil, with {@link #INNER}. */
+    public int covered(int quad) {
+        return veils[quad];
     }
 
     public BlockMesh trim() {
@@ -161,5 +180,6 @@ public final class BlockMesh implements VertexConsumer {
         set(8, part);
         ints[(count - 1) * INTS] = -1;
         ints[(count - 1) * INTS + 2] = part > 0 ? leg : -1;
+        ints[(count - 1) * INTS + 3] = veil;
     }
 }

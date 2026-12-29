@@ -257,6 +257,8 @@ final class MoveTests {
     static void aWalkIsPutRight(GameTestHelper helper) {
         Field field = new Field(helper);
         Steps steps = field.steps();
+        // Trees of the tests before may still wait for the world to be saved.
+        steps.then(() -> Moves.calm(server(field)) || save(field));
         for (Phase phase : Phase.values()) {
             for (Old old : Old.values()) {
                 // While it moves, all chunks have been saved without it.
@@ -321,6 +323,8 @@ final class MoveTests {
     static void aFallIsPutRight(GameTestHelper helper) {
         Field field = new Field(helper);
         Steps steps = field.steps();
+        // Trees of the tests before may still wait for the world to be saved.
+        steps.then(() -> Moves.calm(server(field)) || save(field));
         for (Stop stop : List.of(new Stop(Phase.PREPARED, Old.NONE), new Stop(Phase.PREPARED, Old.ALL),
                 new Stop(Phase.MOVING, Old.NONE), new Stop(Phase.DONE, Old.NONE), new Stop(Phase.DONE, Old.LOST),
                 new Stop(Phase.DONE, Old.ALL))) {
@@ -375,10 +379,11 @@ final class MoveTests {
 
     /** Brings the world to the disk, as the game does every few minutes. Always false. */
     private static boolean save(Field field) {
-        if (field.level.getGameTime() % 5 == 0) {
+        if (field.level.getGameTime() % 10 == 0) {
             boolean off = field.level.noSave;
             field.level.noSave = false;
-            field.level.save(null, false, false);
+            // All of it: otherwise a chunk that was saved a moment ago waits ten seconds, which are many ticks here.
+            field.level.save(null, true, false);
             field.level.noSave = off;
         }
         return false;

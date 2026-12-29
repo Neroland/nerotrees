@@ -32,6 +32,8 @@ Rules of the tree code:
   other mods (put their jars into the `mods` folder of the GameTest run).
 - **A tree that moves is in the journal** (`move/Journal`) from the first tick. The page of a fallen tree goes only once the world with its
   drops is saved (`Moves.saved`). What a walked tree stood on is in its data under `ground` and goes back with `Handling.heal`.
+- **The client draws only what can be seen.** `client/mesh/Veil` knows from which sides thick leaves cover a block, and `Detail`
+  how much is drawn from how far; both hold for standing and for walking trees. A layer that moves slowly keeps its own `Canvas`.
 - **Enum orders are saved and sent.** `Stage`, `Mood` and `Diary.Event` are append only.
 
 ## Repository layout

@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.IntUnaryOperator;
 
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -38,6 +39,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.client.mesh.BlockMesh;
+import za.co.neroland.nerotrees.client.mesh.Veil;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
@@ -197,6 +199,11 @@ final class MovingLook {
         var models = minecraft.getModelManager().getBlockStateModelSet();
         Map<ChunkSectionLayer, BlockMesh> out = new EnumMap<>(ChunkSectionLayer.class);
         PoseStack pose = new PoseStack();
+        Int2IntOpenHashMap veils = new Int2IntOpenHashMap();
+        IntUnaryOperator thick = cell -> {
+            BlockState state = blocks.get(from.offset(Cells.x(cell), Cells.y(cell), Cells.z(cell)).asLong());
+            return state == null ? 0 : leaf(state) ? 1 : state.canOcclude() ? 2 : 0;
+        };
         double stiff = trunk;
         float hips = hip;
         for (var entry : blocks.long2ObjectEntrySet()) {
@@ -210,7 +217,8 @@ final class MovingLook {
             if (state.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
-            int leg = legs.get(Cells.at(x, y, z));
+            int cell = Cells.at(x, y, z);
+            int leg = legs.get(cell);
             pieces.apart(leg < 0 ? at -> false : at -> {
                 int other = legs.get(Cells.at(BlockPos.getX(at) - from.getX(), BlockPos.getY(at) - from.getY(),
                         BlockPos.getZ(at) - from.getZ()));
@@ -220,6 +228,7 @@ final class MovingLook {
                     : (cx, cy, cz) -> (float) Gait.follows(Math.hypot(cx, cz), stiff, ends[leg]);
             boolean solid = ModelBlockRenderer.forceOpaque(leaves, state);
             renderer.tesselateBlock((qx, qy, qz, quad, instance) -> {
+                boolean inner = false;
                 if (leaf) {
                     // Between leaves only what can be seen through the outermost ones.
                     BlockPos beside = pos.relative(quad.direction());
@@ -227,10 +236,12 @@ final class MovingLook {
                     if (next != null && leaf(next) && (open || !open(blocks, beside))) {
                         return;
                     }
+                    inner = next != null && leaf(next);
                 }
                 BlockMesh mesh = out.computeIfAbsent(solid ? ChunkSectionLayer.SOLID : quad.materialInfo().layer(),
                         layer -> new BlockMesh());
                 mesh.leg(leg, follows);
+                mesh.veil((inner ? BlockMesh.INNER : 0) | (leg >= 0 ? 0 : veils.computeIfAbsent(cell, at -> Veil.of(at, thick))));
                 pose.pushPose();
                 pose.translate(qx, qy, qz);
                 mesh.putBakedQuad(pose.last(), quad, instance);

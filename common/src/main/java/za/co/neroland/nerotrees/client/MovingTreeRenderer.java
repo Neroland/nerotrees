@@ -33,6 +33,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.nerotrees.client.mesh.BlockMesh;
+import za.co.neroland.nerotrees.client.mesh.Detail;
+import za.co.neroland.nerotrees.client.mesh.Veil;
 import za.co.neroland.nerotrees.move.FallRules;
 import za.co.neroland.nerotrees.move.Gait;
 import za.co.neroland.nerotrees.move.MovingTree;
@@ -189,7 +191,7 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
         pose.translate(-state.hingeX, 0, -state.hingeZ);
         state.mesh.forEach((layer, mesh) -> collector.submitCustomGeometry(pose, type(layer), (at, out) -> {
             long start = System.nanoTime();
-            corners += write(mesh, state.feet, state.broken, at.pose(), at.normal(), out);
+            corners += write(mesh, look, state, at.pose(), at.normal(), out);
             nanos += System.nanoTime() - start;
             ClientTrees.spent(start, 0, 0);
         }));
@@ -229,7 +231,9 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
         };
     }
 
-    private static int write(BlockMesh mesh, float[] feet, float broken, Matrix4f m, Matrix3f n, VertexConsumer out) {
+    private static int write(BlockMesh mesh, MovingLook look, State state, Matrix4f m, Matrix3f n, VertexConsumer out) {
+        float[] feet = state.feet;
+        float broken = state.broken;
         float m00 = m.m00();
         float m01 = m.m01();
         float m02 = m.m02();
@@ -248,10 +252,21 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
         int gone = (int) (broken * 1024);
         // The eye is at 0, 0, 0 of the frame.
         Vector3f eye = m.invertAffine(new Matrix4f()).transformPosition(new Vector3f());
+        // One that breaks into pieces hides nothing any more.
+        int near = gone > 0 ? 0 : Veil.near(eye.x, eye.y - look.height() * 0.6, eye.z,
+                Math.max(look.radius(), look.height() * 0.45));
+        double away = Math.sqrt(eye.x * eye.x + (eye.y - look.height() * 0.6) * (eye.y - look.height() * 0.6)
+                + eye.z * eye.z) - Math.max(look.radius(), look.height() * 0.45);
+        // From further away less and less of what only shows through the holes of the outermost leaves.
+        int inner = (int) (1024 * Detail.crowded(Detail.share(Math.max(0, away), ClientTrees.reach()), Math.max(0, away),
+                mesh.count() / 8));
         int drawn = 0;
         for (int quad = 0; quad < mesh.count() / 4; quad++) {
             // Always the same ones first.
-            if (gone > 0 && (quad * 0x9E3779B9 >>> 22) < gone || mesh.away(quad, eye.x, eye.y, eye.z)) {
+            int number = quad * 0x9E3779B9 >>> 22;
+            int veil = mesh.covered(quad);
+            if (gone > 0 && number < gone || (veil & BlockMesh.INNER) != 0 && number >= inner || Veil.hides(veil, near)
+                    || mesh.away(quad, eye.x, eye.y, eye.z)) {
                 continue;
             }
             drawn += 4;

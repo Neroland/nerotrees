@@ -22,6 +22,7 @@ final class OreSap implements TreeLayer {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "textures/entity/ore_sap.png");
     private static final double SEEN = 40;
+    private static final double EVERY = 2;
     private static final int HIGHEST = 12;
     private static final int WIDEST = 6;
     private static final int MOST = 160;
@@ -40,6 +41,17 @@ final class OreSap implements TreeLayer {
         if (metal <= 0 && woken == null || plan == null || tree.away() > SEEN) {
             return;
         }
+        // It pulses slowly: nobody sees that it only moves on every other tick.
+        if (tree.sappedFor != plan || ticks < tree.sapped || ticks - tree.sapped >= EVERY) {
+            tree.sappedFor = plan;
+            tree.sapped = ticks;
+            tree.sap.clear();
+            glow(tree, plan, metal, ticks, tree.sap);
+        }
+        out.also(tree.sap);
+    }
+
+    private void glow(ClientTree tree, Plan plan, int metal, double ticks, Canvas out) {
         int[] all = faces.computeIfAbsent(plan, OreSap::find);
         Canvas.Pen pen = out.pen(TEXTURE, true, Canvas.BRIGHT);
         Species species = metal > 0 ? null : tree.heart().species();

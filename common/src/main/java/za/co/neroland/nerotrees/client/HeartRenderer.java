@@ -142,12 +142,14 @@ public final class HeartRenderer implements BlockEntityRenderer<HeartBlockEntity
         if (tree != null && tree.frame(camera, now, ClientTrees.reach(), TreeSettings.reducedMotion(), rain)) {
             state.tree = tree;
             ClientTrees.want(tree.wants());
-            tree.canvas.clear();
-            for (TreeLayer layer : ClientTrees.layers()) {
-                try {
-                    layer.draw(tree, now, tree.canvas);
-                } catch (RuntimeException e) {
-                    NeroTreesTelemetry.captureHandledException(e, "client", "layer");
+            if (tree.turn()) {
+                tree.canvas.clear();
+                for (TreeLayer layer : ClientTrees.layers()) {
+                    try {
+                        layer.draw(tree, now, tree.canvas);
+                    } catch (RuntimeException e) {
+                        NeroTreesTelemetry.captureHandledException(e, "client", "layer");
+                    }
                 }
             }
             ClientTrees.spent(start, 1, tree.quads());

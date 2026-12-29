@@ -17,6 +17,8 @@ final class Steps {
     private final List<BooleanSupplier> steps = new ArrayList<>();
     private int at;
     private boolean over;
+    private int waited;
+    private long since;
 
     Steps(GameTestHelper helper, Runnable cleanup) {
         this.helper = helper;
@@ -47,6 +49,13 @@ final class Steps {
         try {
             while (at < steps.size() && steps.get(at).getAsBoolean()) {
                 at++;
+                waited = 0;
+                since = System.nanoTime();
+            }
+            if (++waited > 8000) {
+                // Says where it hangs, which a test that runs out of time does not.
+                throw new IllegalStateException("step " + at + " of " + steps.size() + " waits since " + waited + " ticks, "
+                        + (System.nanoTime() - since) / 1_000_000 + " ms");
             }
         } catch (RuntimeException | Error e) {
             over = true;
