@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Living trees for the Neroland mod family: trees that grow with you, drink ore through their roots, bear food and, once they are elders, open their eyes.",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "icon": "nerotrees_logo.png",
+  "accessWidener": "nerotrees.accesswidener",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["za.co.neroland.nerotrees.fabric.NeroTreesFabric"],
+    "client": ["za.co.neroland.nerotrees.fabric.NeroTreesFabricClient"]
+  },
+  "mixins": [
+    "nerotrees-common.mixins.json",
+    "nerotrees.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": ">=${minecraft_version} <${minecraft_version_ceiling}",
+    "java": ">=${java_version}",
+    "fabric-api": "*",
+    "nerolandcore": ">=${nerolandcore_version} <2.0.0"
+  }
+}

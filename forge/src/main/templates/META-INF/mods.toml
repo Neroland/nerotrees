@@ -1,0 +1,39 @@
+modLoader = "javafml"
+loaderVersion = "${forge_loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+logoFile = "nerotrees_logo.png"
+description = '''
+Living trees for the Neroland mod family: trees that grow with you, drink ore through their roots, bear food and, once they are elders, open their eyes.
+'''
+
+[[mixins]]
+config = "nerotrees-common.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+# Neroland Core — required shared foundation; must load BEFORE NeroTrees (ordering = AFTER).
+# Core is the ONLY dependency.
+[[dependencies.${mod_id}]]
+modId = "nerolandcore"
+mandatory = true
+versionRange = "${nerolandcore_version_range}"
+ordering = "AFTER"
+side = "BOTH"

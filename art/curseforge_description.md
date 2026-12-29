@@ -1,0 +1,68 @@
+# NeroTrees
+
+**Plant a seed, look after it for years, and one day your tree opens its eyes.** NeroTrees is a Minecraft mod about living trees: twelve new species that remember, drink ore through their roots, bear food and, once they are old enough, look back at you.
+
+*Concept art:*
+
+![Concept art: a meadow with four living trees that have faces, and two players for scale](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_living_forest.jpg)
+
+> **This is the first alpha.** It is the frame the forest is being built on: it loads and has its settings and creative tab, but adds no trees, blocks or items yet. Everything below is what version 1.0.0 will bring.
+
+Most tree mods give you new leaves and new planks. NeroTrees gives you trees worth keeping. Each one is a creature that happens to stand still. It grows with the way you treat it, and it earns its place in your base.
+
+## What is coming in 1.0.0
+
+- 👀 **Trees that wake up.** A living tree grows from seed to elder. Only an elder has a face: it blinks, watches you walk past and closes its eyes to sleep.
+- ⛏️ **Ore without a mine.** A Veinroot's roots grow towards the ore under your feet, drink it and hang it in the crown as pods for you to pick.
+- 🍯 **A larder with leaves.** Graft up to five foods onto one Larder Tree and set the picnic table underneath.
+- 🚶 **Elders that walk.** Three species can pull up their roots and follow you to a new home, slowly and with great dignity.
+- 🌈 **Colour you can see from a long way off.** Glowing willows, chiming rainbow crowns, bubbles of clean air. Every species looks like nothing else in the forest.
+- 🕳️ **Ancestor Trees.** When an elder has done its work, you decide whether it becomes an Ancestor. Its enormous hollow roots open up, and you can walk in and explore them.
+- 📖 **A tree with a memory.** Look through the Ring Lens and read a tree's life in its rings: the storm it stood through, the harvest it is proud of.
+- 🪓 **One clean fall.** Cut a young living tree and it comes down as one, instead of leaving half a crown in the air.
+- ⚙️ **Groves that run themselves.** Roots pass their harvest to your storage, a Grove Tender waters and replants, and a tree can tell your redstone how it feels.
+- 🍃 **A little something for the trees you know.** Vanilla trees stay as they are. Their leaves just gain small, quiet traits of their own.
+
+*Concept art:*
+
+![Concept art: a cutaway of the ground, with roots that glow in the colour of the ore they reach](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_roots_drink_ore.jpg)
+
+![Concept art: the giant hollow roots of an Ancestor Tree, with players exploring them](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_ancestor_roots.jpg)
+
+![Concept art: two living trees with a Grove Tender watering them and pipes that carry their harvest to crates](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_automated_grove.jpg)
+
+## Built to stay smooth
+
+The trees move, but only their outermost leaves, and only when you are close enough to see it. A tree that nobody is near is just blocks.
+
+## Even better together
+
+NeroTrees needs only Neroland Core. These tie-ins are planned for 1.0.0, and all of them are optional:
+
+- 🪐 **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)**: species from other worlds, and an Airbloom that lets you breathe where there is no air.
+- 🏘️ **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)**: foresters who know which trees are friends.
+- 🌾 **[NeroAgriculture](https://www.curseforge.com/minecraft/mc-mods/neroagriculture)**: new ingredients from the crown to the kitchen.
+- 📦 **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)**: harvests that go straight into your network.
+
+*Concept art:*
+
+![Concept art: a mixed grove of glowing living trees at night, with fireflies](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_grove_at_night.jpg)
+
+## Good to know
+
+- **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and later), Forge (all but 1.20.5) and Fabric.
+- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), and Fabric API on Fabric.
+- **Modpacks** are welcome. Please credit and link the mod.
+- This is an early alpha. Follow the project to hear when the first trees sprout.
+
+## Links
+
+- [Website](https://nerolandmc.net)
+- [Wiki](https://github.com/Neroland/nerotrees/wiki)
+- [Changelog](https://github.com/Neroland/nerotrees/blob/main/CHANGELOG.md)
+- [Report a problem](https://github.com/Neroland/nerotrees/issues)
+- [Discord](https://discord.gg/ArPXvYUzJG)
+
+**Privacy:** NeroTrees stores nothing about players, and this version sends no crash reports. Details: [PRIVACY.md](https://github.com/Neroland/nerotrees/blob/main/PRIVACY.md).
+
+*Created by Neroland. The project logo is generated by the project's own tooling. The pictures on this page are concept art; the finished mod may look different.*
