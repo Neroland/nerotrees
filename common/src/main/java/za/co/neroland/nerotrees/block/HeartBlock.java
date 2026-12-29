@@ -110,10 +110,10 @@ public class HeartBlock extends LivingBlock implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
         super.setPlacedBy(level, pos, state, by, stack);
-        if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof HeartBlockEntity heart) {
+        if (level instanceof ServerLevel world && level.getBlockEntity(pos) instanceof HeartBlockEntity heart) {
             heart.planted(SeedTraits.of(stack));
             if (by instanceof ServerPlayer player) {
-                Land.planted(player.level(), heart, player);
+                Land.planted(world, heart, player);
                 TreeMilestones.planted(player, heart.data().species.getPath(), SeedTraits.of(stack));
             }
         }

@@ -221,6 +221,7 @@ public final class LeafGifts {
 
     /** The client looks at some blocks around the player anyway, to show what they do; one in 40 of these looks counts. */
     public static void rustle(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        //? if >=1.21.2 {
         if (!state.is(Blocks.PALE_OAK_LEAVES) || random.nextInt(40) != 0 || !level.isDarkOutside()
                 || !NeroTreesConfig.leafGifts()) {
             return;
@@ -230,6 +231,7 @@ public final class LeafGifts {
             level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, rustling(),
                     SoundSource.AMBIENT, 0.9F, 0.6F + random.nextFloat() * 0.3F, false);
         }
+        //?}
     }
 
     private static SoundEvent rustling() {

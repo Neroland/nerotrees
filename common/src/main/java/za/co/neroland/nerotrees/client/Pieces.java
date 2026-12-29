@@ -7,9 +7,15 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=26.1 {
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+//?}
 import net.minecraft.core.BlockPos;
+//? if >=26.1 {
 import net.minecraft.world.level.CardinalLighting;
+//?} else {
+/*import net.minecraft.world.level.BlockAndTintGetter;
+*///?}
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
@@ -79,10 +85,17 @@ final class Pieces implements BlockAndTintGetter {
         return null;
     }
 
+    //? if >=26.1 {
     @Override
     public CardinalLighting cardinalLighting() {
         return level.cardinalLighting();
     }
+    //?} else {
+    /*@Override
+    public float getShade(net.minecraft.core.Direction side, boolean shade) {
+        return level.getShade(side, shade);
+    }
+    *///?}
 
     @Override
     public int getBlockTint(BlockPos pos, ColorResolver colour) {
@@ -100,7 +113,11 @@ final class Pieces implements BlockAndTintGetter {
     }
 
     @Override
+    //? if >=1.21.2 {
     public int getMinY() {
+    //?} else {
+    /*public int getMinBuildHeight() {
+    *///?}
         return level.getMinY();
     }
 }

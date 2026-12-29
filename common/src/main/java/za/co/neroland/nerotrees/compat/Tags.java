@@ -60,6 +60,14 @@ public final class Tags {
         *///?}
     }
 
+    public static long[] longs(CompoundTag tag, String key) {
+        //? if >=1.21.5 {
+        return tag.getLongArray(key).orElseGet(() -> new long[0]);
+        //?} else {
+        /*return tag.getLongArray(key);
+        *///?}
+    }
+
     /** Never null; a copy only when there is none. */
     public static CompoundTag part(CompoundTag tag, String key) {
         //? if >=1.21.5 {

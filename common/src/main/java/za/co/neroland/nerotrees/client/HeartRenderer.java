@@ -50,13 +50,14 @@ public final class HeartRenderer implements BlockEntityRenderer<HeartBlockEntity
         return new State();
     }
 
+    //? if >=1.21.6 {
     @Override
     public boolean shouldRenderOffScreen() {
         return true;
     }
-
-    //? if <1.21.3 {
-    /*public boolean shouldRenderOffScreen(HeartBlockEntity heart) {
+    //?} else {
+    /*@Override
+    public boolean shouldRenderOffScreen(HeartBlockEntity heart) {
         return true;
     }
     *///?}

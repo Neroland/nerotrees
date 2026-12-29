@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
-//? if >=26.4 {
+//? if >=26.3 {
 import net.minecraft.core.registries.codec.RegistryCodecs;
 //?} else {
 /*import net.minecraft.core.RegistryCodecs;
@@ -72,7 +72,7 @@ public final class WildTreeFeature implements Feature {
     /** @param overOre whether it wants ore in the ground below it */
     public record Kind(Identifier species, HolderSet<Biome> biomes, float chance, boolean overOre) {
 
-        //? if >=26.4 {
+        //? if >=26.3 {
         private static final Codec<HolderSet<Biome>> BIOMES = RegistryCodecs.holderSet(Registries.BIOME);
         //?} else {
         /*private static final Codec<HolderSet<Biome>> BIOMES = RegistryCodecs.homogeneousList(Registries.BIOME);

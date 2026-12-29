@@ -33,6 +33,42 @@ public final class BlockMesh implements VertexConsumer {
     private int veil;
     private Follows follows = (x, y, z) -> 0;
 
+    /** Which side a square looks to, and what becomes of it. */
+    public interface Sift {
+        /** @param side in the order down, up, north, south, west, east; the veil it gets, or below 0 to leave it out */
+        int veil(int side);
+    }
+
+    /** Goes over the squares that came after a corner: Minecraft does not tell their sides while it makes them. */
+    public void sift(int from, Sift by) {
+        int keep = from;
+        for (int at = from; at + 4 <= count; at += 4) {
+            int veil = by.veil(side(at));
+            if (veil < 0) {
+                continue;
+            }
+            if (keep != at) {
+                System.arraycopy(floats, at * FLOATS, floats, keep * FLOATS, 4 * FLOATS);
+                System.arraycopy(ints, at * INTS, ints, keep * INTS, 4 * INTS);
+            }
+            for (int corner = 0; corner < 4; corner++) {
+                ints[(keep + corner) * INTS + 3] = veil;
+            }
+            keep += 4;
+        }
+        count = keep;
+    }
+
+    private int side(int corner) {
+        float x = floats[corner * FLOATS + 5];
+        float y = floats[corner * FLOATS + 6];
+        float z = floats[corner * FLOATS + 7];
+        if (Math.abs(y) >= Math.abs(x) && Math.abs(y) >= Math.abs(z)) {
+            return y < 0 ? 0 : 1;
+        }
+        return Math.abs(z) >= Math.abs(x) ? z < 0 ? 2 : 3 : x < 0 ? 4 : 5;
+    }
+
     /** Which leg the next corners are part of; -1 for none. */
     public void leg(int number, Follows by) {
         leg = number;
@@ -148,6 +184,58 @@ public final class BlockMesh implements VertexConsumer {
         return this;
     }
     //?}
+
+    //? if <1.21 {
+    /*@Override
+    public VertexConsumer vertex(double x, double y, double z) {
+        begin((float) x, (float) y, (float) z);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer color(int r, int g, int b, int a) {
+        ints[(count - 1) * INTS] = a << 24 | r << 16 | g << 8 | b;
+        return this;
+    }
+
+    @Override
+    public VertexConsumer uv(float u, float v) {
+        set(3, u);
+        set(4, v);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer overlayCoords(int u, int v) {
+        return this;
+    }
+
+    @Override
+    public VertexConsumer uv2(int u, int v) {
+        ints[(count - 1) * INTS + 1] = u & 0xFFFF | v << 16;
+        return this;
+    }
+
+    @Override
+    public VertexConsumer normal(float x, float y, float z) {
+        set(5, x);
+        set(6, y);
+        set(7, z);
+        return this;
+    }
+
+    @Override
+    public void endVertex() {
+    }
+
+    @Override
+    public void defaultColor(int r, int g, int b, int a) {
+    }
+
+    @Override
+    public void unsetDefaultColor() {
+    }
+    *///?}
 
     //? if >=26.3 {
     @Override

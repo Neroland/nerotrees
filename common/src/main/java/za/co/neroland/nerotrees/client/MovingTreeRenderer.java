@@ -14,17 +14,25 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
+//? if >=1.21.9 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//?} else {
+/*import za.co.neroland.nerotrees.client.compat.CameraRenderState;
+import za.co.neroland.nerotrees.client.compat.LegacyEntityRenderer;
+import za.co.neroland.nerotrees.client.compat.SubmitNodeCollector;
+*///?}
+//? if >=1.21.2 {
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+//?} else {
+/*import za.co.neroland.nerotrees.client.compat.EntityRenderState;
+*///?}
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
@@ -41,16 +49,25 @@ import za.co.neroland.nerotrees.move.MovingTree;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
 /** Draws a tree that falls or walks. */
+//? if >=1.21.9 {
 public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingTreeRenderer.State> {
+//?} else {
+/*public final class MovingTreeRenderer extends LegacyEntityRenderer<MovingTree, MovingTreeRenderer.State> {
+*///?}
 
     /** One thing it carries, drawn by its own renderer. */
+    //? if >=1.21.9 {
     private record Carried(BlockEntityRenderState state, BlockPos at) {
     }
+    //?} else {
+    /*private record Carried(BlockEntity one, BlockPos at, float partial) {
+    }
+    *///?}
 
     /** What is drawn this frame. */
     public static final class State extends EntityRenderState {
         private @Nullable MovingLook look;
-        private Map<ChunkSectionLayer, BlockMesh> mesh = Map.of();
+        private Map<MovingLook.Layer, BlockMesh> mesh = Map.of();
         private boolean sways;
         private float broken;
         private final Quaternionf turn = new Quaternionf();
@@ -76,7 +93,12 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
     }
 
     @Override
+    //? if >=26.3 {
     public boolean shouldRender(MovingTree tree, Frustum frustum, double x, double y, double z, float partial) {
+    //?} else {
+    /*public boolean shouldRender(MovingTree tree, Frustum frustum, double x, double y, double z) {
+        float partial = 1;
+    *///?}
         MovingLook look = MovingTrees.get(tree);
         if (look == null || !look.seen(look.time(tree.clock(partial)))) {
             return false;
@@ -93,7 +115,7 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
         state.load.clear();
         state.look = MovingTrees.get(tree);
         MovingLook look = state.look;
-        Map<ChunkSectionLayer, BlockMesh> mesh = look == null ? null : look.mesh();
+        Map<MovingLook.Layer, BlockMesh> mesh = look == null ? null : look.mesh();
         if (look == null || mesh == null) {
             state.look = null;
             return;
@@ -169,11 +191,44 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
     private static void carried(BlockEntity one, State state, float partial, Vec3 near, BlockPos from) {
         BlockEntityRenderer renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(one);
         if (renderer != null && one.getType().isValid(one.getBlockState()) && renderer.shouldRender(one, near)) {
+            //? if >=1.21.9 {
             BlockEntityRenderState drawn = (BlockEntityRenderState) renderer.createRenderState();
             renderer.extractRenderState(one, drawn, partial, near, null);
             state.load.add(new Carried(drawn, one.getBlockPos().subtract(from)));
+            //?} else {
+            /*state.load.add(new Carried(one, one.getBlockPos().subtract(from), partial));
+            *///?}
         }
     }
+
+    //? if <1.21.9 {
+    /*@SuppressWarnings({"unchecked", "rawtypes"})
+    private static void carried(Carried load, PoseStack pose, SubmitNodeCollector collector, State state) {
+        BlockEntity one = load.one;
+        BlockEntityRenderer renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(one);
+        var level = Minecraft.getInstance().level;
+        if (renderer == null || level == null) {
+            return;
+        }
+        int light = Vertices.light(level, BlockPos.containing(state.x, state.y + 1, state.z).offset(load.at));
+        draw(renderer, one, load.partial, pose, collector, light);
+    }
+    *///?}
+
+    //? if >=1.21.5 <1.21.9 {
+    /*@SuppressWarnings({"unchecked", "rawtypes"})
+    private static void draw(BlockEntityRenderer renderer, BlockEntity one, float partial, PoseStack pose,
+            SubmitNodeCollector collector, int light) {
+        renderer.render(one, partial, pose, collector.buffers(), light, OverlayTexture.NO_OVERLAY,
+                Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+    }
+    *///?} else if <1.21.5 {
+    /*@SuppressWarnings({"unchecked", "rawtypes"})
+    private static void draw(BlockEntityRenderer renderer, BlockEntity one, float partial, PoseStack pose,
+            SubmitNodeCollector collector, int light) {
+        renderer.render(one, partial, pose, collector.buffers(), light, OverlayTexture.NO_OVERLAY);
+    }
+    *///?}
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
@@ -189,7 +244,7 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
         /*pose.mulPose(state.turn);
         *///?}
         pose.translate(-state.hingeX, 0, -state.hingeZ);
-        state.mesh.forEach((layer, mesh) -> collector.submitCustomGeometry(pose, type(layer), (at, out) -> {
+        state.mesh.forEach((layer, mesh) -> collector.submitCustomGeometry(pose, layer.type(), (at, out) -> {
             long start = System.nanoTime();
             corners += write(mesh, look, state, at.pose(), at.normal(), out);
             nanos += System.nanoTime() - start;
@@ -198,7 +253,11 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
         for (Carried one : state.load) {
             pose.pushPose();
             pose.translate(one.at.getX() - 0.5F, one.at.getY(), one.at.getZ() - 0.5F);
+            //? if >=1.21.9 {
             Minecraft.getInstance().getBlockEntityRenderDispatcher().submit(one.state, pose, collector, camera);
+            //?} else {
+            /*carried(one, pose, collector, state);
+            *///?}
             pose.popPose();
         }
         ClientTree sway = look.sway;
@@ -221,14 +280,6 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
             }));
         }
         pose.popPose();
-    }
-
-    private static RenderType type(ChunkSectionLayer layer) {
-        return switch (layer) {
-            case SOLID -> RenderTypes.solidMovingBlock();
-            case CUTOUT -> RenderTypes.cutoutMovingBlock();
-            case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
-        };
     }
 
     private static int write(BlockMesh mesh, MovingLook look, State state, Matrix4f m, Matrix3f n, VertexConsumer out) {

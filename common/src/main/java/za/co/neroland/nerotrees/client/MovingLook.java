@@ -19,20 +19,23 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=26.1 {
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+//?} else {
+/*import net.minecraft.client.renderer.texture.OverlayTexture;
+*///?}
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -61,6 +64,19 @@ import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
  */
 final class MovingLook {
 
+    /** How a part of it is drawn. */
+    enum Layer {
+        SOLID, CUTOUT, TRANSLUCENT;
+
+        RenderType type() {
+            return switch (this) {
+                case SOLID -> RenderTypes.solidMovingBlock();
+                case CUTOUT -> RenderTypes.cutoutMovingBlock();
+                case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+            };
+        }
+    }
+
     /** A root starts to bend this far outside the trunk. */
     private static final double STIFF = 1.2;
     /** How thick the stem between the legs of a tree on legs is. */
@@ -78,8 +94,8 @@ final class MovingLook {
     final double lands;
     final double hinge;
     final int ticks;
-    private final CompletableFuture<Map<ChunkSectionLayer, BlockMesh>> making;
-    private @Nullable Map<ChunkSectionLayer, BlockMesh> made;
+    private final CompletableFuture<Map<Layer, BlockMesh>> making;
+    private @Nullable Map<Layer, BlockMesh> made;
     /** The chests and signs on it. */
     final List<BlockEntity> load = new ArrayList<>();
     /** Its leaves that sway, and its face. */
@@ -145,14 +161,24 @@ final class MovingLook {
             if (entity != null) {
                 entity.setLevel(level);
                 try {
-                    entity.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(),
-                            Tags.part(one, "block")));
+                    read(entity, level, Tags.part(one, "block"));
                     load.add(entity);
                 } catch (RuntimeException e) {
                     NeroTreesTelemetry.captureHandledException(e, "client", "carried");
                 }
             }
         }
+    }
+
+    private static void read(BlockEntity entity, ClientLevel level, CompoundTag tag) {
+        //? if >=1.21.6 {
+        entity.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+        //?} else if >=1.20.5 {
+        /*entity.loadWithComponents(tag, level.registryAccess());
+        *///?} else {
+        /*entity.load(tag);
+        *///?}
     }
 
     /** What decides how it looks, without the parts that change on the way. */
@@ -169,7 +195,7 @@ final class MovingLook {
 
     // The mesh. In the background.
 
-    private Map<ChunkSectionLayer, BlockMesh> make(ClientLevel level, @Nullable Dress dress, int shown, int[] own,
+    private Map<Layer, BlockMesh> make(ClientLevel level, @Nullable Dress dress, int shown, int[] own,
             Long2ObjectOpenHashMap<BlockState> blocks) {
         Int2IntMap legs = new Int2IntOpenHashMap();
         legs.defaultReturnValue(-1);
@@ -193,11 +219,17 @@ final class MovingLook {
         }
         Minecraft minecraft = Minecraft.getInstance();
         Pieces pieces = new Pieces(level, from, blocks);
+        //? if >=1.21.11 {
         boolean leaves = minecraft.options.cutoutLeaves().get();
+        //?} else {
+        /*boolean leaves = Minecraft.useFancyGraphics();
+        *///?}
+        //? if >=26.1 {
         ModelBlockRenderer renderer = new ModelBlockRenderer(minecraft.options.ambientOcclusion().get(), true,
                 minecraft.getBlockColors());
         var models = minecraft.getModelManager().getBlockStateModelSet();
-        Map<ChunkSectionLayer, BlockMesh> out = new EnumMap<>(ChunkSectionLayer.class);
+        //?}
+        Map<Layer, BlockMesh> out = new EnumMap<>(Layer.class);
         PoseStack pose = new PoseStack();
         Int2IntOpenHashMap veils = new Int2IntOpenHashMap();
         IntUnaryOperator thick = cell -> {
@@ -226,6 +258,7 @@ final class MovingLook {
             });
             BlockMesh.Follows follows = hips > 0 ? (cx, cy, cz) -> (float) Gait.strides(cy, hips)
                     : (cx, cy, cz) -> (float) Gait.follows(Math.hypot(cx, cz), stiff, ends[leg]);
+            //? if >=26.1 {
             boolean solid = ModelBlockRenderer.forceOpaque(leaves, state);
             renderer.tesselateBlock((qx, qy, qz, quad, instance) -> {
                 boolean inner = false;
@@ -238,7 +271,7 @@ final class MovingLook {
                     }
                     inner = next != null && leaf(next);
                 }
-                BlockMesh mesh = out.computeIfAbsent(solid ? ChunkSectionLayer.SOLID : quad.materialInfo().layer(),
+                BlockMesh mesh = out.computeIfAbsent(solid ? Layer.SOLID : Layer.valueOf(quad.materialInfo().layer().name()),
                         layer -> new BlockMesh());
                 mesh.leg(leg, follows);
                 mesh.veil((inner ? BlockMesh.INNER : 0) | (leg >= 0 ? 0 : veils.computeIfAbsent(cell, at -> Veil.of(at, thick))));
@@ -247,10 +280,57 @@ final class MovingLook {
                 mesh.putBakedQuad(pose.last(), quad, instance);
                 pose.popPose();
             }, x - 0.5F, y, z - 0.5F, pieces, pos, state, models.get(state), state.getSeed(pos));
+            //?} else {
+            /*BlockMesh mesh = out.computeIfAbsent(layer(state, leaves), layer -> new BlockMesh());
+            mesh.leg(leg, follows);
+            int veil = leg >= 0 ? 0 : veils.computeIfAbsent(cell, at -> Veil.of(at, thick));
+            int before = mesh.count();
+            pose.pushPose();
+            pose.translate(x - 0.5F, y, z - 0.5F);
+            tesselate(minecraft, pieces, pos, state, pose, mesh);
+            pose.popPose();
+            mesh.sift(before, side -> {
+                if (!leaf) {
+                    return veil;
+                }
+                // Between leaves only what can be seen through the outermost ones.
+                BlockPos beside = pos.relative(Direction.values()[side]);
+                BlockState next = blocks.get(beside.asLong());
+                boolean inner = next != null && leaf(next);
+                return inner && (open || !open(blocks, beside)) ? -1 : (inner ? BlockMesh.INNER : 0) | veil;
+            });
+            *///?}
         }
         out.values().forEach(BlockMesh::trim);
         return out;
     }
+
+    //? if <26.1 {
+    /*private static Layer layer(BlockState state, boolean leaves) {
+        if (net.minecraft.client.renderer.ItemBlockRenderTypes.getMovingBlockRenderType(state) == Layer.TRANSLUCENT.type()) {
+            return Layer.TRANSLUCENT;
+        }
+        // Whatever has holes says that it does not cover what is behind it.
+        return leaf(state) && !leaves || !leaf(state) && state.canOcclude() ? Layer.SOLID : Layer.CUTOUT;
+    }
+    *///?}
+
+    //? if >=1.21.5 <26.1 {
+    /*private static void tesselate(Minecraft minecraft, Pieces pieces, BlockPos pos, BlockState state, PoseStack pose,
+            BlockMesh mesh) {
+        var parts = minecraft.getBlockRenderer().getBlockModel(state)
+                .collectParts(net.minecraft.util.RandomSource.create(state.getSeed(pos)));
+        minecraft.getBlockRenderer().getModelRenderer().tesselateBlock(pieces, parts, state, pos, pose, mesh, true,
+                OverlayTexture.NO_OVERLAY);
+    }
+    *///?} else if <1.21.5 {
+    /*private static void tesselate(Minecraft minecraft, Pieces pieces, BlockPos pos, BlockState state, PoseStack pose,
+            BlockMesh mesh) {
+        minecraft.getBlockRenderer().getModelRenderer().tesselateBlock(pieces, minecraft.getBlockRenderer().getBlockModel(state),
+                state, pos, pose, mesh, true, net.minecraft.util.RandomSource.create(), state.getSeed(pos),
+                OverlayTexture.NO_OVERLAY);
+    }
+    *///?}
 
     private static boolean leaf(BlockState state) {
         return state.is(BlockTags.LEAVES) && !LivingBlock.woody(state);
@@ -360,7 +440,7 @@ final class MovingLook {
     }
 
     /** Null until it has been made. */
-    @Nullable Map<ChunkSectionLayer, BlockMesh> mesh() {
+    @Nullable Map<Layer, BlockMesh> mesh() {
         if (made == null && making.isDone()) {
             if (making.isCompletedExceptionally()) {
                 made = Map.of();

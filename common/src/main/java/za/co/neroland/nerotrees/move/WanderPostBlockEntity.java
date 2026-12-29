@@ -320,8 +320,8 @@ public class WanderPostBlockEntity extends BlockEntity {
         spot = tag.contains(SPOT) ? BlockPos.of(za.co.neroland.nerotrees.compat.Tags.large(tag, SPOT, 0)) : null;
         goods = Goods.byNumber(za.co.neroland.nerotrees.compat.Tags.number(tag, GOODS, 0));
         rested = za.co.neroland.nerotrees.compat.Tags.number(tag, RESTED, 0);
-        allowed = new LongOpenHashSet(tag.getLongArray(ALLOWED));
-        stones = new LongOpenHashSet(tag.getLongArray(STONES));
+        allowed = new LongOpenHashSet(za.co.neroland.nerotrees.compat.Tags.longs(tag, ALLOWED));
+        stones = new LongOpenHashSet(za.co.neroland.nerotrees.compat.Tags.longs(tag, STONES));
     }
 
     private void write(CompoundTag tag) {

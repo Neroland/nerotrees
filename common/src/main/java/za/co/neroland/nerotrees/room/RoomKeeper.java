@@ -97,7 +97,7 @@ public final class RoomKeeper implements HeartListener {
         if (!player.hasInfiniteMaterials()) {
             stack.shrink(1);
         }
-        level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1, 0.7F);
+        level.playSound(null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1, 0.7F);
         return InteractionResult.SUCCESS;
     }
 
