@@ -26,14 +26,17 @@ import za.co.neroland.nerotrees.heart.Mood;
 import za.co.neroland.nerotrees.species.Species;
 
 /**
- * Living trees whose roots touch share water, food and warnings. A web is worked out when it is asked for and kept for a
- * few seconds; it only knows loaded trees and saves nothing.
+ * Living trees whose roots touch share water, food and warnings. Which trees touch is kept until one of them comes, goes or
+ * grows, and so is every web that was asked for; it only knows loaded trees and saves nothing.
  */
 public final class Rootweb implements HeartListener {
 
     private static final float DAY = 24_000;
-    /** A web is worked out again after this many ticks. */
-    private static final int KEPT = 100;
+    /** Everything is worked out again after about so many ticks, whatever happens. */
+    private static final int KEPT = 6_000;
+    /** Roots that have grown by this much may touch others: a sixteenth of a tree. */
+    private static final int GROWN = Stage.GROWN / 16;
+    private static final int FORGETS = 100;
     /** The same tree warns the others once in this many ticks. */
     private static final int WARNS_AFTER = 40;
     /** Sap runs this many blocks a tick. */
@@ -65,6 +68,11 @@ public final class Rootweb implements HeartListener {
         }
     }
 
+    /** The trees whose roots touch those of one tree, nearest first. */
+    private record Beside(List<HeartBlockEntity> trees, int growth, int age) {
+    }
+
+    private static final Map<HeartBlockEntity, Beside> BESIDE = new IdentityHashMap<>();
     private static final Map<HeartBlockEntity, RootwebRules.Web<HeartBlockEntity>> WEBS = new IdentityHashMap<>();
     private static final Map<HeartBlockEntity, Long> WARNED = new IdentityHashMap<>();
     private static final List<Spark> SPARKS = new ArrayList<>();
@@ -86,14 +94,52 @@ public final class Rootweb implements HeartListener {
     }
 
     private static RootwebRules.Web<HeartBlockEntity> web(HeartBlockEntity tree) {
+        if (tree.getLevel() instanceof ServerLevel level) {
+            // It may have grown since: then the webs round it are other ones.
+            beside(level, tree);
+        }
         RootwebRules.Web<HeartBlockEntity> known = WEBS.get(tree);
         if (known == null) {
             known = tree.getLevel() instanceof ServerLevel level
-                    ? RootwebRules.web(tree, one -> touching(level, one))
+                    ? RootwebRules.web(tree, one -> beside(level, one))
                     : new RootwebRules.Web<>(List.of(tree), new int[] {-1});
             WEBS.put(tree, known);
         }
         return known;
+    }
+
+    private static List<HeartBlockEntity> beside(ServerLevel level, HeartBlockEntity tree) {
+        int growth = tree.data().growth;
+        Beside known = BESIDE.get(tree);
+        if (known != null && Math.abs(known.growth() - growth) >= GROWN) {
+            changed(tree);
+            known = null;
+        }
+        if (known == null || age - known.age() > KEPT + (tree.getBlockPos().hashCode() & 1023)) {
+            known = new Beside(touching(level, tree), growth, age);
+            BESIDE.put(tree, known);
+        }
+        return known.trees();
+    }
+
+    /** Whoever may touch this tree looks again. */
+    private static void changed(HeartBlockEntity tree) {
+        BESIDE.remove(tree);
+        if (tree.getLevel() instanceof ServerLevel level) {
+            Groves.near(level, tree.getBlockPos(), RootwebRules.WIDEST).forEach(BESIDE::remove);
+        }
+        WEBS.clear();
+    }
+
+    @Override
+    public void joined(HeartBlockEntity tree) {
+        changed(tree);
+    }
+
+    @Override
+    public void left(HeartBlockEntity tree) {
+        changed(tree);
+        WARNED.remove(tree);
     }
 
     private static List<HeartBlockEntity> touching(ServerLevel level, HeartBlockEntity tree) {
@@ -211,9 +257,11 @@ public final class Rootweb implements HeartListener {
     }
 
     public static void tick(MinecraftServer server) {
-        if (++age % KEPT == 0) {
-            WEBS.clear();
+        if (++age % FORGETS == 0) {
             WARNED.clear();
+        }
+        if (age % KEPT == 0) {
+            WEBS.clear();
         }
         for (int i = SPARKS.size() - 1; i >= 0; i--) {
             if (run(SPARKS.get(i))) {
@@ -256,6 +304,7 @@ public final class Rootweb implements HeartListener {
     }
 
     public static void forget() {
+        BESIDE.clear();
         WEBS.clear();
         WARNED.clear();
         SPARKS.clear();

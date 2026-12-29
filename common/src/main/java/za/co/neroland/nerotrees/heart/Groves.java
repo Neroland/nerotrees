@@ -290,6 +290,7 @@ public final class Groves {
             grove.turns.get(turn(heart)).remove(heart);
             grove.joined.remove(heart);
             grove.count--;
+            tell("left", listener -> listener.left(heart));
         }
     }
 

@@ -129,18 +129,19 @@ public final class WildAncestorFeature implements Feature {
             return false;
         }
         Roots.Slice slice = roots.slice(fromX, fromZ);
-        RootDress dress = new RootDress(site.story, roots.heart(), SpeciesCatalog.of(server));
+        RootDress dress = site.dress(SpeciesCatalog.of(server));
         IntOpenHashSet rooms = new IntOpenHashSet(slice.hollow());
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i < slice.shell().length; i++) {
             int cell = slice.shell()[i];
-            BlockPos pos = at(heart, cell);
+            put(pos, heart, cell);
             if (!level.isOutsideBuildHeight(pos.getY()) && clear(level.getBlockState(pos), false)) {
                 level.setBlock(pos, dress.state(cell, slice.shellBits()[i]), QUIET);
             }
         }
         for (int i = 0; i < slice.hollow().length; i++) {
             int cell = slice.hollow()[i];
-            BlockPos pos = at(heart, cell);
+            put(pos, heart, cell);
             if (level.isOutsideBuildHeight(pos.getY())) {
                 continue;
             }
@@ -151,8 +152,12 @@ public final class WildAncestorFeature implements Feature {
             BlockState to = Bit.bit(slice.hollowBits()[i]) != Bit.WATER && leaks(level, pos, cell, rooms)
                     ? AncestorContent.ROOT_WOOD.get().defaultBlockState() : dress.state(cell, slice.hollowBits()[i]);
             if (now != to) {
-                level.setBlock(pos, to, QUIET);
-                settle(level, site, pos, to);
+                // Whoever hears of it may keep the place.
+                BlockPos here = to.isAir() ? pos : pos.immutable();
+                level.setBlock(here, to, QUIET);
+                if (!to.isAir()) {
+                    settle(level, site, here, to);
+                }
             }
         }
         return true;
@@ -217,6 +222,10 @@ public final class WildAncestorFeature implements Feature {
                 : Blocks.AIR.defaultBlockState();
     }
 
+    private static void put(BlockPos.MutableBlockPos pos, BlockPos heart, int cell) {
+        pos.set(heart.getX() + Cells.x(cell), heart.getY() + Cells.y(cell), heart.getZ() + Cells.z(cell));
+    }
+
     private static BlockPos at(BlockPos heart, int cell) {
         return heart.offset(Cells.x(cell), Cells.y(cell), Cells.z(cell));
     }
@@ -224,9 +233,11 @@ public final class WildAncestorFeature implements Feature {
     /** Whether water or lava stands beside a room, where no wall could be put. The next chunk sees to its own side. */
     private static boolean leaks(WorldGenLevel level, BlockPos pos, int cell, IntOpenHashSet rooms) {
         for (Direction side : AROUND) {
+            if (rooms.contains(Cells.move(cell, side.getStepX(), side.getStepY(), side.getStepZ()))) {
+                continue;
+            }
             BlockPos beside = pos.relative(side);
             if (beside.getX() >> 4 == pos.getX() >> 4 && beside.getZ() >> 4 == pos.getZ() >> 4
-                    && !rooms.contains(Cells.move(cell, side.getStepX(), side.getStepY(), side.getStepZ()))
                     && !level.getFluidState(beside).isEmpty()) {
                 return true;
             }

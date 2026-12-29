@@ -61,7 +61,11 @@ final class AncestorTests {
     private int waited;
     private long took;
     private long worst;
+    private long coldest;
     private long before;
+
+    /** So many ticks until Java has made fast code of it. */
+    private static final int WARM = 130;
 
     private AncestorTests(GameTestHelper helper) {
         this.helper = helper;
@@ -179,14 +183,19 @@ final class AncestorTests {
                     "%.3f".formatted((took - before) / 2e8), waited);
             before = took;
         }
-        worst = Math.max(worst, waited > 20 ? Openings.lastTook() : 0);
+        if (waited < WARM) {
+            coldest = Math.max(coldest, waited > 20 ? Openings.lastTook() : 0);
+        } else {
+            worst = Math.max(worst, Openings.lastTook());
+        }
         return waited++ >= 1_200;
     }
 
     /** The server stops in the middle, and the tree is loaded again. */
     private void restart() {
-        NeroTreesCommon.LOGGER.info("[NeroTrees] opening: {} ms a tick on average, {} at worst, step {} cursor {}",
-                "%.3f".formatted(took / 1e6 / waited), "%.3f".formatted(worst / 1e6), kept("step"), kept("cursor"));
+        NeroTreesCommon.LOGGER.info("[NeroTrees] opening: {} ms a tick on average, {} at worst ({} in a server just started), step {} cursor {}",
+                "%.3f".formatted(took / 1e6 / waited), "%.3f".formatted(worst / 1e6),
+                "%.3f".formatted(coldest / 1e6), kept("step"), kept("cursor"));
         check(kept("step") >= 1, "nothing has happened yet: " + tree().data().more);
         check(Openings.running() == 1, "it is not at work");
         HeartBlockEntity tree = tree();
