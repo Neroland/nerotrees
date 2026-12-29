@@ -56,23 +56,21 @@ class RoomTest {
             Plan young = plan(seed, Stage.MATURE);
             Plan elder = plan(seed, Stage.ELDER);
             Room room = new Room(1, NOTHING);
-            int outside = 9;
-            while (outside > 0 && !(young.has(Cells.at(outside, 1, 0)) && young.has(Cells.at(outside, 2, 0)))) {
-                outside--;
-            }
-            int[] low = room.through(young, Cells.at(outside, 1, 0), -1, 0);
-            int[] high = room.through(young, Cells.at(outside, 2, 0), -1, 0);
-            if (low == null || high == null || low[low.length - 1] != Cells.move(high[high.length - 1], 0, -1, 0)) {
+            int[] low = room.through(young, outside(young, 1), -1, 0);
+            int[] high = room.through(young, outside(young, 2), -1, 0);
+            if (low == null || high == null) {
                 continue;
             }
             Room open = room.with(low, -1, 0).with(high, -1, 0);
-            assertEquals(1, open.opening(high[high.length - 1]));
-            assertEquals(low[low.length - 1], open.follow(young, 0, 1).openings()[0], "nothing has grown yet in " + seed);
-            Room later = open.follow(young, 0, 1).follow(elder, 0, 1);
-            assertEquals(later, later.follow(elder, 0, 1), "it moves once in " + seed);
-            int door = later.openings()[0];
+            int first = Room.door(low, high);
+            int step = open.moved(young, first);
+            assertEquals(0, step, "nothing has grown yet in " + seed);
+            step = open.moved(elder, first);
+            Room later = open.follow(young, first, 0).follow(elder, first, step);
+            int door = Cells.move(first, step, 0, 0);
+            assertEquals(later, later.follow(elder, door, later.moved(elder, door)), "it moves once in " + seed);
             IntOpenHashSet free = later.open(elder);
-            assertTrue(Cells.x(door) > Cells.x(low[low.length - 1]), "it stays behind in " + seed);
+            assertTrue(step > 0, "it stays behind in " + seed);
             assertTrue(free.contains(Cells.move(door, -1, 0, 0)), "it leads nowhere in " + seed);
             for (int side = -1; side <= 1; side += 2) {
                 for (int up = 0; up < 2; up++) {
@@ -84,7 +82,15 @@ class RoomTest {
             assertTrue(elder.has(above) && !free.contains(above), "a gap above the door of " + seed);
             doors++;
         }
-        assertTrue(doors > 20, "only " + doors + " doors");
+        assertTrue(doors > 60, "only " + doors + " doors");
+    }
+
+    private static int outside(Plan plan, int y) {
+        int x = 9;
+        while (x > 0 && !plan.has(Cells.at(x, y, 0))) {
+            x--;
+        }
+        return Cells.at(x, y, 0);
     }
 
     @Test

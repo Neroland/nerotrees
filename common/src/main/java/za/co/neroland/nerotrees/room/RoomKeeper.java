@@ -60,31 +60,57 @@ public final class RoomKeeper implements HeartListener {
         }
         Plan plan = tree.plan();
         Room room = dress.room();
-        for (int i = 0; plan != null && i < room.openings().length / 3; i++) {
-            int cell = room.openings()[i * 3];
-            BlockPos at = tree.posOf(cell);
-            BlockState low = level.getBlockState(at);
-            BlockState high = level.getBlockState(at.above());
-            int above = room.opening(Cells.move(cell, 0, 1, 0));
-            if (!(low.getBlock() instanceof DoorBlock) || low.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
-                    || !high.is(low.getBlock()) || above < 0) {
-                continue;
-            }
-            Room next = room.follow(plan, i, above);
-            BlockPos there = tree.posOf(next.openings()[i * 3]);
-            if (there.equals(at)) {
-                room = next;
-            } else if (level.getBlockState(there).isAir() && level.getBlockState(there.above()).isAir()) {
-                int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-                level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), quiet);
-                level.setBlock(at, Blocks.AIR.defaultBlockState(), quiet);
-                level.setBlock(there, low, quiet);
-                level.setBlock(there.above(), high, quiet);
-                room = next;
+        for (int way = 0; plan != null && way < dress.room().openings().length; way += 3) {
+            for (int out = 0; out < Room.THICKEST; out++) {
+                int cell = dress.room().along(way, out);
+                if (dress.room().covering(cell) == way && isDoor(level, tree.posOf(cell))) {
+                    room = follow(level, tree, plan, room, cell);
+                    break;
+                }
             }
         }
         if (!room.equals(dress.room())) {
             Rooms.set(tree, room);
+            closeFrames(level, tree, plan, room);
+        }
+    }
+
+    private static boolean isDoor(ServerLevel level, BlockPos at) {
+        BlockState low = level.getBlockState(at);
+        return low.getBlock() instanceof DoorBlock && low.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
+                && level.getBlockState(at.above()).is(low.getBlock());
+    }
+
+    /** The door goes outwards with its wall, if there is room for it. */
+    private static Room follow(ServerLevel level, HeartBlockEntity tree, Plan plan, Room room, int door) {
+        int way = room.covering(door);
+        int step = room.moved(plan, door);
+        BlockPos at = tree.posOf(door);
+        if (step > 0) {
+            BlockPos there = tree.posOf(Cells.move(door, room.openings()[way + 1] * step, 0, room.openings()[way + 2] * step));
+            if (!level.getBlockState(there).canBeReplaced() || !level.getBlockState(there.above()).canBeReplaced()) {
+                return room;
+            }
+            int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+            BlockState low = level.getBlockState(at);
+            BlockState high = level.getBlockState(at.above());
+            level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), quiet);
+            level.setBlock(at, Blocks.AIR.defaultBlockState(), quiet);
+            level.setBlock(there, low, quiet);
+            level.setBlock(there.above(), high, quiet);
+        }
+        return room.follow(plan, door, step);
+    }
+
+    /** The wall beside a door that has moved, at once: nobody should see it stand free. */
+    private static void closeFrames(ServerLevel level, HeartBlockEntity tree, Plan plan, Room room) {
+        Dress dress = tree.dress();
+        for (int cell : room.frames().toIntArray()) {
+            BlockPos at = tree.posOf(cell);
+            BlockState wood = dress == null ? null : dress.state(plan, cell);
+            if (wood != null && level.getBlockState(at).canBeReplaced()) {
+                level.setBlockAndUpdate(at, wood);
+            }
         }
     }
 
@@ -201,7 +227,7 @@ public final class RoomKeeper implements HeartListener {
             open(level, tree, high);
             now = now.with(high, dx, dz);
             // At the inner end, where both halves have the wall beside them.
-            BlockPos at = tree.posOf(low[low.length - 1]);
+            BlockPos at = tree.posOf(Room.door(low, high));
             level.removeBlock(at.above(), false);
             BlockState half = block.defaultBlockState().setValue(DoorBlock.FACING, in);
             level.setBlock(at, half.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

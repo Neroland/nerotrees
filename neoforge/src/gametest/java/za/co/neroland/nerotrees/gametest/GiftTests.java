@@ -322,7 +322,9 @@ final class GiftTests {
             for (BlockPos beside : List.of(door.north(), door.south(), door.above().north(), door.above().south(),
                     door.above(2))) {
                 field.check(field.level.getBlockState(beside).getBlock() instanceof LivingBlock,
-                        "the door at " + door.subtract(field.heart) + " has no wall at " + beside.subtract(door));
+                        "the door at " + door.subtract(field.heart) + " has no wall at " + beside.subtract(door)
+                                + ", openings " + java.util.Arrays.toString(field.tree().dress().room().openings())
+                                + ", planned " + field.tree().has(beside));
             }
             field.check(field.level.getBlockState(door.west()).isAir(), "it leads nowhere");
             for (int x = door.getX() + 1; x < field.heart.getX() + 10; x++) {

@@ -30,7 +30,7 @@ public record Room(int floors, int[] openings) {
     /** Closed as well, but only for as long as the door beside it stays there. */
     private static final int FRAME = 3;
     /** A trunk is never thicker than this around a room. */
-    private static final int THICKEST = 7;
+    public static final int THICKEST = 7;
 
     /** The lowest open layer of the storey that {@code y} belongs to, counted from 0; negative below the first. */
     public static int storey(int y) {
@@ -130,19 +130,29 @@ public record Room(int floors, int[] openings) {
     }
 
     /**
-     * The same after the trunk grew around the door whose lower half is the opening {@code low} and whose upper half is
-     * {@code high}: the door goes outwards with its wall, and wood closes in beside and above it. The same room when
-     * nothing has to change.
+     * The same after the trunk grew around the door whose lower half stands in {@code door} and that goes {@code step}
+     * blocks outwards with its wall: wood closes in beside and above it, and the way through the wall begins there.
      */
-    public Room follow(Plan plan, int low, int high) {
-        IntOpenHashSet rooms = new Room(floors, new int[0]).open(plan);
-        int step = moved(plan, rooms, low * 3, high * 3);
-        int[] all = openings.clone();
-        IntOpenHashSet before = frame(openings, low * 3);
-        for (int at : new int[] {low * 3, high * 3}) {
-            all[at] = Cells.move(all[at], all[at + 1] * step, 0, all[at + 2] * step);
+    public Room follow(Plan plan, int door, int step) {
+        int low = covering(door);
+        int high = covering(Cells.move(door, 0, 1, 0));
+        if (low < 0 || high < 0) {
+            return this;
         }
-        IntOpenHashSet frame = frame(all, low * 3);
+        IntOpenHashSet rooms = new Room(floors, new int[0]).open(plan);
+        int dx = openings[low + 1];
+        int dz = openings[low + 2];
+        int there = Cells.move(door, dx * step, 0, dz * step);
+        int[] all = openings.clone();
+        for (int up = 0; up < 2 && step > 0; up++) {
+            int at = up == 0 ? low : high;
+            // Where the trunk did not get wider, the way keeps its inner end.
+            if (rooms.contains(all[at])) {
+                all[at] = Cells.move(there, 0, up, 0);
+            }
+        }
+        IntOpenHashSet before = frame(door, dx, dz);
+        IntOpenHashSet frame = frame(there, dx, dz);
         frame.removeIf(cell -> !rooms.contains(cell));
         IntArrayList out = new IntArrayList(all.length);
         for (int i = 0; i + 2 < all.length; i += 3) {
@@ -159,10 +169,15 @@ public record Room(int floors, int[] openings) {
     }
 
     /** So many blocks further out a door stands in the wall again: the first place that is not room from top to bottom. */
-    private int moved(Plan plan, IntOpenHashSet rooms, int low, int high) {
+    public int moved(Plan plan, int door) {
+        int low = covering(door);
+        if (low < 0) {
+            return 0;
+        }
+        IntOpenHashSet rooms = new Room(floors, new int[0]).open(plan);
         for (int step = 0; step < THICKEST; step++) {
-            int down = Cells.move(openings[low], openings[low + 1] * step, 0, openings[low + 2] * step);
-            int up = Cells.move(openings[high], openings[high + 1] * step, 0, openings[high + 2] * step);
+            int down = Cells.move(door, openings[low + 1] * step, 0, openings[low + 2] * step);
+            int up = Cells.move(down, 0, 1, 0);
             if (!wood(plan, down) || !wood(plan, up)) {
                 return 0;
             }
@@ -173,26 +188,57 @@ public record Room(int floors, int[] openings) {
         return 0;
     }
 
-    /** The places beside and above a door. */
-    private static IntOpenHashSet frame(int[] openings, int low) {
-        IntOpenHashSet out = new IntOpenHashSet();
-        for (int up = 0; up < 2; up++) {
-            for (int side = -1; side <= 1; side += 2) {
-                out.add(Cells.move(openings[low], openings[low + 2] * side, up, openings[low + 1] * side));
-            }
-        }
-        out.add(Cells.move(openings[low], 0, 2, 0));
-        return out;
-    }
-
-    /** The number of the opening whose inner end is {@code cell}; negative for none. */
-    public int opening(int cell) {
+    /** Where the way that {@code cell} is part of begins in {@link #openings}; negative for none. */
+    public int covering(int cell) {
         for (int i = 0; i + 2 < openings.length; i += 3) {
-            if (openings[i] == cell && openings[i + 1] < CLOSED) {
-                return i / 3;
+            int at = openings[i];
+            for (int step = 0; step < THICKEST && openings[i + 1] < CLOSED; step++) {
+                if (at == cell) {
+                    return i;
+                }
+                at = Cells.move(at, openings[i + 1], 0, openings[i + 2]);
             }
         }
         return -1;
+    }
+
+    /** The place {@code step} blocks further out on the way that begins at {@code way}. */
+    public int along(int way, int step) {
+        return Cells.move(openings[way], openings[way + 1] * step, 0, openings[way + 2] * step);
+    }
+
+    /** Where a door stands in two ways above each other: at the inner end, but where both halves have the wall beside them. */
+    public static int door(int[] low, int[] high) {
+        int under = Cells.move(high[high.length - 1], 0, -1, 0);
+        for (int cell : low) {
+            if (cell == under) {
+                return cell;
+            }
+        }
+        return low[low.length - 1];
+    }
+
+    /** What is wood again only because a door has moved there. */
+    public IntOpenHashSet frames() {
+        IntOpenHashSet out = new IntOpenHashSet();
+        for (int i = 0; i + 2 < openings.length; i += 3) {
+            if (openings[i + 1] == FRAME) {
+                out.add(openings[i]);
+            }
+        }
+        return out;
+    }
+
+    /** The places beside and above a door that faces along {@code dx} and {@code dz}. */
+    private static IntOpenHashSet frame(int door, int dx, int dz) {
+        IntOpenHashSet out = new IntOpenHashSet();
+        for (int up = 0; up < 2; up++) {
+            for (int side = -1; side <= 1; side += 2) {
+                out.add(Cells.move(door, dz * side, up, dx * side));
+            }
+        }
+        out.add(Cells.move(door, 0, 2, 0));
+        return out;
     }
 
     /** The same with a post at {@code post}, from the floor of its storey up to the ceiling. */

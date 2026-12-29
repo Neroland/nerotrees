@@ -388,7 +388,8 @@ final class MoveTests {
                 items(field).stream().filter(item -> gives.containsKey(id(item.getItem())))
                         .forEach(item -> lies.merge(id(item.getItem()), item.getItem().getCount(), Integer::sum));
                 field.check(lies.equals(gives), stop + ": it gave " + lies + " and not " + gives);
-                field.check(above(field) == 0, stop + ": some of it still stands");
+                field.check(above(field) == 0, stop + ": some of it still stands: " + standing(field)
+                        + ", journal " + Moves.phases(server(field)));
             }).then(() -> Moves.calm(server(field)) || save(field)).now(() ->
                     items(field).forEach(ItemEntity::discard));
         }
@@ -433,6 +434,13 @@ final class MoveTests {
     }
 
     /** Blocks of living trees over the ground. */
+    private static String standing(Field field) {
+        StringBuilder out = new StringBuilder();
+        field.each((pos, y) -> out.append(pos.getY() >= field.heart.getY() && living(field, pos)
+                ? pos.subtract(field.heart).toShortString() + " " + id(new ItemStack(field.level.getBlockState(pos).getBlock())) + "; " : ""));
+        return out.toString();
+    }
+
     private static int above(Field field) {
         int[] out = new int[1];
         field.each((pos, y) -> out[0] += pos.getY() >= field.heart.getY() && living(field, pos) ? 1 : 0);

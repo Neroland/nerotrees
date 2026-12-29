@@ -71,7 +71,8 @@ public final class AncestorClientGameTest implements FabricClientGameTest {
     private static void visit(ClientGameTestContext context, TestSingleplayerContext world, String only) {
         BlockPos heart = world.getServer().computeOnServer(server -> {
             long start = System.nanoTime();
-            BlockPos found = WildAncestors.nearest(server.overworld(), server.overworld().getRespawnData().pos(), 6);
+            BlockPos found = WildAncestors.nearest(server.overworld(), server.overworld().getRespawnData().pos(), 6,
+                    java.util.Set.of());
             NeroTreesCommon.LOGGER.info("[NeroTrees] wild ancestor: {} found in {} ms", found,
                     (System.nanoTime() - start) / 1_000_000);
             return found;
