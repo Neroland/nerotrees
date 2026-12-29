@@ -3,7 +3,10 @@ package za.co.neroland.nerotrees.grow;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIterator;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 /**
  * Every block of one tree at one age, in the order they grow: wood from the foot outwards, then leaves, then what hangs
@@ -28,13 +31,13 @@ public final class Plan {
     private final float width;
 
     Plan(Int2IntLinkedOpenHashMap cells, List<Tip> tips, Face face) {
-        this.cells = cells;
+        this.cells = rooted(cells);
         this.tips = List.copyOf(tips);
         this.face = face;
         int top = 0;
         int low = 0;
         int wide = 0;
-        for (IntIterator it = cells.keySet().iterator(); it.hasNext();) {
+        for (IntIterator it = this.cells.keySet().iterator(); it.hasNext();) {
             int cell = it.nextInt();
             top = Math.max(top, Cells.y(cell));
             low = Math.min(low, Cells.y(cell));
@@ -43,6 +46,39 @@ public final class Plan {
         this.height = top + 1;
         this.lowest = low;
         this.width = wide;
+    }
+
+    /** The same blocks in the same order, without those that hang on nothing that leads back to the Heart. */
+    private static Int2IntLinkedOpenHashMap rooted(Int2IntLinkedOpenHashMap cells) {
+        if (cells.isEmpty()) {
+            return cells;
+        }
+        IntOpenHashSet reached = new IntOpenHashSet(cells.size());
+        IntArrayList next = new IntArrayList();
+        int heart = Cells.at(0, 0, 0);
+        int first = cells.containsKey(heart) ? heart : cells.firstIntKey();
+        reached.add(first);
+        next.add(first);
+        while (!next.isEmpty()) {
+            int cell = next.popInt();
+            for (int i = 0; i < 27; i++) {
+                int beside = Cells.move(cell, i % 3 - 1, i / 9 - 1, i / 3 % 3 - 1);
+                if (cells.containsKey(beside) && reached.add(beside)) {
+                    next.add(beside);
+                }
+            }
+        }
+        if (reached.size() == cells.size()) {
+            return cells;
+        }
+        Int2IntLinkedOpenHashMap out = new Int2IntLinkedOpenHashMap(reached.size());
+        for (Int2IntMap.Entry entry : cells.int2IntEntrySet()) {
+            if (reached.contains(entry.getIntKey())) {
+                out.put(entry.getIntKey(), entry.getIntValue());
+            }
+        }
+        out.trim();
+        return out;
     }
 
     /** What belongs at {@code cell}, or -1. */

@@ -1,0 +1,19 @@
+# Dev-only GameTest mod for NeroTrees (never packaged). Loaded only by the 26.4.1 gameTestServer run.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "nerotrees_gametest"
+version = "0.0.0"
+displayName = "NeroTrees GameTests"
+description = '''
+Server GameTests for NeroTrees (development only).
+'''
+
+[[dependencies.nerotrees_gametest]]
+modId = "nerotrees"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

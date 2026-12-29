@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:seed_becomes_an_elder",
+  "environment": "minecraft:default",
+  "structure": "nerotrees_gametest:tree_field",
+  "max_ticks": 20000
+}

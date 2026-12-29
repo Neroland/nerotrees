@@ -2,6 +2,7 @@ package za.co.neroland.nerotrees.heart;
 
 import java.util.concurrent.CompletableFuture;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import net.minecraft.core.BlockPos;
@@ -50,6 +51,10 @@ final class GrowthPass {
     private final CompletableFuture<Plans> plans;
     /** The places that hold a block of the tree, as far as this pass has looked. */
     private final IntOpenHashSet standing = new IntOpenHashSet();
+    /** What was not beside the rest when its turn came. It gets another one for as long as that helps. */
+    private final IntArrayList waiting = new IntArrayList();
+    private int @org.jetbrains.annotations.Nullable [] round;
+    private int standingBefore;
     private int at;
     private int left;
 
@@ -103,16 +108,18 @@ final class GrowthPass {
             return Result.GOING_ON;
         }
         Plans all = plans.join();
-        if (at == 0 && !loaded(level, heart, all)) {
-            return Result.NOT_LOADED;
+        if (round == null) {
+            if (!loaded(level, heart, all)) {
+                return Result.NOT_LOADED;
+            }
+            round = all.order();
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int[] order = all.order();
-        while (at < order.length) {
+        while (at < round.length || again()) {
             if (budget.spent()) {
                 return Result.GOING_ON;
             }
-            int cell = order[at];
+            int cell = round[at];
             pos.set(heart.getX() + Cells.x(cell), heart.getY() + Cells.y(cell), heart.getZ() + Cells.z(cell));
             if (at % 64 == 0 && !level.isLoaded(pos)) {
                 return Result.NOT_LOADED;
@@ -137,12 +144,24 @@ final class GrowthPass {
             BlockState now = level.getBlockState(pos);
             boolean wood = Voxel.part(all.before().voxel(cell)).wooden();
             // Roots stay in the ground, or a tree that grows would leave holes.
-            if (wood ? before.isWood(now) && Cells.y(cell) > 0 : before.isGreen(now)) {
+            if (wood ? before.isWood(now) && Cells.y(cell) >= 0 : before.isGreen(now)) {
                 level.removeBlock(pos, false);
                 budget.blocks--;
             }
         }
         return Result.DONE;
+    }
+
+    /** Starts another round with what is waiting, if the last one got anywhere. */
+    private boolean again() {
+        if (waiting.isEmpty() || standing.size() == standingBefore) {
+            return false;
+        }
+        standingBefore = standing.size();
+        round = waiting.toIntArray();
+        waiting.clear();
+        at = 0;
+        return true;
     }
 
     private void place(ServerLevel level, Plans all, int cell, BlockPos pos, Budget budget) {
@@ -167,6 +186,10 @@ final class GrowthPass {
         boolean mine = all.before().has(cell);
         if (dress.isWood(now) || before.isWood(now)) {
             if (!mine) {
+                if (Cells.y(cell) < 0 && dress.isWood(now)) {
+                    // A root from when the tree was younger does as well.
+                    standing.add(cell);
+                }
                 // Another tree's, or somebody's house.
                 return;
             }
@@ -178,6 +201,7 @@ final class GrowthPass {
             return;
         }
         if (!beside(cell)) {
+            waiting.add(cell);
             return;
         }
         // Tall grass goes with its other half; nothing else around a tree needs to hear of it.

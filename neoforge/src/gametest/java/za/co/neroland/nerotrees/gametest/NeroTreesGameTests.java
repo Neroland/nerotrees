@@ -1,0 +1,33 @@
+package za.co.neroland.nerotrees.gametest;
+
+import java.util.function.Consumer;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Development-only server GameTests (NeoForge 26.4.1). Each test function has a {@code test_instance} file of the same
+ * name. Run with {@code gradlew :neoforge:26.4.1:runGameTestServer}.
+ */
+@Mod(NeroTreesGameTests.MOD_ID)
+public final class NeroTreesGameTests {
+
+    public static final String MOD_ID = "nerotrees_gametest";
+
+    private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, MOD_ID);
+
+    static {
+        FUNCTIONS.register("seed_becomes_an_elder", () -> GrowthTests::seedBecomesAnElder);
+        FUNCTIONS.register("every_species_stands", () -> GrowthTests::everySpeciesStands);
+        FUNCTIONS.register("a_tree_changes", () -> GrowthTests::aTreeChanges);
+        FUNCTIONS.register("a_tree_dies", () -> GrowthTests::aTreeDies);
+    }
+
+    public NeroTreesGameTests(IEventBus modEventBus) {
+        FUNCTIONS.register(modEventBus);
+    }
+}
