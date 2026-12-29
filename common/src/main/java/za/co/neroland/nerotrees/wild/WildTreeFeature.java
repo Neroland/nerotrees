@@ -21,11 +21,12 @@ import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 //? if <26.3 {
@@ -118,6 +119,8 @@ public final class WildTreeFeature implements Feature {
     }
     *///?}
 
+    /** While a chunk gets its trees, where structures begin is known for eight chunks around it. */
+    private static final int STARTS_WITHIN = 8;
     /** How far below a tree that wants ore it may lie. */
     private static final int ORE_DEPTH = 28;
 
@@ -238,11 +241,10 @@ public final class WildTreeFeature implements Feature {
         if (!(level instanceof WorldGenRegion region)) {
             return false;
         }
-        StructureManager structures = region.getLevel().structureManager().forWorldGenRegion(region);
         int[] tree = {heart.getX() - reach, heart.getZ() - reach, heart.getX() + reach, heart.getZ() + reach};
-        for (int x = tree[0] >> 4; x <= tree[2] >> 4; x++) {
-            for (int z = tree[1] >> 4; z <= tree[3] >> 4; z++) {
-                for (StructureStart start : starts(structures, x, z)) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                for (StructureStart start : starts(region, (heart.getX() >> 4) + x, (heart.getZ() >> 4) + z)) {
                     for (StructurePiece piece : start.getPieces()) {
                         BoundingBox box = piece.getBoundingBox();
                         // What lies deep below, such as a mineshaft, is in nobody's way.
@@ -257,11 +259,21 @@ public final class WildTreeFeature implements Feature {
         return false;
     }
 
-    private static List<StructureStart> starts(StructureManager structures, int x, int z) {
-        //? if >=26.1 {
-        return structures.startsForStructure(x, z, structure -> true);
-        //?} else {
-        /*return structures.startsForStructure(new net.minecraft.world.level.ChunkPos(x, z), structure -> true);
-        *///?}
+    /** The structures that touch a chunk, but for those that begin too far away to be known here. */
+    private static List<StructureStart> starts(WorldGenRegion region, int x, int z) {
+        List<StructureStart> out = new ArrayList<>();
+        ChunkAccess chunk = region.getChunk(x, z, ChunkStatus.STRUCTURE_REFERENCES);
+        chunk.getAllReferences().forEach((structure, places) -> places.forEach((long place) -> {
+            int fromX = (int) place;
+            int fromZ = (int) (place >>> 32);
+            if (Math.max(Math.abs(fromX - x), Math.abs(fromZ - z)) < STARTS_WITHIN) {
+                StructureStart start = region.getChunk(fromX, fromZ, ChunkStatus.STRUCTURE_STARTS)
+                        .getStartForStructure(structure);
+                if (start != null) {
+                    out.add(start);
+                }
+            }
+        }));
+        return out;
     }
 }
