@@ -48,6 +48,15 @@ All notable changes to NeroTrees are documented here. The format follows
 - Whisper Knot: hangs on a living tree and gives a redstone signal for the one thing you choose.
 - A settings screen, from the mod list or with `/nerotrees-client settings`: reduced motion, moving leaves, faces and
   distance.
+- Milestones for quests and trophies, from the first seed to an Ancestor's Heart. They never lock anything.
+- With NeroQuests, the chapter *Deep Roots*: 17 quests from the first seed to an Ancestor's Heart. With NeroTrophies, eight
+  trophies and the collection *Living Forest*.
+- With a map mod that reads Neroland Core's layers: your groves, living trees nearby, the rooms of an Ancestor as a floor plan
+  once you walked into them, and how much ore the ground holds for roots where you used the Ring Lens on it.
+- With NeroLink, the companion app shows your own groves: how the trees feel, what is ripe, and a message when one is hurt. The
+  setting `linkModuleEnabled` turns it off.
+- With NeroColonies, the Grovekeeper's Lodge: a building in three levels where Nerans keep a Grove Tender supplied and carry
+  the gifts it gathers to the colony's storage.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 

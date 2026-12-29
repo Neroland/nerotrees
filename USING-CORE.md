@@ -30,6 +30,10 @@ from:
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/nerotrees.properties` |
 | `registry.RegistrationProvider` | Cross-loader registration of the creative tab |
+| `progression.ProgressionGates` | The player record gates in `data/nerotrees/neroland_gates/`: written for quests and trophies, never read to allow anything |
+| `map.MapLayerProvider` / `MapLayerRegistry` | Own groves, living trees nearby, visited Ancestor rooms, and the measured field `ore_for_roots` |
+| `map.MapEvents` | Says which chunks a player measured with the Ring Lens |
+| `link.NeroLinkRegistry` / `LinkAlerts` | The module for the companion app, see [USING-NEROLINK.md](USING-NEROLINK.md) |
 | `telemetry.RegistrationKnockOn` | Leaves out crash reports that another mod's failed registration started |
 
 NeroTrees adds nothing to Core's creative tab and nothing to Core's network channel: its payloads go on its own

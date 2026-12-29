@@ -149,3 +149,7 @@ for hall, title in {"hollow": "Hollow", "geode": "Geode Hall", "larder": "Larder
 for mood, title in {"thriving": "Thriving", "content": "Content", "thirsty": "Thirsty", "wounded": "Hurt",
                     "dreaming": "Dreaming"}.items():
     LANG["map.nerotrees.mood." + mood] = title
+
+# ---- the building for NeroColonies (its blueprints come from tools/gen_colony_blueprints.py) -------------------------
+
+LANG.update({"blueprint.nerotrees.grovekeepers_lodge_%d" % n: "Grovekeeper's Lodge " + "I" * n for n in (1, 2, 3)})

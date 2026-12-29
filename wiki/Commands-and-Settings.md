@@ -29,3 +29,4 @@ They are kept in `config/nerotrees-client.properties` and never sent to a server
 | `growthSpeedPercent` | `100` | How fast living trees grow |
 | `growthBlocksPerTick` | `40` | The most blocks all living trees together change in one tick; lower it on a slow server |
 | `catchUpDays` | `7` | How many days a tree makes up for when its part of the world was not loaded |
+| `linkModuleEnabled` | `true` | Whether the companion app may show players their own groves |

@@ -23,6 +23,20 @@ trees. Nothing is stored about a player who places no stone.
 A living tree keeps a diary of what happened to it, never of who did it. A Grove Tender remembers on which protected ground
 it may work, not whose permission that was. NeroTrees writes no UUID, player name, position or free text to the log.
 
+### Kept in memory only
+
+- **Rooms of an Ancestor Tree you walked into**, so that your map can draw them. At most 128, never saved, shown only to you.
+- **How many trees of a grove were hurt** at the last look, so that its owner can be told.
+
+Both are gone when the server stops, and your own part when your data is erased.
+
+### Milestones, map and companion app
+
+- Milestones, such as your first elder, are kept by Neroland Core with your progress. Core's export and erasure cover them.
+- The companion app shows you only the groves whose Grovekeeper's Stone is yours: how the trees feel and what is ripe. It
+  gets no place, no world and nothing about another player. A server turns it off with `linkModuleEnabled=false`.
+- On a map, only you see your groves.
+
 ## Crash reports (telemetry)
 
 Anonymous reports about NeroTrees's own errors go to Sentry (EU servers), under these rules:
