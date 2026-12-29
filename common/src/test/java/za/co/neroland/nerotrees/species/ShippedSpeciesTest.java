@@ -21,7 +21,7 @@ import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.testkit.Resources;
 
-/** The twelve species as they ship: they can be read, they grow, and what moves on them stays within its budget. */
+/** The twelve species as they ship, and the hidden one of Luna: they can be read, they grow, and what moves on them stays within its budget. */
 class ShippedSpeciesTest {
 
     private static List<Species> all() throws IOException {
@@ -34,8 +34,8 @@ class ShippedSpeciesTest {
     }
 
     @Test
-    void thereAreTwelveAndEachHasAName() throws IOException {
-        assertEquals(12, all().size());
+    void thereAreTwelveAndTheMoonwheelAndEachHasAName() throws IOException {
+        assertEquals(13, all().size());
         for (Species species : all()) {
             assertTrue(Resources.lang().has(species.nameKey()), species.nameKey());
         }

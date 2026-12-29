@@ -119,13 +119,22 @@ public final class RoomKeeper implements HeartListener {
         Direction out = towards(-wall[0], -wall[1]);
         int ceiling = Cells.move(foot, 0, Room.STOREY - 1, 0);
         open(level, tree, new int[] {ceiling});
+        Dress dress = tree.dress();
+        int post = Cells.move(foot, wall[0], 0, wall[1]);
+        for (int up = 0; up < Room.STOREY - 1 && dress != null; up++) {
+            BlockPos at = tree.posOf(Cells.move(post, 0, up, 0));
+            BlockState wood = dress.state(plan, Cells.move(post, 0, up, 0));
+            if (wood != null && level.getBlockState(at).canBeReplaced()) {
+                level.setBlockAndUpdate(at, wood);
+            }
+        }
         for (int up = 0; up <= Room.STOREY; up++) {
             BlockPos at = tree.posOf(Cells.move(foot, 0, up, 0));
             if (level.getBlockState(at).canBeReplaced()) {
                 level.setBlockAndUpdate(at, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, out));
             }
         }
-        Rooms.set(tree, room.with(new int[] {ceiling}, 0, 0));
+        Rooms.set(tree, room.with(new int[] {ceiling}, 0, 0).withPost(post));
         return null;
     }
 

@@ -13,7 +13,8 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
  *
  * @param floors   storeys, from the ground up; 0 for none
  * @param openings doors and windows, three numbers each: the place, and the way out along x and along z. An opening
- *                 stays open when the trunk grows thicker around it
+ *                 stays open when the trunk grows thicker around it. {@link #CLOSED} instead of a way is the opposite:
+ *                 that place stays wood, for a ladder to lean on
  */
 public record Room(int floors, int[] openings) {
 
@@ -24,6 +25,7 @@ public record Room(int floors, int[] openings) {
     public static final int MOST_FLOORS = 3;
     /** A storey with fewer places than this is no room. */
     public static final int SMALLEST = 4;
+    private static final int CLOSED = 2;
     /** A trunk is never thicker than this around a room. */
     private static final int THICKEST = 7;
 
@@ -44,6 +46,10 @@ public record Room(int floors, int[] openings) {
         }
         for (int i = 0; i + 2 < openings.length; i += 3) {
             int cell = openings[i];
+            if (openings[i + 1] == CLOSED) {
+                out.remove(cell);
+                continue;
+            }
             for (int step = 0; step < THICKEST && wood(plan, cell); step++) {
                 out.add(cell);
                 cell = Cells.move(cell, openings[i + 1], 0, openings[i + 2]);
@@ -120,6 +126,16 @@ public record Room(int floors, int[] openings) {
         return new Room(floors, all);
     }
 
+    /** The same with a post at {@code post}, from the floor of its storey up to the ceiling. */
+    public Room withPost(int post) {
+        int[] all = Arrays.copyOf(openings, openings.length + 3 * (STOREY - 1));
+        for (int up = 0; up < STOREY - 1; up++) {
+            all[openings.length + 3 * up] = Cells.move(post, 0, up, 0);
+            all[openings.length + 3 * up + 1] = CLOSED;
+        }
+        return new Room(floors, all);
+    }
+
     public Room withFloor() {
         return new Room(floors + 1, openings);
     }
@@ -146,19 +162,26 @@ public record Room(int floors, int[] openings) {
         return best;
     }
 
-    /** The way to a wall that stands beside {@code cell} all the way up to the next storey, as x and z; null for none. */
+    /**
+     * The way from {@code cell} to where a ladder can lean, as x and z; null for none. The storey above has its wall there.
+     * Best is a wall all the way up; the lower room is often wider, and then a post has to stand there.
+     */
     public static int @Nullable [] wall(IntOpenHashSet low, IntOpenHashSet high, int cell) {
+        int[] best = null;
         for (int[] way : new int[][] {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}) {
+            if (high.contains(Cells.move(cell, way[0], STOREY, way[1]))) {
+                continue;
+            }
             boolean all = true;
-            for (int up = 0; up < STOREY + 1 && all; up++) {
-                int beside = Cells.move(cell, way[0], up, way[1]);
-                all = !low.contains(beside) && !high.contains(beside);
+            for (int up = 0; up < STOREY - 1 && all; up++) {
+                all = !low.contains(Cells.move(cell, way[0], up, way[1]));
             }
             if (all) {
                 return way;
             }
+            best = best == null ? way : best;
         }
-        return null;
+        return best;
     }
 
     @Override

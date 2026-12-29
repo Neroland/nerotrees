@@ -12,15 +12,23 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The plain care every tree takes from a player's hand: bone meal and a bucket of water. */
+import za.co.neroland.nerotrees.registry.content.GiftContent;
+
+/** The plain care every tree takes from a player's hand: bone meal, a bucket of water and a sun melon. */
 final class Care implements HeartListener {
 
     /** How many days one bone meal makes up for. */
     private static final float MEAL = 0.25F;
+    /** How much water is in a sun melon, out of 100. */
+    private static final float MELON = 50;
 
     @Override
     public boolean wants(ItemStack stack) {
-        return stack.is(Items.BONE_MEAL) || stack.is(Items.WATER_BUCKET);
+        return stack.is(Items.BONE_MEAL) || stack.is(Items.WATER_BUCKET) || melon(stack);
+    }
+
+    private static boolean melon(ItemStack stack) {
+        return stack.is(GiftContent.gift("sun_melon").asItem());
     }
 
     @Override
@@ -36,6 +44,11 @@ final class Care implements HeartListener {
         if (stack.is(Items.WATER_BUCKET) && tree.water(100)) {
             player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
             player.level().playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        if (melon(stack) && tree.water(MELON)) {
+            stack.consume(1, player);
+            player.level().playSound(null, pos, SoundEvents.HONEY_DRINK.value(), SoundSource.BLOCKS, 1, 1);
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.PASS;

@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.grow.Plan;
@@ -104,8 +106,13 @@ final class Field {
         check(!tree.growing() && tree.data().shown == tree.data().growth, what + ": still growing");
         int missing = 0;
         String first = "";
+        IntOpenHashSet open = tree.dress().room().open(plan);
         for (int cell : plan.order()) {
             BlockPos pos = tree.posOf(cell);
+            if (open.contains(cell)) {
+                check(!(level.getBlockState(pos).getBlock() instanceof LivingBlock), what + ": wood in a room");
+                continue;
+            }
             BlockState wanted = tree.dress().state(plan, cell);
             BlockState now = level.getBlockState(pos);
             // Old roots stay in the ground, also those of the species it was before.

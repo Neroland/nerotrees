@@ -12,7 +12,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -64,10 +66,16 @@ public class GiftBlock extends Block {
         return shape;
     }
 
+    /** The item it bears: the block itself has none of its own. */
+    @Override
+    public Item asItem() {
+        return BuiltInRegistries.ITEM.getOptional(gives).orElse(Items.AIR);
+    }
+
     /** What is in it now. Empty while it is unripe. */
     public ItemStack content(ServerLevel level, BlockPos pos, BlockState state) {
         return !state.getValue(RIPE) ? ItemStack.EMPTY
-                : BuiltInRegistries.ITEM.getOptional(gives).map(ItemStack::new).orElse(ItemStack.EMPTY);
+                : new ItemStack(asItem());
     }
 
     /** Takes out what is in it. It stays and ripens again. */
