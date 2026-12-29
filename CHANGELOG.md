@@ -13,7 +13,25 @@ All notable changes to NeroTrees are documented here. The format follows
   Frostspire, Voidbloom and Chimewood.
 - Trees need light and water, have a mood, and make up for the days they were not loaded.
 - The leaves of the trees around you sway in the wind. `/nerotrees-client` sets reduced motion and the distance.
+- Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
+  `wildTreeOneInChunks` makes them rarer or turns them off.
+- Heartsap wakes an ordinary tree: use it on the trunk, and a living tree grows in its place.
+- The leaves of ordinary trees have small gifts, one for each kind. The setting `ordinaryLeafGifts` turns them off.
+- Rootweb: trees whose roots touch share water, help the young and the hurt, and warn each other with a flash of sap.
+- Grove Tender: a machine that waters, feeds and mends every living tree within 16 blocks, and in timber mode fells grown
+  trees and plants the next. It runs on Neroland energy or Heartsap.
+- Grovekeeper's Stone: the trees around it are yours, and strangers cannot cut them. It stores your player id; see
+  `PRIVACY.md`. The setting `groveRetentionDays` says how long for owners who do not come back.
+- Grove Ribbon: tie it to a tree, and no Grove Tender fells it.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
+- Elders have a face of their own: twelve characters that open their eyes when you come near, look at you, blink and
+  show how the tree feels. Leaves, sounds and small particles follow the mood of every tree.
+- Ring Slice: fell a living tree, cut its trunk with an axe and keep a slice with the rings of its life. It shows what happened
+  to the tree, never who did it.
+- Ring Lens: read the rings, the mood and the needs of a living tree without hurting it.
+- Whisper Knot: hangs on a living tree and gives a redstone signal for the one thing you choose.
+- A settings screen, from the mod list or with `/nerotrees-client settings`: reduced motion, moving leaves, faces and
+  distance.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 

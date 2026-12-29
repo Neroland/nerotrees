@@ -10,14 +10,18 @@ import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerotrees.command.TreeCommands;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.data.TreePlayerData;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
 import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModCreativeTab;
 import za.co.neroland.nerotrees.registry.ModDataComponents;
+import za.co.neroland.nerotrees.registry.ModMenus;
+import za.co.neroland.nerotrees.registry.content.GroveContent;
 import za.co.neroland.nerotrees.registry.content.RingContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
+import za.co.neroland.nerotrees.registry.content.WildContent;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
 /**
@@ -55,11 +59,14 @@ public final class NeroTreesCommon {
         ModDataComponents.init();
         SpeciesContent.init();
         RingContent.init();
+        GroveContent.init();
+        WildContent.init();
+        ModMenus.init();
         ModCreativeTab.init();
         Groves.init();
 
-        // 4. Player data (reserved): every store that names a player registers its eraser and exporter with Neroland
-        //    Core here. There is none yet.
+        // 4. Player data: the one store that names players registers its eraser and exporter with Neroland Core.
+        TreePlayerData.init();
         // 5. Integrations through Neroland Core's APIs (reserved).
         // 6. Network payloads on NeroTrees' own channel, nerotrees:main. Each loader registers the declared
         //    payloads right after this init returns.
@@ -86,5 +93,6 @@ public final class NeroTreesCommon {
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
         Groves.stop();
+        GroveContent.forget();
     }
 }

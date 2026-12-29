@@ -13,7 +13,9 @@ import net.minecraft.world.level.material.PushReaction;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 
+import za.co.neroland.nerotrees.grove.Rootweb;
 import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.heart.Moods;
 import za.co.neroland.nerotrees.item.HintItem;
 import za.co.neroland.nerotrees.item.RingSliceItem;
 import za.co.neroland.nerotrees.knot.WhisperKnotBlock;
@@ -39,6 +41,7 @@ public final class RingContent {
 
     public static void init() {
         Groves.listen(new Slices());
+        Rootweb.onWarning((hurt, other) -> Moods.warned(other));
     }
 
     private static BlockBehaviour.Properties wood(BlockBehaviour.Properties properties) {

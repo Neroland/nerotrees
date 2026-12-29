@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:grove_ribbon",
     "nerotrees:ring_lens"
   ]
 }

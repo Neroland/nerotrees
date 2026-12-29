@@ -7,6 +7,7 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "za.co.neroland.nerotrees.client.TreesClientGameTest",
+      "za.co.neroland.nerotrees.client.WildClientGameTest",
       "za.co.neroland.nerotrees.client.SpeedClientGameTest",
       "za.co.neroland.nerotrees.client.FacesClientGameTest",
       "za.co.neroland.nerotrees.client.ScreensClientGameTest"

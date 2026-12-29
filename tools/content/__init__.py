@@ -10,7 +10,7 @@ A family is a module in this folder. ``tools/gen_resources.py`` reads all of the
     TAGS          "<namespace>:<kind>/<path>" -> a list of ids; the same tag may appear in several families
     HIGHLIGHT     "machines", "materials" or "tools" -> items (every item needs exactly one)
     LANG          key -> English text
-    DATA          path below ``common/src/main/resources`` -> JSON, for everything else
+    DATA          path below ``common/src/main/resources`` -> JSON, for everything else; ``26.3:`` before it: only from there
 
 Ids without a namespace are NeroTrees' own.
 """

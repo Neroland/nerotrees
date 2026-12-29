@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nerospace:cindara",
+      "required": false
+    },
+    {
+      "id": "nerospace:cindara_ember_plains",
+      "required": false
+    },
+    {
+      "id": "nerospace:cindara_sulfur_vents",
+      "required": false
+    },
+    {
+      "id": "nerospace:terraformed_cindara_hydrated",
+      "required": false
+    },
+    {
+      "id": "nerospace:terraformed_cindara_rooted",
+      "required": false
+    },
+    {
+      "id": "nerospace:terraformed_cindara_living",
+      "required": false
+    }
+  ]
+}

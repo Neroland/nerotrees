@@ -103,7 +103,8 @@ def expected():
         space, path = name.split(":")
         files[BASE / "data" / space / "tags" / (path + ".json")] = tag(values)
     for path, value in data.items():
-        files[BASE / path] = value
+        new = path.startswith("26.3:")
+        files[(NEW if new else BASE) / path.removeprefix("26.3:")] = value
     return {path: json.dumps(value, indent=2, ensure_ascii=False) + "\n" for path, value in files.items()}
 
 

@@ -5,8 +5,23 @@ longer than needed, and let every player export, erase and opt out.
 
 ## What NeroTrees stores
 
-Nothing about any player. This version adds no saved data, sends nothing between server and client, and writes no
-UUID, player name, position or free text to the log.
+One thing about players: **who owns a Grovekeeper's Stone**. It is what lets a stone keep strangers from cutting your
+trees. Nothing is stored about a player who places no stone.
+
+| What | Why | How long |
+|------|-----|----------|
+| Your player UUID, for each Grovekeeper's Stone you placed or claimed | So that the stone knows its owner | Until the stone is broken, you ask for it to be erased, or you were not online for `groveRetentionDays` days (365 unless the server changes it) |
+| The day you were last online (a date, no time) | To know when that period is over | The same |
+
+- The list is in the world's save as `nerotrees:grovekeepers`. It holds a number for each stone, and neither your name nor
+  where the stone stands.
+- **Export:** Neroland Core's player-data export has your own entries in it, and nobody else's.
+- **Erasure:** Neroland Core's player-data erasure removes your entries, also from the safety copy of the list. Your stones
+  stay in the world and belong to nobody; the next player who uses one can claim it.
+- A player who is refused is only told that the grove belongs to somebody else, never to whom.
+
+A living tree keeps a diary of what happened to it, never of who did it. A Grove Tender remembers on which protected ground
+it may work, not whose permission that was. NeroTrees writes no UUID, player name, position or free text to the log.
 
 ## Crash reports (telemetry)
 

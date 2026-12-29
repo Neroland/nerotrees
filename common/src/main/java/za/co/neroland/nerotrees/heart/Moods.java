@@ -54,6 +54,11 @@ public final class Moods implements HeartListener {
         }
     }
 
+    /** The same for one tree, however far away the trouble is: its roots told it. */
+    public static void warned(HeartBlockEntity tree) {
+        tree.alarm(ALARM_EVERY);
+    }
+
     @Override
     public void mood(HeartBlockEntity tree, Mood before, Mood now) {
         if (now == Mood.THRIVING) {
