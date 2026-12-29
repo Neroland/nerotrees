@@ -12,6 +12,14 @@ public interface ClientSink {
     default void species(SpeciesPayload payload) {
     }
 
+    /** What a tree that falls or walks looks like. */
+    default void move(MovePayload payload) {
+    }
+
+    /** A line about a tree, on the screen for a moment. */
+    default void notice(NoticePayload payload) {
+    }
+
     /** The installed sink. */
     final class Holder {
         private static volatile ClientSink sink = NONE;

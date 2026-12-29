@@ -19,6 +19,9 @@ public final class ModTags {
     /** Every block of every living tree. */
     public static final TagKey<Block> LIVING = block("living");
 
+    /** What grows on a tree and goes with it when it walks: fruit, nests, gifts. Never what a player builds. */
+    public static final TagKey<Block> GOES_ALONG = block("goes_along");
+
     private ModTags() {
     }
 

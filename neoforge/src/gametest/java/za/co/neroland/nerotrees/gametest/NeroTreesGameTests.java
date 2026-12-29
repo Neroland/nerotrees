@@ -26,6 +26,10 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("a_tree_changes", () -> GrowthTests::aTreeChanges);
         FUNCTIONS.register("no_tree_shades_itself", () -> GrowthTests::noTreeShadesItself);
         FUNCTIONS.register("a_tree_dies", () -> GrowthTests::aTreeDies);
+        FUNCTIONS.register("a_sapling_falls", () -> MoveTests::aSaplingFalls);
+        FUNCTIONS.register("an_elm_walks_to_a_post", () -> MoveTests::anElmWalksToAPost);
+        FUNCTIONS.register("a_walk_is_put_right", () -> MoveTests::aWalkIsPutRight);
+        FUNCTIONS.register("a_fall_is_put_right", () -> MoveTests::aFallIsPutRight);
     }
 
     public NeroTreesGameTests(IEventBus modEventBus) {

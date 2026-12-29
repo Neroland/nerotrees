@@ -11,11 +11,13 @@ import org.slf4j.LoggerFactory;
 import za.co.neroland.nerotrees.command.TreeCommands;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.move.Moves;
 import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
 import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModCreativeTab;
 import za.co.neroland.nerotrees.registry.ModDataComponents;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
@@ -53,8 +55,10 @@ public final class NeroTreesCommon {
         //    blocks before its block entities and items); the creative tab stays last.
         ModDataComponents.init();
         SpeciesContent.init();
+        MoveContent.init();
         ModCreativeTab.init();
         Groves.init();
+        Moves.init();
 
         // 4. Player data (reserved): every store that names a player registers its eraser and exporter with Neroland
         //    Core here. There is none yet.
@@ -83,6 +87,7 @@ public final class NeroTreesCommon {
 
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
+        Moves.stop(server);
         Groves.stop();
     }
 }

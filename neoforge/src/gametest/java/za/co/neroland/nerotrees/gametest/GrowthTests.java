@@ -138,6 +138,8 @@ final class GrowthTests {
                 }
             }
             field.player.snapTo(cut[0].getX() + 1.5, cut[0].getY(), cut[0].getZ() + 0.5, 90, 0);
+            // Else the whole tree would fall.
+            field.player.setShiftKeyDown(true);
             field.check(field.player.gameMode.destroyBlock(cut[0]), "the log does not break");
         }).then(() -> field.tree().data().hurt > 0).now(() -> {
             field.check(!(field.level.getBlockState(cut[0]).getBlock() instanceof LivingBlock), "the cut is gone at once");
@@ -152,6 +154,8 @@ final class GrowthTests {
         field.steps().now(() -> {
             Groves.place(field.level, field.heart, TreeData.at(Field.species("lantern_willow"), 9, Stage.SAPLING), true);
             field.check(field.count("lantern_willow_leaves") > 20, "it has no leaves");
+            // Else the whole tree would fall.
+            field.player.setShiftKeyDown(true);
             field.check(field.player.gameMode.destroyBlock(field.heart), "the Heart does not break");
         }).then(() -> field.count("lantern_willow_leaves") + field.count("lantern_willow_strand") == 0).now(() -> {
             field.check(field.count("lantern_willow_log") + field.count("lantern_willow_wood") > 5, "the wood is gone too");

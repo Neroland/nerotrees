@@ -12,7 +12,9 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.nerotrees.client.HeartRenderer;
+import za.co.neroland.nerotrees.client.MovingTreeRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 
 /** NeoForge client wiring: the client tick, the commands and the renderer. Only loaded on a physical client. */
@@ -39,9 +41,14 @@ final class NeoForgeClientSetup {
         modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER,
                 helper -> helper.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(SpeciesContent.HEART.get()),
                         HeartRenderer.provider())));
+        modEventBus.addListener((RegisterEvent event) -> event.register(ClientRegistries.ENTITY_RENDERER,
+                helper -> helper.register(BuiltInRegistries.ENTITY_TYPE.getKey(MoveContent.MOVING_TREE.get()),
+                        MovingTreeRenderer.provider())));
         //?} else {
         /*modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
                 SpeciesContent.HEART.get(), context -> new HeartRenderer()));
+        modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(
+                MoveContent.MOVING_TREE.get(), MovingTreeRenderer::new));
         *///?}
     }
 }

@@ -8,10 +8,18 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+import za.co.neroland.nerolandcore.client.notify.HudNotification;
+import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.move.MovingTree;
 import za.co.neroland.nerotrees.network.ClientSink;
+import za.co.neroland.nerotrees.network.MovePayload;
+import za.co.neroland.nerotrees.network.NoticePayload;
 import za.co.neroland.nerotrees.network.SpeciesPayload;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /** Everything NeroTrees does on a client. Each loader's client setup calls this; only a physical client loads it. */
@@ -30,7 +38,21 @@ public final class TreeClient {
             public void species(SpeciesPayload payload) {
                 SpeciesCatalog.setClient(payload.species());
             }
+
+            @Override
+            public void move(MovePayload payload) {
+                MovingTrees.told(payload);
+            }
+
+            @Override
+            public void notice(NoticePayload payload) {
+                NeroNotifications.post(HudNotification.builder(NeroTreesCommon.MOD_ID)
+                        .title(Component.translatable(payload.title().isEmpty() ? "itemGroup.nerotrees" : payload.title()))
+                        .body(Component.translatable(payload.text())).icon(new ItemStack(MoveContent.WANDER_BELL.get()))
+                        .accent(0xFF7BE08A).collapseKey(payload.title() + payload.text()).build());
+            }
         });
+        MovingTree.watch(MovingTrees::tick);
     }
 
     /** At the end of every client tick. */
@@ -38,6 +60,7 @@ public final class TreeClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (!minecraft.isPaused()) {
             ClientTrees.tick(minecraft);
+            MovingTrees.tick(minecraft);
         }
     }
 

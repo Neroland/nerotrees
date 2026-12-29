@@ -78,6 +78,8 @@ public final class TreeNetwork {
             return;
         }
         clientbound(SpeciesPayload.TYPE, SpeciesPayload.CODEC, payload -> ClientSink.Holder.get().species(payload));
+        clientbound(MovePayload.TYPE, MovePayload.CODEC, payload -> ClientSink.Holder.get().move(payload));
+        clientbound(NoticePayload.TYPE, NoticePayload.CODEC, payload -> ClientSink.Holder.get().notice(payload));
     }
 
     /** Client only: sends to the server. Nothing is sent when the server has no matching channel. Never throws. */

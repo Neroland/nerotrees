@@ -37,6 +37,21 @@ public final class NeroTreesConfig {
             "catchUpDays", 7, 0, 100, true,
             "how many days a tree makes up for when its part of the world was not loaded");
 
+    private static final ConfigValue<Boolean> FALL = SCHEMA.bool(
+            "treesFall", true, true,
+            "whether a tree without a face falls as one when its trunk is cut; sneaking always cuts a single log");
+    private static final ConfigValue<Integer> FALL_DAMAGE = SCHEMA.intRange(
+            "fallingTreeDamage", 0, 0, 20, true,
+            "how much a falling tree hurts whoever it falls on, in half hearts (0 = it only pushes)");
+    private static final ConfigValue<Boolean> WALK = SCHEMA.bool(
+            "treesWalk", true, true, "whether elders of the species that can walk come to a Wander Bell or Post");
+    private static final ConfigValue<Integer> WANDER_REACH = SCHEMA.intRange(
+            "wanderReach", 64, 16, 128, true,
+            "how far a Wander Bell is heard, and how far apart two Wander Posts can be, in blocks");
+    private static final ConfigValue<Integer> WANDER_STAY = SCHEMA.intRange(
+            "wanderPostStaySeconds", 300, 10, 86_400, true,
+            "how long a tree stays at a Wander Post before it walks to the next one, in seconds");
+
     private NeroTreesConfig() {
     }
 
@@ -59,6 +74,26 @@ public final class NeroTreesConfig {
 
     public static long catchUpTicks() {
         return CATCH_UP.get() * 24_000L;
+    }
+
+    public static boolean treesFall() {
+        return FALL.get();
+    }
+
+    public static int fallingTreeDamage() {
+        return FALL_DAMAGE.get();
+    }
+
+    public static boolean treesWalk() {
+        return WALK.get();
+    }
+
+    public static int wanderReach() {
+        return WANDER_REACH.get();
+    }
+
+    public static int wanderPostStay() {
+        return WANDER_STAY.get() * 20;
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

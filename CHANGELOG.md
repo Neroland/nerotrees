@@ -13,6 +13,12 @@ All notable changes to NeroTrees are documented here. The format follows
   Frostspire, Voidbloom and Chimewood.
 - Trees need light and water, have a mood, and make up for the days they were not loaded.
 - The leaves of the trees around you sway in the wind. `/nerotrees-client` sets reduced motion and the distance.
+- Saplings and mature trees fall as one when you cut the trunk: they tip away from you and leave their wood in a line. Sneak
+  to take one log. A tree with something built on it stays up, and elders never fall. Settings: `treesFall`,
+  `fallingTreeDamage` (0 by default).
+- Elders of the Strider Elm, Lantern Willow and Chimewood can walk. Call one with the Wander Bell, or join two Wander Posts
+  with the bell to send it along a route. A Strider Elm carries up to 256 blocks built on it, with everything in them, and
+  posts load and unload its chests. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
 
 ## [1.0.0-alpha.1] - 2026-12-29

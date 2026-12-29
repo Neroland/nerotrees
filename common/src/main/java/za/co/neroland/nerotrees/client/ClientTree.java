@@ -1,6 +1,7 @@
 package za.co.neroland.nerotrees.client;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.function.IntPredicate;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -45,8 +46,16 @@ public final class ClientTree {
     private float near;
     private float far;
 
+    /** For a tree on its way: which of its leaves it has. Null while its blocks stand in the world. */
+    private final @Nullable IntPredicate has;
+
     ClientTree(HeartBlockEntity heart) {
+        this(heart, null);
+    }
+
+    ClientTree(HeartBlockEntity heart, @Nullable IntPredicate has) {
         this.heart = heart;
+        this.has = has;
         this.offset = heart.getBlockPos().hashCode() & 0xFFFF;
     }
 
@@ -188,7 +197,7 @@ public final class ClientTree {
             int cell = now.mesh.cell(i);
             if (cell != last) {
                 last = cell;
-                there = now.dress.isGreen(level.getBlockState(heart.posOf(cell)));
+                there = has == null ? now.dress.isGreen(level.getBlockState(heart.posOf(cell))) : has.test(cell);
             }
             gone[i] = !there;
         }
