@@ -103,17 +103,20 @@ def register(g):
                     t.set(x, y, c[level if c is light else max(1, level - 2)])
         return paint
 
+    shell = ["..SSSS..", ".SSqqSS.", "SSqccqSD", "SqccccqD", "SqccccqD", "SSqccqDD", ".SDqqDD.", "..DDDD.."]
+
     def window(t, w, h):
-        t.plate(0, 0, w - 1, h - 1, frame)
-        t.rect(1, 1, w - 2, h - 2, frame[1])
-        t.rect(2, 2, w - 3, h - 3, (226, 232, 240))
-        t.rect(2, 2, 3, 2, WHITE)
+        """A round stone, broken open: a white rim, and crystals inside."""
+        t.plate(0, 0, w - 1, h - 1, STONE)
+        for y, row in enumerate(shell):
+            for x, c in enumerate(row):
+                t.set(x, y, {".": STONE[3], "S": STONE[4], "D": STONE[2], "q": WHITE, "c": (196, 206, 220)}[c])
+        t.draw(1, 0, ["5555", "5"], keys(STONE))
+        for x, y in ((0, 5), (6, 7), (7, 2), (2, 7)):
+            t.set(x, y, STONE[1])
 
     def metal(t, w, h):
-        t.rect(2, 2, w - 3, h - 3, GREY[4])
-        t.rect(2, h - 3, w - 3, h - 3, GREY[2])
-        t.rect(w - 3, 2, w - 3, h - 3, GREY[3])
-        t.rect(2, 2, 3, 3, GREY[5])
+        t.draw(2, 2, [".54.", "5543", "4532", ".32."], keys(GREY))
 
     def nothing(t, w, h):
         pass
@@ -146,7 +149,7 @@ def register(g):
 
     gift("heartsap_bead", with_(ball(SAP), dots((2, 3, WHITE), (3, 4, SAP[5]), (2, 4, SAP[5]))), cap(SAP, OAK), under(SAP),
          ball(steps("#B98A52", "#DDB878", "#F4DDA6")), cap(steps("#B98A52", "#DDB878", "#F4DDA6"), OAK))
-    gift("geode_pod", window, with_(window, dots((3, 3, frame[2]), (4, 4, frame[1]))), window,
+    gift("geode_pod", window, lambda t, w, h: t.plate(0, 0, w - 1, h - 1, STONE, 4), window,
          with_(ball(frame), dots((3, 2, frame[1]), (3, 3, frame[0]), (4, 4, frame[1]), (4, 5, frame[0]))), cap(frame, STEM), stem=frame)
     block["geode_pod_tint"] = skin("geode_pod", metal, metal, metal, None)
     gift("applebread", with_(ball(apple), dots((1, 2, WHITE), (4, 5, husk[4]), (2, 5, husk[5]), (3, 6, husk[4]))),

@@ -20,7 +20,12 @@ public final class RootPath {
     private static final int EDGE = 500;
     private static final int[][] WAYS = {{0, -1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}};
 
-    private record Step(int cell, int gone, int guess) {
+    /** @param turn a fixed number for each place: of ways that are as short, a root takes one that winds */
+    private record Step(int cell, int gone, int guess, int turn) {
+
+        Step(int cell, int gone, int guess) {
+            this(cell, gone, guess, (int) (Cells.chance(41, Cells.x(cell), Cells.y(cell), Cells.z(cell)) * 1000));
+        }
     }
 
     private RootPath() {
@@ -35,7 +40,8 @@ public final class RootPath {
      */
     public static int @Nullable [] find(IntCollection from, int ore, IntUnaryOperator cost, int most) {
         PriorityQueue<Step> next = new PriorityQueue<>((a, b) -> a.guess != b.guess ? Integer.compare(a.guess, b.guess)
-                : a.gone != b.gone ? Integer.compare(b.gone, a.gone) : Integer.compare(a.cell, b.cell));
+                : a.gone != b.gone ? Integer.compare(b.gone, a.gone)
+                : a.turn != b.turn ? Integer.compare(a.turn, b.turn) : Integer.compare(a.cell, b.cell));
         Int2IntOpenHashMap gone = new Int2IntOpenHashMap();
         Int2IntOpenHashMap back = new Int2IntOpenHashMap();
         gone.defaultReturnValue(Integer.MAX_VALUE);

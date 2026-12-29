@@ -66,7 +66,21 @@ def hanging(name, ripe):
         over = box([lo - .05, 15.95 - stem - tall, lo - .05], [hi + .05, 16.05 - stem, hi + .05], [0, 0, w, h],
                    [8, 0, 8 + w, w], [8, 8, 8 + w, 8 + w], "#tint", tintindex=0)
         parts.append(dict(over, light_emission=12, shade=False))
+        if name == "geode_pod":
+            parts += [spike(lo, hi) for lo, hi in SPIKES]
     return {"parent": "minecraft:block/block", "textures": textures, "elements": parts}
+
+
+# Crystals that grow out of a full geode: out of its four sides and below.
+SPIKES = (([6.5, 7, 2.8], [8, 9.5, 4]), ([8.2, 6, 3.2], [9.5, 7.6, 4]), ([8, 7, 12], [9.5, 9.5, 13.2]), ([6.5, 6, 12], [7.8, 7.6, 12.8]),
+          ([2.8, 7, 8], [4, 9.5, 9.5]), ([3.2, 6, 6.5], [4, 7.6, 7.8]), ([12, 7, 6.5], [13.2, 9.5, 8]), ([12, 6, 8.2], [12.8, 7.6, 9.5]),
+          ([6.6, 1.6, 6.8], [8.2, 4, 8.4]), ([8.4, 2.6, 8], [9.8, 4, 9.4]))
+
+
+def spike(lo, hi):
+    lit = {"north": [2, 3, 4, 5], "south": [2, 3, 4, 5], "west": [3, 3, 5, 5], "east": [3, 4, 5, 6], "up": [3, 2, 4, 3], "down": [4, 4, 5, 5]}
+    return {"from": lo, "to": hi, "light_emission": 12, "shade": False,
+            "faces": {d: {"texture": "#tint", "uv": uv, "tintindex": 0} for d, uv in lit.items()}}
 
 
 def picked(name, gives):

@@ -13,6 +13,10 @@ All notable changes to NeroTrees are documented here. The format follows
   Frostspire, Voidbloom and Chimewood.
 - Trees need light and water, have a mood, and make up for the days they were not loaded.
 - The leaves of the trees around you sway in the wind. `/nerotrees-client` sets reduced motion and the distance.
+- Every mature tree bears a gift of its own that ripens again after picking, and does a job for the land around it.
+- Veinroots grow roots to nearby ore, drink it and bear it as Geode Pods. The ore turns to Spent Stone, which slowly fills again.
+- The Larder Tree's five foods, the Root Hollow that gathers a tree's gifts for hoppers and pipes, the Grafting Knife with
+  up to four grafts on one tree, and seeds crossed from two trees.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
 
 ## [1.0.0-alpha.1] - 2026-12-29
