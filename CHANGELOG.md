@@ -72,6 +72,8 @@ All notable changes to NeroTrees are documented here. The format follows
 - With NeroFactions, six contracts ask for what trees give. With NeroEconomy, it has a price. With NeroRuins, old seeds lie in
   vaults.
 - With NeroEvents, two stories: The Blight and The Great Bloom.
+- `/nerotrees gallery` builds a show of every tree, block and item for operators in creative mode, and `gallery clear` takes it
+  away. NeroTrees also has an exhibit in the Nero Mods Demo world on Minecraft 26.3 and newer.
 
 ### Fixed
 
