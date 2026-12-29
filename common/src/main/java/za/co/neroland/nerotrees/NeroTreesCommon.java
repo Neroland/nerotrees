@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerotrees.command.TreeCommands;
+import za.co.neroland.nerotrees.ancestor.Openings;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.data.TreePlayerData;
 import za.co.neroland.nerotrees.gift.Gifts;
@@ -25,6 +26,7 @@ import za.co.neroland.nerotrees.ore.OreRoots;
 import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModCreativeTab;
 import za.co.neroland.nerotrees.registry.ModDataComponents;
+import za.co.neroland.nerotrees.registry.content.AncestorContent;
 import za.co.neroland.nerotrees.registry.ModMenus;
 import za.co.neroland.nerotrees.registry.content.GiftContent;
 import za.co.neroland.nerotrees.registry.content.GroveContent;
@@ -70,6 +72,7 @@ public final class NeroTreesCommon {
         ModDataComponents.init();
         SpeciesContent.init();
         GiftContent.init();
+        AncestorContent.init();
         MoveContent.init();
         RingContent.init();
         GroveContent.init();
@@ -84,6 +87,7 @@ public final class NeroTreesCommon {
         Groves.listen(new OreRoots());
         Groves.listen(new Jobs());
         Groves.listen(new RoomKeeper());
+        Openings.init();
         Moves.init();
 
         // 4. Player data: the one store that names players registers its eraser and exporter with Neroland Core.
@@ -113,6 +117,7 @@ public final class NeroTreesCommon {
 
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
+        Openings.stop();
         Moves.stop(server);
         Groves.stop();
         OreRoots.forget();

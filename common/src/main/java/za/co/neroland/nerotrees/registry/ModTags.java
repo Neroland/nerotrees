@@ -32,6 +32,12 @@ public final class ModTags {
     /** What a Hollowheart grows into its wall as a window. */
     public static final TagKey<Item> WINDOWS =
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "windows"));
+    /** What the roots of an opening Ancestor go through: natural ground of every kind, deep down too. */
+    public static final TagKey<Block> ANCESTOR_PASSES = block("ancestor_passes");
+    /** Ores and other finds: they stay in the walls of an Ancestor, and are only taken where a room is. */
+    public static final TagKey<Block> ANCESTOR_KEEPS = block("ancestor_keeps");
+    /** What an Ancestor is made of. */
+    public static final TagKey<Block> ANCESTOR = block("ancestor");
     /** What grows on a tree and goes with it when it walks: fruit, nests, gifts. Never what a player builds. */
     public static final TagKey<Block> GOES_ALONG = block("goes_along");
 

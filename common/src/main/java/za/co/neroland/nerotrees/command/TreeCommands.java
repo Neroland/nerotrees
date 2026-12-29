@@ -104,6 +104,7 @@ public final class TreeCommands {
         }
         tree.setStage(stage);
         tree.growNow();
+        za.co.neroland.nerotrees.ancestor.Openings.now(tree);
         c.getSource().sendSuccess(() -> Component.translatable("nerotrees.command.grown", stageName(stage)), true);
         return 1;
     }

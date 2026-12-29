@@ -150,7 +150,8 @@
         }
       },
       "shade": false,
-      "light_emission": 13
+      "light_emission": 13,
+      "shade_direction_override": "up"
     }
   ]
 }

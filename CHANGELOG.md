@@ -33,6 +33,12 @@ All notable changes to NeroTrees are documented here. The format follows
 - Grovekeeper's Stone: the trees around it are yours, and strangers cannot cut them. It stores your player id; see
   `PRIVACY.md`. The setting `groveRetentionDays` says how long for owners who do not come back.
 - Grove Ribbon: tie it to a tree, and no Grove Tender fells it.
+- The Ancestor Tree: an elder that has lived 100 days as one lets go when you agree (sneak and touch it twice with an empty
+  hand). Its bark turns silver, and over a Minecraft day its roots open into tunnels and rooms that tell its life: a geode
+  hall, a larder, a pool hall, a scar gallery, a dry hall, a moss garden and an amber hall. The lowest room holds the Heart,
+  which gives an Ancestor Seed.
+- Wild Ancestors stand in new parts of the world, very rarely. Sneak and touch an elder with an empty hand, and it points
+  to the nearest. The setting `wildAncestorChunks` says how far apart they stand, or turns them off.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
 - Elders have a face of their own: twelve characters that open their eyes when you come near, look at you, blink and
   show how the tree feels. Leaves, sounds and small particles follow the mood of every tree.

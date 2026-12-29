@@ -1,0 +1,226 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:coal",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "coal"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:raw_iron",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "iron"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:raw_copper",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 2,
+                    "max": 4
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "copper"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:raw_gold",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 2
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "gold"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:redstone",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 2,
+                    "max": 5
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "redstone"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:lapis_lazuli",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 2,
+                    "max": 5
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "lapis"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:diamond",
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "diamond"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:emerald",
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "emerald"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:quartz",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 3
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "quartz"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:amethyst_shard",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 3
+                  }
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "nerotrees:crystal_cluster",
+                  "properties": {
+                    "metal": "amethyst"
+                  },
+                  "condition": "minecraft:block_state_property"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/crystal_cluster"
+}

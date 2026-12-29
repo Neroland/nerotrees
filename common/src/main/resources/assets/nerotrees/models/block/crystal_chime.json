@@ -74,7 +74,8 @@
         }
       },
       "light_emission": 7,
-      "shade": false
+      "shade": false,
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -214,7 +215,8 @@
         }
       },
       "light_emission": 12,
-      "shade": false
+      "shade": false,
+      "shade_direction_override": "up"
     }
   ]
 }

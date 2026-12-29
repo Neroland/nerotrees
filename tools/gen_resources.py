@@ -85,6 +85,9 @@ def expected():
     for name, state in states.items():
         files[ASSETS / "blockstates" / (name + ".json")] = state
     for name, model in models.items():
+        for element in model.get("elements", ()):
+            if element.get("shade") is False:   # newer versions have another word for it, the older ones skip that
+                element["shade_direction_override"] = "up"
         files[ASSETS / "models" / (name + ".json")] = model
     for name, value in items.items():
         files[ASSETS / "items" / (name + ".json")] = definition(value)

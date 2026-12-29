@@ -70,7 +70,8 @@
             16
           ]
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

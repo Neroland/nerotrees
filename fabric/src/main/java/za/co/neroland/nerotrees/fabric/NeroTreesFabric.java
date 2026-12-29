@@ -14,6 +14,7 @@ import za.co.neroland.nerolandcore.platform.FabricEnergyLookup;
 import za.co.neroland.nerolandcore.platform.FabricFluidHandlers;
 import za.co.neroland.nerolandcore.platform.FabricFluidLookup;
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.registry.content.AncestorContent;
 import za.co.neroland.nerotrees.registry.content.GiftContent;
 import za.co.neroland.nerotrees.registry.content.GroveContent;
 import za.co.neroland.nerotrees.registry.content.WildContent;
@@ -31,6 +32,8 @@ public final class NeroTreesFabric implements ModInitializer {
         FabricTreeNetwork.registerCommon();
         ItemStorage.SIDED.registerForBlockEntity((hollow, side) -> ContainerStorage.of(hollow, side),
                 GiftContent.HOLLOW.get());
+        BiomeModifications.addFeature(BiomeSelectors.tag(AncestorContent.ROOTS_REACH), GenerationStep.Decoration.FLUID_SPRINGS,
+                AncestorContent.WILD_ANCESTOR);
         tender();
         BiomeModifications.addFeature(BiomeSelectors.tag(WildContent.GROWS_WILD), GenerationStep.Decoration.FLUID_SPRINGS,
                 WildContent.WILD_TREE);

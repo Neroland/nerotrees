@@ -444,7 +444,8 @@
         }
       },
       "light_emission": 15,
-      "shade": false
+      "shade": false,
+      "shade_direction_override": "up"
     }
   ]
 }

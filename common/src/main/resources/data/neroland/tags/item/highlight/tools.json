@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:ancestor_seed",
     "nerotrees:grafting_knife",
     "nerotrees:grove_ribbon",
     "nerotrees:wander_bell",

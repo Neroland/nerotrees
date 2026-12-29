@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "nerotrees:block/root_path_slab"
+    },
+    "type=top": {
+      "model": "nerotrees:block/root_path_slab_top"
+    },
+    "type=double": {
+      "model": "nerotrees:block/root_path"
+    }
+  }
+}

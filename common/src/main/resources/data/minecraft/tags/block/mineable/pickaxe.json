@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:amber",
+    "nerotrees:amber_lamp",
+    "nerotrees:amber_scene",
+    "nerotrees:geode_stone",
+    "nerotrees:crystal_cluster",
     "nerotrees:spent_stone",
     "nerotrees:grove_tender",
     "nerotrees:grovekeepers_stone"

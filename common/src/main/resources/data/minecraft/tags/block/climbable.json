@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:glow_strand",
     "nerotrees:heartoak_strand",
     "nerotrees:veinroot_strand",
     "nerotrees:larder_tree_strand",

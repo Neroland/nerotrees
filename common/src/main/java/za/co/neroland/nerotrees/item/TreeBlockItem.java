@@ -38,7 +38,7 @@ public class TreeBlockItem extends BlockItem {
                 Component.translatable("tooltip.nerotrees.same").withStyle(ChatFormatting.LIGHT_PURPLE)));
     }
 
-    private static Component name(net.minecraft.resources.Identifier species) {
+    static Component name(net.minecraft.resources.Identifier species) {
         return Component.translatable("species." + species.getNamespace() + "." + species.getPath());
     }
 }

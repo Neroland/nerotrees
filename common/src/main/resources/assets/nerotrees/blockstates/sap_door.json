@@ -1,0 +1,95 @@
+{
+  "variants": {
+    "axis=x,loves=0": {
+      "model": "nerotrees:block/sap_door",
+      "y": 90
+    },
+    "axis=x,loves=1": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=2": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=3": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=4": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=5": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=6": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=7": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=8": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=9": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=10": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=11": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=x,loves=12": {
+      "model": "nerotrees:block/sap_door_gift",
+      "y": 90
+    },
+    "axis=z,loves=0": {
+      "model": "nerotrees:block/sap_door"
+    },
+    "axis=z,loves=1": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=2": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=3": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=4": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=5": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=6": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=7": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=8": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=9": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=10": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=11": {
+      "model": "nerotrees:block/sap_door_gift"
+    },
+    "axis=z,loves=12": {
+      "model": "nerotrees:block/sap_door_gift"
+    }
+  }
+}

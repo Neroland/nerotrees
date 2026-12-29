@@ -39,6 +39,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerotrees.ancestor.WildAncestors;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
@@ -133,6 +134,9 @@ public final class WildTreeFeature implements Feature {
         float which = random.nextFloat();
         int cx = origin.getX() >> 4;
         int cz = origin.getZ() >> 4;
+        if (WildAncestors.standsBy(level.getLevel(), cx, cz)) {
+            return false;
+        }
         for (int i = 0; i < WildRules.TRIES && !grown; i++) {
             int x = (cx << 4) + random.nextInt(16);
             int z = (cz << 4) + random.nextInt(16);
