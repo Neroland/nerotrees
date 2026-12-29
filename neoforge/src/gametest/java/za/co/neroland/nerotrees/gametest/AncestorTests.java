@@ -61,6 +61,7 @@ final class AncestorTests {
     private int waited;
     private long took;
     private long worst;
+    private long before;
 
     private AncestorTests(GameTestHelper helper) {
         this.helper = helper;
@@ -173,6 +174,11 @@ final class AncestorTests {
 
     private boolean works() {
         took += Openings.lastTook();
+        if (waited % 200 == 0) {
+            NeroTreesCommon.LOGGER.info("[NeroTrees] opening: step {}, {} ms a tick until tick {}", kept("step"),
+                    "%.3f".formatted((took - before) / 2e8), waited);
+            before = took;
+        }
         worst = Math.max(worst, waited > 20 ? Openings.lastTook() : 0);
         return waited++ >= 1_200;
     }
