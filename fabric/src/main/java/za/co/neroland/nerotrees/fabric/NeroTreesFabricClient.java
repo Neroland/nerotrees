@@ -6,11 +6,21 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 //? if >=26.4 {
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 //?} else {
 /*import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 *///?}
 
 import za.co.neroland.nerotrees.client.HeartRenderer;
@@ -34,5 +44,18 @@ public final class NeroTreesFabricClient implements ClientModInitializer {
         //?} else {
         /*BlockEntityRendererRegistry.register(SpeciesContent.HEART.get(), context -> new HeartRenderer());
         *///?}
+        TreeClient.screens(new TreeClient.Screens() {
+            @Override
+            public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(MenuType<M> type,
+                    TreeClient.ScreenMaker<M, S> screen) {
+                //? if >=26.4 {
+                MenuScreens.ScreenConstructor<M, S> maker = screen::create;
+                Registry.register(BuiltInClientRegistries.MENU_SCREEN, ResourceKey.create(ClientRegistries.MENU_SCREEN,
+                        BuiltInRegistries.MENU.getKey(type)), maker);
+                //?} else {
+                /*MenuScreens.register(type, screen::create);
+                *///?}
+            }
+        });
     }
 }

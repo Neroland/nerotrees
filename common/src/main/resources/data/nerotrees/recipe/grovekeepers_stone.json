@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "AHA",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:stone",
+    "A": "minecraft:amethyst_shard",
+    "H": "#neroland:heartsap"
+  },
+  "result": {
+    "id": "nerotrees:grovekeepers_stone",
+    "count": 1
+  }
+}

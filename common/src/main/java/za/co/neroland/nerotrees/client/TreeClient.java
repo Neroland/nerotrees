@@ -7,11 +7,18 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.client.screen.TenderScreen;
 import za.co.neroland.nerotrees.network.ClientSink;
 import za.co.neroland.nerotrees.network.SpeciesPayload;
+import za.co.neroland.nerotrees.registry.ModMenus;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /** Everything NeroTrees does on a client. Each loader's client setup calls this; only a physical client loads it. */
@@ -31,6 +38,22 @@ public final class TreeClient {
                 SpeciesCatalog.setClient(payload.species());
             }
         });
+    }
+
+    /** Makes the screen of a menu; the same as Minecraft's own, which is not public on every version. */
+    @FunctionalInterface
+    public interface ScreenMaker<M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> {
+        S create(M menu, Inventory inventory, Component title);
+    }
+
+    /** Takes the screens, whatever the loader calls it. */
+    public interface Screens {
+        <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(MenuType<M> type,
+                ScreenMaker<M, S> screen);
+    }
+
+    public static void screens(Screens out) {
+        out.register(ModMenus.GROVE_TENDER.get(), TenderScreen::new);
     }
 
     /** At the end of every client tick. */

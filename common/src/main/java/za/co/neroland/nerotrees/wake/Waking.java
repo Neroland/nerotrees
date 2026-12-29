@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
@@ -47,9 +46,6 @@ import za.co.neroland.nerotrees.species.SpeciesCatalog;
  */
 public final class Waking {
 
-    /** What wakes a tree. The item is Neroland Core's. */
-    public static final TagKey<Item> HEARTSAP = TagKey.create(Registries.ITEM,
-            Identifier.fromNamespaceAndPath("neroland", "heartsap"));
     /** Trees from other mods, whose wood is in no tag of ours. */
     private static final String OTHERS = "heartoak";
 
@@ -58,7 +54,7 @@ public final class Waking {
 
     /** Null when this is not somebody waking a tree. */
     public static @Nullable InteractionResult use(ItemStack stack, UseOnContext context) {
-        if (!stack.is(HEARTSAP) || context.getPlayer() == null) {
+        if (!stack.is(ModTags.HEARTSAP) || context.getPlayer() == null) {
             return null;
         }
         BlockState log = context.getLevel().getBlockState(context.getClickedPos());

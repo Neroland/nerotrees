@@ -45,6 +45,11 @@ public final class NeroTreesConfig {
             "ordinaryLeafGifts", true, true,
             "small gifts from the leaves of ordinary trees, such as more apples from oak; false turns all of them off");
 
+    private static final ConfigValue<Integer> GROVE_RETENTION = SCHEMA.intRange(
+            "groveRetentionDays", 365, 1, 3_650, true,
+            "how many days a Grovekeeper's Stone stays its owner's after they were last online; then the stone is "
+                    + "nobody's and the player id is deleted");
+
     private NeroTreesConfig() {
     }
 
@@ -76,6 +81,10 @@ public final class NeroTreesConfig {
 
     public static boolean leafGifts() {
         return LEAF_GIFTS.get();
+    }
+
+    public static int groveRetentionDays() {
+        return GROVE_RETENTION.get();
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */
