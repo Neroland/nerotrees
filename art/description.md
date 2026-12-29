@@ -1,68 +1,92 @@
 # NeroTrees
 
-**Plant a seed, look after it for years, and one day your tree opens its eyes.** NeroTrees is a Minecraft mod about living trees: twelve new species that remember, drink ore through their roots, bear food and, once they are old enough, look back at you.
+**Plant a seed, look after it, and one day your tree opens its eyes.** NeroTrees is a Minecraft mod about living trees: twelve new species that grow block by block, drink ore through their roots, bear bread, light or ice, and look back at you once they are old enough.
 
-*Concept art:*
+![A row of living trees at noon, each in its own colours](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/gallery/nerotrees_gallery_elders.jpg)
 
-![Concept art: a meadow with four living trees that have faces, and two players for scale](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_living_forest.jpg)
+Most tree mods give you new leaves and new planks. NeroTrees gives you trees worth keeping. Each one is a creature that happens to stand still. It grows with the way you treat it, and it earns its place in your base. Ordinary trees stay exactly as they are.
 
-> **This is the first alpha.** It is the frame the forest is being built on: it loads and has its settings and creative tab, but adds no trees, blocks or items yet. Everything below is what version 1.0.0 will bring.
+## What you can do
 
-Most tree mods give you new leaves and new planks. NeroTrees gives you trees worth keeping. Each one is a creature that happens to stand still. It grows with the way you treat it, and it earns its place in your base.
+- 👀 **Grow a tree with a face.** From seed to sprout, sapling, grown tree and elder. Only an elder has a face: it blinks, watches you walk past and closes its eyes at night. No two are the same.
+- ⛏️ **Get ore without a mine.** The roots of a Veinroot grow to the ore under your feet, drink it and hang it in the crown as pods. You get two raw iron for every iron ore.
+- 🍞 **Set the table under a tree.** A Larder Tree bears Applebread. Graft on more branches for honeycomb, sun melons and night plums.
+- 🏮 **Fill a valley with colour.** Glowing willows, rainbow crowns that ring in the wind, crystal trees in the colours of an aurora.
+- 🚶 **Take a tree for a walk.** Three kinds of elders pull up their roots and come when you ring the bell. A Strider Elm carries up to 256 blocks on its back, chests and all.
+- 🪓 **Fell a tree in one go.** Cut a young living tree, and the whole of it tips over and lies down in a line.
+- ✂️ **Graft and cross.** One tree can carry the gifts of four others. Two trees that bloom side by side can leave a seed of both.
+- 💧 **Wake a tree you already love.** Pour Heartsap on an old oak. It keeps its shape, and one day it opens its eyes too.
+- ⚙️ **Let the grove run itself.** A Root Hollow gathers the gifts for your pipes, a Grove Tender waters, feeds and replants, and a Whisper Knot tells your redstone how a tree feels.
+- 🕳️ **Walk into the roots of an Ancestor.** Let an elder go when its time has come. Its bark turns silver, and its roots open into glowing halls that tell the story of its life, down to its Heart.
+- 📖 **Read its rings.** The Ring Lens shows what a tree has lived through: its first bloom, a drought, a walk.
+- 🍃 **Find small gifts in ordinary leaves.** Spruce softens a fall, birch gives paper, wet jungle leaves fill a bottle.
 
-## What is coming in 1.0.0
+![An old Heartoak looks at you](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/gallery/nerotrees_gallery_face.jpg)
 
-- 👀 **Trees that wake up.** A living tree grows from seed to elder. Only an elder has a face: it blinks, watches you walk past and closes its eyes to sleep.
-- ⛏️ **Ore without a mine.** A Veinroot's roots grow towards the ore under your feet, drink it and hang it in the crown as pods for you to pick.
-- 🍯 **A larder with leaves.** Graft up to five foods onto one Larder Tree and set the picnic table underneath.
-- 🚶 **Elders that walk.** Three species can pull up their roots and follow you to a new home, slowly and with great dignity.
-- 🌈 **Colour you can see from a long way off.** Glowing willows, chiming rainbow crowns, bubbles of clean air. Every species looks like nothing else in the forest.
-- 🕳️ **Ancestor Trees.** When an elder has done its work, you decide whether it becomes an Ancestor. Its enormous hollow roots open up, and you can walk in and explore them.
-- 📖 **A tree with a memory.** Look through the Ring Lens and read a tree's life in its rings: the storm it stood through, the harvest it is proud of.
-- 🪓 **One clean fall.** Cut a young living tree and it comes down as one, instead of leaving half a crown in the air.
-- ⚙️ **Groves that run themselves.** Roots pass their harvest to your storage, a Grove Tender waters and replants, and a tree can tell your redstone how it feels.
-- 🍃 **A little something for the trees you know.** Vanilla trees stay as they are. Their leaves just gain small, quiet traits of their own.
+## How to start
 
-*Concept art:*
+1. Walk through a forest in new land and look for a tree with brighter colours and leaves that move.
+2. Break some of its leaves until one drops a **seed**.
+3. Plant it in the open, with water nearby. Bone meal speeds it up a little.
+4. On its eighth day it hangs up its first **gifts**. They glow when they are ripe. Use one to pick it.
+5. Look at it with a **Ring Lens** to see how it feels and what it needs.
+6. On its thirtieth day, stand in front of it.
 
-![Concept art: a cutaway of the ground, with roots that glow in the colour of the ore they reach](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_roots_drink_ore.jpg)
+![Seed, sprout, sapling and grown tree side by side](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/gallery/nerotrees_gallery_stages.jpg)
 
-![Concept art: the giant hollow roots of an Ancestor Tree, with players exploring them](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_ancestor_roots.jpg)
+## Twelve trees, twelve jobs
 
-![Concept art: two living trees with a Grove Tender watering them and pipes that carry their harvest to crates](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_automated_grove.jpg)
+| Tree | What it does for you |
+|---|---|
+| **Heartoak** | Gives Heartsap and helps young trees grow twice as fast |
+| **Veinroot** | Drinks ore and hands it over |
+| **Larder Tree** | Bears food |
+| **Lantern Willow** | Glows, gives light, and walks |
+| **Strider Elm** | Carries your chests or your house from place to place |
+| **Hollowheart** | Grows doors, windows, stairs and floors in its own trunk |
+| **Thornguard** | Holds monsters where they stand |
+| **Airbloom** | Makes air to breathe where there is none |
+| **Emberpalm** | Drinks the heat of lava and gives energy |
+| **Frostspire** | Turns water to ice |
+| **Voidbloom** | Grows downwards, even over nothing |
+| **Chimewood** | Rings, always in tune |
 
-## Built to stay smooth
-
-The trees move, but only their outermost leaves, and only when you are close enough to see it. A tree that nobody is near is just blocks.
+![The lowest room of an Ancestor: its Heart in a cage of roots](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/gallery/nerotrees_gallery_ancestor_heart.jpg)
 
 ## Even better together
 
-NeroTrees needs only Neroland Core. These tie-ins are planned for 1.0.0, and all of them are optional:
+NeroTrees needs only Neroland Core. All of these are optional:
 
-- 🪐 **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)**: species from other worlds, and an Airbloom that lets you breathe where there is no air.
-- 🏘️ **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)**: foresters who know which trees are friends.
-- 🌾 **[NeroAgriculture](https://www.curseforge.com/minecraft/mc-mods/neroagriculture)**: new ingredients from the crown to the kitchen.
-- 📦 **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)**: harvests that go straight into your network.
+- 🪐 **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)**: four of the trees grow wild on other planets, and an Airbloom lets you breathe there.
+- 🌾 **[NeroAgriculture](https://www.curseforge.com/minecraft/mc-mods/neroagriculture)**: cook a Grove Platter and a Night Plum Tart in your kitchen.
+- 📦 **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)**: harvests go straight into your network.
+- 🏭 **[NeroTech](https://www.curseforge.com/minecraft/mc-mods/nerotech)**: Airblooms clean the air around your factory, and sap and nuts are fuel.
+- 🏘️ **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)**: let your colony build a Grovekeeper's Lodge.
+- 🗺️ **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)**: see your groves on the map.
+- 🏆 **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)** and **[NeroTrophies](https://www.curseforge.com/minecraft/mc-mods/nerotrophies)**: a quest chapter and trophies, from the first seed to an Ancestor.
 
-*Concept art:*
+![A grove in the evening: lanterns, crystals and coloured crowns glow](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/gallery/nerotrees_gallery_night.jpg)
 
-![Concept art: a mixed grove of glowing living trees at night, with fireflies](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_grove_at_night.jpg)
+## Easy on your game
+
+Only the leaves of the nearest trees move, and all trees together change a few blocks at a time. You can turn the movement or the faces off for yourself.
 
 ## Good to know
 
-- **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and later), Forge (all but 1.20.5) and Fabric.
-- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core), and Fabric API on Fabric.
-- **Modpacks** are welcome. Please credit and link the mod.
-- This is an early alpha. Follow the project to hear when the first trees sprout.
+- **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
+- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core) 1.41.0 or later, plus Fabric API on Fabric.
+- **Multiplayer:** the server and every player need the mod.
+- **Trying it out:** in creative mode, operators can build a show of every tree, block and item with `/nerotrees gallery`.
+- **Modpacks are welcome.** No need to ask, just credit "NeroTrees by Neroland" and link this page and the [GitHub repository](https://github.com/Neroland/nerotrees).
 
 ## Links
 
-- [Website](https://nerolandmc.net)
 - [Wiki](https://github.com/Neroland/nerotrees/wiki)
-- [Changelog](https://github.com/Neroland/nerotrees/blob/main/CHANGELOG.md)
-- [Report a problem](https://github.com/Neroland/nerotrees/issues)
 - [Discord](https://discord.gg/ArPXvYUzJG)
+- [Issues](https://github.com/Neroland/nerotrees/issues)
+- [Changelog](https://github.com/Neroland/nerotrees/blob/main/CHANGELOG.md)
+- [All Nero mods on nerolandmc.net](https://nerolandmc.net/)
 
-**Privacy:** NeroTrees stores nothing about players, and its anonymous crash reports can be turned off. Details: [PRIVACY.md](https://github.com/Neroland/nerotrees/blob/main/PRIVACY.md).
+**Privacy:** a tree remembers what happened to it, never who did it. The server keeps one thing about players: who owns a Grovekeeper's Stone. Crash reports are anonymous and on by default; `telemetryEnabled=false` in `config/nerotrees.properties` turns them off. Details: [PRIVACY.md](https://github.com/Neroland/nerotrees/blob/main/PRIVACY.md).
 
-*Created by Neroland. The project logo is generated by the project's own tooling. The pictures on this page are concept art; the finished mod may look different.*
+*Created by Neroland. The project logo is generated by the project's own tooling. The pictures are from the game.*

@@ -108,6 +108,9 @@ public final class NeroTreesCommon {
         // 6. Network payloads on NeroTrees' own channel, nerotrees:main. Each loader registers the declared
         //    payloads right after this init returns.
         TreeNetwork.init();
+        //? if >=26.3 {
+        za.co.neroland.nerotrees.demo.NeroTreesDemoModule.register();
+        //?}
         // 7. The NeroLink module : it goes last and swallows its own failures.
         TreeLinkModule.init();
     }

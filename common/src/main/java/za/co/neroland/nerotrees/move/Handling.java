@@ -123,7 +123,7 @@ final class Handling {
     }
 
     /** What was there before a tree that has walked was put down on it: world data, by cell. */
-    private static Map<Integer, BlockState> ground(ServerLevel level, CompoundTag more) {
+    static Map<Integer, BlockState> ground(ServerLevel level, CompoundTag more) {
         Map<Integer, BlockState> out = new LinkedHashMap<>();
         CompoundTag tag = Tags.part(more, GROUND);
         List<BlockState> kinds = new ArrayList<>();
@@ -138,7 +138,7 @@ final class Handling {
         return out;
     }
 
-    private static void remember(ServerLevel level, BlockPos at, Map<Integer, BlockState> found) {
+    static void remember(ServerLevel level, BlockPos at, Map<Integer, BlockState> found) {
         if (found.isEmpty() || !level.isLoaded(at) || !(level.getBlockEntity(at) instanceof HeartBlockEntity heart)) {
             return;
         }

@@ -13,7 +13,9 @@
       "za.co.neroland.nerotrees.ancestor.AncestorClientGameTest",
       "za.co.neroland.nerotrees.client.MovesClientGameTest",
       "za.co.neroland.nerotrees.client.FacesClientGameTest",
-      "za.co.neroland.nerotrees.client.ScreensClientGameTest"
+      "za.co.neroland.nerotrees.client.ScreensClientGameTest",
+      "za.co.neroland.nerotrees.gallery.GalleryCaptureClientGameTest",
+      "za.co.neroland.nerotrees.gallery.DemoWorldClientGameTest"
     ]
   },
   "depends": {
