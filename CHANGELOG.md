@@ -13,6 +13,12 @@ All notable changes to NeroTrees are documented here. The format follows
   Frostspire, Voidbloom and Chimewood.
 - Trees need light and water, have a mood, and make up for the days they were not loaded.
 - The leaves of the trees around you sway in the wind. `/nerotrees-client` sets reduced motion and the distance.
+- Saplings and mature trees fall as one when you cut the trunk: they tip away from you and leave their wood in a line. Sneak
+  to take one log. A tree with something built on it stays up, and elders never fall. Settings: `treesFall`,
+  `fallingTreeDamage` (0 by default).
+- Elders of the Strider Elm, Lantern Willow and Chimewood can walk. Call one with the Wander Bell, or join two Wander Posts
+  with the bell to send it along a route. A Strider Elm carries up to 256 blocks built on it, with everything in them, and
+  posts load and unload its chests. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
 - Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
   `wildTreeOneInChunks` makes them rarer or turns them off.
 - Heartsap wakes an ordinary tree: use it on the trunk, and a living tree grows in its place.
@@ -30,6 +36,14 @@ All notable changes to NeroTrees are documented here. The format follows
 - Wild Ancestors stand in new parts of the world, very rarely. Sneak and touch an elder with an empty hand, and it points
   to the nearest. The setting `wildAncestorChunks` says how far apart they stand, or turns them off.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
+- Elders have a face of their own: twelve characters that open their eyes when you come near, look at you, blink and
+  show how the tree feels. Leaves, sounds and small particles follow the mood of every tree.
+- Ring Slice: fell a living tree, cut its trunk with an axe and keep a slice with the rings of its life. It shows what happened
+  to the tree, never who did it.
+- Ring Lens: read the rings, the mood and the needs of a living tree without hurting it.
+- Whisper Knot: hangs on a living tree and gives a redstone signal for the one thing you choose.
+- A settings screen, from the mod list or with `/nerotrees-client settings`: reduced motion, moving leaves, faces and
+  distance.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 

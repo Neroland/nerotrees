@@ -178,12 +178,17 @@ public final class AncestorClientGameTest implements FabricClientGameTest {
         List<Shot> out = new ArrayList<>();
         Vec3 middle = Vec3.atCenterOf(heart);
         BlockPos door = at(heart, roots.doorstep());
+        if (level.getBlockEntity(heart) instanceof za.co.neroland.nerotrees.heart.HeartBlockEntity tree && tree.plan() != null
+                && tree.plan().face().way() != site(level, heart).story.plan().way()) {
+            throw new AssertionError("its door is not under its face");
+        }
         Vec3 front = Vec3.atCenterOf(door).subtract(middle).multiply(1, 0, 1).normalize();
         Vec3 side = new Vec3(-front.z, 0, front.x);
         out.add(new Shot(middle.add(front.scale(44)).add(side.scale(14)).add(0, 17, 0), middle.add(0, 11, 0), "tree_far"));
         out.add(new Shot(middle.add(front.scale(24)).add(side.scale(6)).add(0, 6, 0), middle.add(0, 7, 0), "tree_near"));
         Vec3 mouth = Vec3.atCenterOf(door);
         out.add(new Shot(mouth.add(front.scale(9)).add(0, 7, 0), mouth.subtract(front.scale(4)), "tree_door"));
+        out.add(new Shot(middle.add(front.scale(13)).add(0, 7, 0), middle.add(0, 6.4, 0), "tree_face"));
         out.add(new Shot(middle.add(0, 95, 0).add(front.scale(6)), middle, "tree_above"));
         List<Roots.Stop> vein = roots.vein();
         int made = 0;

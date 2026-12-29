@@ -13,13 +13,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import za.co.neroland.nerotrees.client.HeartRenderer;
+import za.co.neroland.nerotrees.client.MovingTreeRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
+import za.co.neroland.nerotrees.client.screen.SettingsScreen;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 
 /**
@@ -34,6 +38,13 @@ final class ForgeClientSetup {
 
     static void init(FMLJavaModLoadingContext context) {
         TreeClient.init();
+        // The mod list opens the settings screen.
+        //? if >=1.20.5 {
+        context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+        //?} else {
+        /*net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+        *///?}
+                () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> new SettingsScreen(parent)));
         //? if >=1.21.6 {
         RegisterClientCommandsEvent.BUS.addListener(event -> TreeClient.commands(event.getDispatcher()));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> TreeClient.tick());
@@ -78,6 +89,8 @@ final class ForgeClientSetup {
     private static void register() {
         add(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
                 BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(SpeciesContent.HEART.get()), HeartRenderer.provider());
+        add(BuiltInClientRegistries.ENTITY_RENDERER,
+                BuiltInRegistries.ENTITY_TYPE.getKey(MoveContent.MOVING_TREE.get()), MovingTreeRenderer.provider());
         TreeClient.screens(new TreeClient.Screens() {
             @Override
             public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(MenuType<M> type,
@@ -100,6 +113,7 @@ final class ForgeClientSetup {
     //?} else {
     /*private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(SpeciesContent.HEART.get(), context -> new HeartRenderer());
+        event.registerEntityRenderer(MoveContent.MOVING_TREE.get(), MovingTreeRenderer::new);
     }
 
     private static void register() {

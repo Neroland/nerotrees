@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Dress;
@@ -231,7 +232,7 @@ public final class Openings {
         @Override
         public InteractionResult use(HeartBlockEntity tree, BlockPos pos, BlockState state, ServerPlayer player,
                 InteractionHand hand, ItemStack stack) {
-            if (!stack.isEmpty() || !player.isShiftKeyDown() || tree.data().stage != Stage.ELDER) {
+            if (!stack.isEmpty() || !player.isShiftKeyDown() || tree.data().stage != Stage.ELDER || tree.lifted()) {
                 return InteractionResult.PASS;
             }
             ServerLevel level = (ServerLevel) player.level();
@@ -240,7 +241,7 @@ public final class Openings {
                 FarRoots.ask(level, heart, player);
                 return InteractionResult.SUCCESS;
             }
-            if (!ClaimChecks.mayInteract(player, level, heart)) {
+            if (!ClaimChecks.mayInteract(player, level, heart) || !GroveGuard.mayTouch(player, level, heart)) {
                 return InteractionResult.PASS;
             }
             if (depth(level, heart) < RootPlan.LEAST_DEPTH) {

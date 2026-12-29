@@ -13,6 +13,7 @@ import za.co.neroland.nerotrees.ancestor.Openings;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.data.TreePlayerData;
 import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.move.Moves;
 import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
 import za.co.neroland.nerotrees.platform.Services;
@@ -21,6 +22,8 @@ import za.co.neroland.nerotrees.registry.ModDataComponents;
 import za.co.neroland.nerotrees.registry.content.AncestorContent;
 import za.co.neroland.nerotrees.registry.ModMenus;
 import za.co.neroland.nerotrees.registry.content.GroveContent;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
+import za.co.neroland.nerotrees.registry.content.RingContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.registry.content.WildContent;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
@@ -60,12 +63,15 @@ public final class NeroTreesCommon {
         ModDataComponents.init();
         SpeciesContent.init();
         AncestorContent.init();
+        MoveContent.init();
+        RingContent.init();
         GroveContent.init();
         WildContent.init();
         ModMenus.init();
         ModCreativeTab.init();
         Groves.init();
         Openings.init();
+        Moves.init();
 
         // 4. Player data: the one store that names players registers its eraser and exporter with Neroland Core.
         TreePlayerData.init();
@@ -95,6 +101,7 @@ public final class NeroTreesCommon {
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
         Openings.stop();
+        Moves.stop(server);
         Groves.stop();
         GroveContent.forget();
     }

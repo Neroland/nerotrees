@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.grow.Grower;
 import za.co.neroland.nerotrees.roots.Hall;
 import za.co.neroland.nerotrees.roots.RootPlan;
 import za.co.neroland.nerotrees.roots.Roots;
@@ -254,7 +255,7 @@ public final class WildAncestors {
                 .map(id -> za.co.neroland.nerotrees.registry.content.SpeciesContent.SPECIES.indexOf(id.getPath()) + 1).toList();
         int depth = Math.min(RootPlan.DEPTH, Openings.depth(level, heart));
         long seed = random.nextLong();
-        return new AncestorStory(species, species, species, seed, new RootPlan(seed, random.nextInt(4),
+        return new AncestorStory(species, species, species, seed, new RootPlan(seed, Grower.way(seed),
                 72 + random.nextInt(RootPlan.WILD_RADIUS - 71), depth, 3.2F, rooms), List.copyOf(metals),
                 List.copyOf(grafts), loves, List.of(0, 1, 2, 3, 4, 5));
     }

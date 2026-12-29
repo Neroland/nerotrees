@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "nerotrees:ancestor_seed",
-    "nerotrees:grove_ribbon"
+    "nerotrees:grove_ribbon",
+    "nerotrees:wander_bell",
+    "nerotrees:ring_lens"
   ]
 }

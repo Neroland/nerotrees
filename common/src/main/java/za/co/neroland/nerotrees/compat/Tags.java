@@ -52,7 +52,7 @@ public final class Tags {
         *///?}
     }
 
-    public static int[] numbers(CompoundTag tag, String key) {
+    public static int[] ints(CompoundTag tag, String key) {
         //? if >=1.21.5 {
         return tag.getIntArray(key).orElseGet(() -> new int[0]);
         //?} else {

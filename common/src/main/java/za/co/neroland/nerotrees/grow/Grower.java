@@ -46,7 +46,7 @@ public final class Grower {
         this.body = body;
         this.shape = body.shape();
         this.seed = body.seed();
-        this.way = Cells.hash(seed, 7, 7, 7) & 3;
+        this.way = way(seed);
         this.grown = Math.max(0, Math.min(1, growth / (float) Stage.GROWN));
         this.high = Math.max(1, shape.height() * body.site().stunt() * (0.1F + 0.9F * grown));
     }
@@ -54,6 +54,12 @@ public final class Grower {
     /** @param growth from 0, a seed, to {@link Stage#GROWN} */
     public static Plan plan(Body body, int growth) {
         return new Grower(body, growth).grow(growth);
+    }
+
+    /** How high the legs of this body reach; 0 for one that stands on roots. */
+    public static float hip(Body body, int growth) {
+        Grower grower = new Grower(body, growth);
+        return grower.walks() ? grower.hip() : 0;
     }
 
     private Plan grow(int growth) {
@@ -146,6 +152,11 @@ public final class Grower {
     /** How far from the trunk the middle of something this wide may be, at most {@code far}. */
     private float room(double angle, float far, float size) {
         return Math.max(1, Math.min(far, Math.min(body.site().reach(angle), Shape.WIDEST + 0.4F) - size));
+    }
+
+    /** Where the face of a tree looks: 0 to 3, from north clockwise. */
+    public static int way(long seed) {
+        return Cells.hash(seed, 7, 7, 7) & 3;
     }
 
     /** The angle between a direction and the way the face looks, 0 to pi. */

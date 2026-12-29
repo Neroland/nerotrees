@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:an_elm_walks_to_a_post",
+  "environment": "nerotrees_gametest:an_elm_walks_to_a_post",
+  "structure": "nerotrees_gametest:tree_field",
+  "max_ticks": 20000
+}

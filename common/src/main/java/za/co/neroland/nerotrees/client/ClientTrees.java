@@ -16,13 +16,12 @@ import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /**
- * Which trees move on this screen: the nearest {@link #MOST}, all of what they have up to {@link #NEAR} blocks away, half
- * of it up to {@link #FAR}, and nothing beyond. Also keeps the time it all takes.
+ * Which trees move on this screen: the nearest {@link #MOST}, up to {@link #FAR} blocks away, with less and less
+ * of what they have the further away they are. Also keeps the time it all takes.
  */
 public final class ClientTrees {
 
     public static final int MOST = 24;
-    public static final int NEAR = 24;
     public static final int FAR = 64;
     private static final int CHOOSES_EVERY = 10;
     /** A crown can be this much nearer than its Heart. */
@@ -34,18 +33,22 @@ public final class ClientTrees {
     private static @Nullable TextureAtlasSprite missing;
     private static long ticks;
 
-    /** Of the last whole second: nanoseconds spent, trees and quads drawn, frames. */
-    record Timing(long nanos, int trees, int quads, int frames) {
+    /** Of the last whole second: nanoseconds spent, how many of them on ticks, trees and quads drawn, frames. */
+    record Timing(long nanos, long ticking, int trees, int quads, int frames) {
         double millis() {
             return frames == 0 ? 0 : nanos / 1e6 / frames;
         }
     }
 
-    private static Timing timing = new Timing(0, 0, 0, 0);
+    private static Timing timing = new Timing(0, 0, 0, 0, 0);
     private static long nanos;
+    private static long ticking;
     private static int trees;
     private static int quads;
     private static int frames;
+    /** What all trees in sight wanted to draw in the last frame, and so far in this one. */
+    private static int wanted;
+    private static int wanting;
 
     private ClientTrees() {
     }
@@ -104,10 +107,13 @@ public final class ClientTrees {
         for (ClientTree tree : TREES.values()) {
             tree.tick(in, ticks);
         }
-        nanos += System.nanoTime() - start;
+        long took = System.nanoTime() - start;
+        nanos += took;
+        ticking += took;
         if (ticks % 20 == 0) {
-            timing = new Timing(nanos, frames == 0 ? 0 : trees / frames, frames == 0 ? 0 : quads / frames, frames);
+            timing = new Timing(nanos, ticking, frames == 0 ? 0 : trees / frames, frames == 0 ? 0 : quads / frames, frames);
             nanos = 0;
+            ticking = 0;
             trees = 0;
             quads = 0;
             frames = 0;
@@ -139,6 +145,14 @@ public final class ClientTrees {
         TREES.putAll(next);
     }
 
+    static int wanted() {
+        return wanted;
+    }
+
+    static void want(int more) {
+        wanting += more;
+    }
+
     static void spent(long since, int drawn, int more) {
         nanos += System.nanoTime() - since;
         trees += drawn;
@@ -148,5 +162,7 @@ public final class ClientTrees {
     /** Once for every frame that is drawn. */
     static void frame() {
         frames++;
+        wanted = wanting;
+        wanting = 0;
     }
 }

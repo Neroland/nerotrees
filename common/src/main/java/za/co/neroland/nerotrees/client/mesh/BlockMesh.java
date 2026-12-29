@@ -1,0 +1,165 @@
+package za.co.neroland.nerotrees.client.mesh;
+
+import java.util.Arrays;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+/**
+ * Blocks once turned into corners, kept to be drawn again every frame. A corner can belong to a leg and goes with its foot
+ * by a part of the way.
+ */
+public final class BlockMesh implements VertexConsumer {
+
+    /** x, y, z, u, v, normal x, y, z, and how far it goes with its foot. */
+    public static final int FLOATS = 9;
+    /** Colour, light, leg. */
+    public static final int INTS = 3;
+
+    /** How far a corner of the block that is being drawn goes with its foot. */
+    public interface Follows {
+        float at(float x, float y, float z);
+    }
+
+    private float[] floats = new float[1024 * FLOATS];
+    private int[] ints = new int[1024 * INTS];
+    private float[] ways = new float[0];
+    private int count;
+    private int leg = -1;
+    private Follows follows = (x, y, z) -> 0;
+
+    /** Which leg the next corners are part of; -1 for none. */
+    public void leg(int number, Follows by) {
+        leg = number;
+        follows = by;
+    }
+
+    public int count() {
+        return count;
+    }
+
+    public float[] floats() {
+        return floats;
+    }
+
+    public int[] ints() {
+        return ints;
+    }
+
+    /** Gives every corner of a square that keeps its shape the way the square really looks; no square looks nowhere. */
+    private void ways() {
+        ways = new float[count / 4 * 3];
+        for (int quad = 0; quad < count / 4; quad++) {
+            int a = quad * 4 * FLOATS;
+            int b = a + FLOATS;
+            int c = b + FLOATS;
+            int d = c + FLOATS;
+            boolean bends = false;
+            for (int corner = 0; corner < 4; corner++) {
+                bends |= ints[(quad * 4 + corner) * INTS + 2] >= 0;
+            }
+            if (!bends) {
+                float x1 = floats[c] - floats[a];
+                float y1 = floats[c + 1] - floats[a + 1];
+                float z1 = floats[c + 2] - floats[a + 2];
+                float x2 = floats[d] - floats[b];
+                float y2 = floats[d + 1] - floats[b + 1];
+                float z2 = floats[d + 2] - floats[b + 2];
+                ways[quad * 3] = y1 * z2 - z1 * y2;
+                ways[quad * 3 + 1] = z1 * x2 - x1 * z2;
+                ways[quad * 3 + 2] = x1 * y2 - y1 * x2;
+            }
+        }
+    }
+
+    /** Whether a square cannot be seen from a place, because it looks away. The graphics card would leave it out too. */
+    public boolean away(int quad, float x, float y, float z) {
+        int f = quad * 4 * FLOATS;
+        return ways[quad * 3] * (x - floats[f]) + ways[quad * 3 + 1] * (y - floats[f + 1])
+                + ways[quad * 3 + 2] * (z - floats[f + 2]) < 0;
+    }
+
+    public BlockMesh trim() {
+        floats = Arrays.copyOf(floats, count * FLOATS);
+        ints = Arrays.copyOf(ints, count * INTS);
+        ways();
+        return this;
+    }
+
+    //? if >=1.21 {
+    @Override
+    public VertexConsumer addVertex(float x, float y, float z) {
+        begin(x, y, z);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setColor(int r, int g, int b, int a) {
+        return setColor(a << 24 | r << 16 | g << 8 | b);
+    }
+
+    @Override
+    public VertexConsumer setUv(float u, float v) {
+        set(3, u);
+        set(4, v);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setUv1(int u, int v) {
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setUv2(int u, int v) {
+        ints[(count - 1) * INTS + 1] = u & 0xFFFF | v << 16;
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setNormal(float x, float y, float z) {
+        set(5, x);
+        set(6, y);
+        set(7, z);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setColor(int argb) {
+        ints[(count - 1) * INTS] = argb;
+        return this;
+    }
+    //?}
+
+    //? if >=26.3 {
+    @Override
+    public VertexConsumer setUv3(float u, float v) {
+        return this;
+    }
+    //?}
+
+    //? if >=1.21.11 {
+    @Override
+    public VertexConsumer setLineWidth(float width) {
+        return this;
+    }
+    //?}
+
+    private void set(int at, float value) {
+        floats[(count - 1) * FLOATS + at] = value;
+    }
+
+    private void begin(float x, float y, float z) {
+        if ((count + 1) * FLOATS > floats.length) {
+            floats = Arrays.copyOf(floats, floats.length * 2);
+            ints = Arrays.copyOf(ints, ints.length * 2);
+        }
+        count++;
+        set(0, x);
+        set(1, y);
+        set(2, z);
+        float part = leg < 0 ? 0 : follows.at(x, y, z);
+        set(8, part);
+        ints[(count - 1) * INTS] = -1;
+        ints[(count - 1) * INTS + 2] = part > 0 ? leg : -1;
+    }
+}

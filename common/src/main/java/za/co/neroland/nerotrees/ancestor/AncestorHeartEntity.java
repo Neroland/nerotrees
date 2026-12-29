@@ -196,7 +196,7 @@ public class AncestorHeartEntity extends BlockEntity {
         dx = Tags.number(tag, "x", 0);
         dy = Tags.number(tag, "y", 0);
         dz = Tags.number(tag, "z", 0);
-        larders = Tags.numbers(tag, "larders");
+        larders = Tags.ints(tag, "larders");
         taken = Tags.number(tag, "taken", 0) != 0;
     }
 

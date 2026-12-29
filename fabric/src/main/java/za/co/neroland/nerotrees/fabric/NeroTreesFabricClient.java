@@ -24,7 +24,9 @@ import net.minecraft.world.inventory.MenuType;
 *///?}
 
 import za.co.neroland.nerotrees.client.HeartRenderer;
+import za.co.neroland.nerotrees.client.MovingTreeRenderer;
 import za.co.neroland.nerotrees.client.TreeClient;
+import za.co.neroland.nerotrees.registry.content.MoveContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 
 /** Fabric client entry point: the clientbound payload receivers, the client tick, the commands and the renderer. */
@@ -41,8 +43,14 @@ public final class NeroTreesFabricClient implements ClientModInitializer {
                 ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER,
                         BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(SpeciesContent.HEART.get())),
                 HeartRenderer.provider());
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER,
+                        BuiltInRegistries.ENTITY_TYPE.getKey(MoveContent.MOVING_TREE.get())),
+                MovingTreeRenderer.provider());
         //?} else {
         /*BlockEntityRendererRegistry.register(SpeciesContent.HEART.get(), context -> new HeartRenderer());
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(MoveContent.MOVING_TREE.get(),
+                MovingTreeRenderer::new);
         *///?}
         TreeClient.screens(new TreeClient.Screens() {
             @Override

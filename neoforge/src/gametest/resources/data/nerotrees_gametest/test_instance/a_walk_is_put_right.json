@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:a_walk_is_put_right",
+  "environment": "nerotrees_gametest:a_walk_is_put_right",
+  "structure": "nerotrees_gametest:tree_field",
+  "max_ticks": 20000
+}

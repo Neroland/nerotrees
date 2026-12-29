@@ -26,6 +26,8 @@ public final class ModTags {
     public static final TagKey<Block> ANCESTOR_KEEPS = block("ancestor_keeps");
     /** What an Ancestor is made of. */
     public static final TagKey<Block> ANCESTOR = block("ancestor");
+    /** What grows on a tree and goes with it when it walks: fruit, nests, gifts. Never what a player builds. */
+    public static final TagKey<Block> GOES_ALONG = block("goes_along");
 
     /** Ore a wild tree stands over. */
     public static final TagKey<Block> SHOWS_ORE = block("shows_ore");
