@@ -50,6 +50,8 @@ public final class TreeData {
     public final Diary diary = new Diary();
     /** Spent stone by its place, with the ore it was. */
     public final Long2ObjectLinkedOpenHashMap<Identifier> spent = new Long2ObjectLinkedOpenHashMap<>();
+    /** The colour of the ore its roots drink now, counted from 1; 0 for none. The bark shows it. */
+    public int metal;
     /** When it last thought, in game time; 0 when it never did. */
     public long thought;
     /** For other features: each keeps what it needs under its own name. Never a player. */
@@ -128,6 +130,7 @@ public final class TreeData {
         out.putInt("shown", shown);
         out.putInt("stage", stage.ordinal());
         out.putInt("mood", mood.ordinal());
+        out.putInt("metal", metal);
         ListTag on = new ListTag();
         for (Identifier graft : grafts) {
             CompoundTag tag = new CompoundTag();
@@ -153,6 +156,7 @@ public final class TreeData {
         out.stage = Stage.byNumber(Tags.number(tag, "stage", 0));
         out.blooms = Tags.number(tag, "blooms", 0);
         out.mood = Mood.byNumber(Tags.number(tag, "mood", 1));
+        out.metal = Tags.number(tag, "metal", 0);
         out.hurt = Tags.real(tag, "hurt", 0);
         out.water = Tags.real(tag, "water", 50);
         out.light = Tags.number(tag, "light", 1) != 0;

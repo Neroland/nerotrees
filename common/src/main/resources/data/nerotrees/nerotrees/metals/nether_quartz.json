@@ -1,0 +1,8 @@
+{
+  "ores": [
+    "minecraft:nether_quartz_ore"
+  ],
+  "gives": "minecraft:quartz",
+  "count": 2,
+  "colour": "#F4EEE8"
+}

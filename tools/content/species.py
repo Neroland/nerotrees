@@ -85,7 +85,7 @@ def add(name):
                  "item.nerotrees." + seed + ".tooltip": TOOLTIPS[name]})
     DATA["data/nerotrees/nerotrees/species/%s.json" % name] = {
         "shape": living.shape(name), "sap": look["sap"], "bark": look["bark"][1], "job": "nerotrees:" + name,
-        "gift": "nerotrees:%s_gift" % name, "walks": name in WALKS}
+        "gift": "nerotrees:" + living.GIFTS[name], "walks": name in WALKS}
 
 
 for species_name in living.SPECIES:
@@ -119,6 +119,7 @@ TAGS.update({
     "nerotrees:block/living": WOODS + HEARTS + LEAVES + STRANDS,
     "nerotrees:block/living_logs": WOODS + HEARTS,
     "nerotrees:item/living_logs": WOODS,
+    "neroland:item/living_logs": WOODS,
     "nerotrees:item/seeds": [n + "_seed" for n in NAMES],
     "nerotrees:block/grows_on": ["#minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:mycelium",
                                  "minecraft:farmland", "#minecraft:sand", "minecraft:gravel", "minecraft:snow_block",

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "nerotrees:ember_nut",
+        "state": {
+          "ripe": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:ember_nut"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/ember_nut"
+}

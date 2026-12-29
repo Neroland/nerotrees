@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:emerald_ore",
+    "minecraft:deepslate_emerald_ore"
+  ],
+  "gives": "minecraft:emerald",
+  "count": 2,
+  "colour": "#4CDB7C"
+}

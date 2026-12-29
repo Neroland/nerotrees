@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "nerotrees:sun_melon",
+          "properties": {
+            "ripe": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:sun_melon"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/sun_melon"
+}

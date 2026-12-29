@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "nerotrees:block/root_hollow_top",
+    "front": "nerotrees:block/root_hollow_front",
+    "side": "nerotrees:block/root_hollow_side",
+    "bottom": "nerotrees:block/root_hollow_bottom"
+  }
+}

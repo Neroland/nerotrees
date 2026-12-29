@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/thorn_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/thorn"
+    }
+  }
+}

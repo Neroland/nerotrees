@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/frost_cone_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/frost_cone"
+    }
+  }
+}

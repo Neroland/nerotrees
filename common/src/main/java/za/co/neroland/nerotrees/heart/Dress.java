@@ -12,6 +12,7 @@ import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Plan;
+import za.co.neroland.nerotrees.grow.Room;
 import za.co.neroland.nerotrees.grow.Shape;
 import za.co.neroland.nerotrees.grow.Voxel;
 import za.co.neroland.nerotrees.species.Species;
@@ -31,6 +32,7 @@ public final class Dress {
     private final TreeBlocks own;
     private final TreeBlocks green;
     private final List<TreeBlocks> grafts;
+    private final Room room;
 
     private Dress(Species species, TreeData data, Body body, TreeBlocks green, List<TreeBlocks> grafts) {
         this.species = species;
@@ -40,6 +42,7 @@ public final class Dress {
         this.own = TreeBlocks.of(species);
         this.green = green;
         this.grafts = grafts;
+        this.room = Rooms.of(species, data);
     }
 
     /** Null when its species is not there (any more). */
@@ -81,6 +84,11 @@ public final class Dress {
 
     public Body body() {
         return body;
+    }
+
+    /** What its trunk leaves open. */
+    public Room room() {
+        return room;
     }
 
     public TreeBlocks blocks() {
@@ -149,7 +157,8 @@ public final class Dress {
 
     /** Whether the same tree has the same body and the same blocks in both. */
     public boolean same(Dress other) {
-        return body.equals(other.body) && own == other.own && green == other.green && grafts.equals(other.grafts);
+        return body.equals(other.body) && own == other.own && green == other.green && grafts.equals(other.grafts)
+                && room.equals(other.room);
     }
 
     public boolean owns(BlockState state) {

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/crystal_chime_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/crystal_chime"
+    }
+  }
+}

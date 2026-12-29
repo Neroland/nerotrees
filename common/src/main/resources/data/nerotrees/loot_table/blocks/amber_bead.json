@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "nerotrees:amber_bead",
+          "properties": {
+            "ripe": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:amber_bead"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/amber_bead"
+}

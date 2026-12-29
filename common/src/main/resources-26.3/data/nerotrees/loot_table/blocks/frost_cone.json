@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "nerotrees:frost_cone",
+        "state": {
+          "ripe": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:frost_cone"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/frost_cone"
+}

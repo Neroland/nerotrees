@@ -447,6 +447,16 @@ def register(g):
         return t
     block["spent_stone"] = spent_stone
 
+    def ore_sap():
+        """The strips of metal that shine through the bark of a Veinroot; grey, coloured in the game."""
+        t = Tex()
+        for y in range(16):
+            x = 7 + int(round(math.sin(y / 16 * 2 * math.pi) * 2))
+            for dx, light in ((-1, 3), (0, 5), (1, 4), (2, 2)):
+                t.set(x + dx, y, GREY[light])
+        return t
+    entity["ore_sap"] = ore_sap
+
     def wood_side(r=OAK, seed=3):
         return g.plates(r, (3, 2, 0.3, 0.9), seed)
 
@@ -727,6 +737,26 @@ def register(g):
         t.set(10, 11, STEM[3])
         t.set(9, 12, STEM[2])
         t.rim((66, 62, 92))
+
+    def graft(tones, bark):
+        """A cut branch with three leaves of its tree, its end bound in cord."""
+        def paint():
+            t = Tex()
+            b = steps(*bark)
+            for i in range(9):
+                t.rect(3 + i, 13 - i, 4 + i, 13 - i, b[4 if i % 3 else 5])
+                t.set(3 + i, 14 - i, b[2])
+            for n, (x, y) in enumerate(((8, 1), (4, 4), (10, 7))):
+                t.draw(x, y, ["...55", ".5*52", "55425", "42243", ".433."], dict(keys(ramp(tones[n * (len(tones) - 1) // 2])), **{"*": WHITE}))
+            for x, y in ((3, 11), (4, 12), (5, 13), (4, 10), (5, 11), (6, 12)):
+                t.set(x, y, PALE[5 if y < 12 else 3])
+            t.rim(mix(b[0], (52, 40, 70), 0.35))
+            return t
+        return paint
+    for name, look in g.SPECIES.items():
+        item[name + "_graft"] = graft(look["tones"], look["bark"])
+    for name, look in g.GUISES.items():
+        item[name + "_graft"] = graft(look["tones"], g.SPECIES[look["like"]]["bark"])
 
     @icon("ancestor_seed")
     def _(t):

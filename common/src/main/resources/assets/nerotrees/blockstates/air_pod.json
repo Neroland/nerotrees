@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/air_pod_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/air_pod"
+    }
+  }
+}

@@ -37,6 +37,22 @@ public final class NeroTreesConfig {
             "catchUpDays", 7, 0, 100, true,
             "how many days a tree makes up for when its part of the world was not loaded");
 
+    private static final ConfigValue<Integer> GIFT_SPEED = SCHEMA.intRange(
+            "giftSpeedPercent", 100, 1, 10_000, true,
+            "how fast gifts ripen, in percent (100 = a day and a half on a content tree)");
+    private static final ConfigValue<Integer> ORE_SPEED = SCHEMA.intRange(
+            "oreSpeedPercent", 100, 1, 10_000, true,
+            "how fast a Veinroot drinks ore, in percent (100 = one block of ore in ten minutes)");
+    private static final ConfigValue<Integer> ORE_YIELD = SCHEMA.intRange(
+            "oreYieldPercent", 100, 0, 1_000, true,
+            "how much a Veinroot makes of one block of ore, in percent (100 = 2 raw iron for a block of iron ore)");
+    private static final ConfigValue<Integer> ORE_REFILL = SCHEMA.intRange(
+            "oreRefillDays", 3, 0, 1_000, true,
+            "after how many days a tree fills one block of spent stone with its ore again; 0 = never");
+    private static final ConfigValue<Boolean> HOLD_STRANGERS = SCHEMA.bool(
+            "thornguardHoldsStrangers", false, true,
+            "whether an elder Thornguard on claimed land also slows players who may not build there");
+
     private NeroTreesConfig() {
     }
 
@@ -59,6 +75,29 @@ public final class NeroTreesConfig {
 
     public static long catchUpTicks() {
         return CATCH_UP.get() * 24_000L;
+    }
+
+    /** 1 for the usual speed. */
+    public static float giftSpeed() {
+        return GIFT_SPEED.get() / 100F;
+    }
+
+    /** 1 for the usual speed. */
+    public static float oreSpeed() {
+        return ORE_SPEED.get() / 100F;
+    }
+
+    public static int oreYield() {
+        return ORE_YIELD.get();
+    }
+
+    /** 0 for never. */
+    public static long oreRefillTicks() {
+        return ORE_REFILL.get() * 24_000L;
+    }
+
+    public static boolean thornguardHoldsStrangers() {
+        return HOLD_STRANGERS.get();
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

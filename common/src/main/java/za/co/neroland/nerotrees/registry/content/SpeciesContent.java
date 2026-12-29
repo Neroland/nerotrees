@@ -112,7 +112,7 @@ public final class SpeciesContent {
         return new Set(log, wood, leaves, strands, heart, seed);
     }
 
-    private static BlockBehaviour.Properties wood(BlockBehaviour.Properties properties) {
+    static BlockBehaviour.Properties wood(BlockBehaviour.Properties properties) {
         //? if >=26.4 {
         properties.sound(BlockSoundSets.WOOD);
         //?} else {
@@ -121,7 +121,7 @@ public final class SpeciesContent {
         return properties.mapColor(MapColor.WOOD).strength(2);
     }
 
-    private static BlockBehaviour.Properties green(BlockBehaviour.Properties properties) {
+    static BlockBehaviour.Properties green(BlockBehaviour.Properties properties) {
         //? if >=26.4 {
         properties.sound(BlockSoundSets.CHERRY_LEAVES);
         //?} else {

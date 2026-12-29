@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nerotrees:lantern_bud",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "minecraft:torch",
+    "count": 4
+  }
+}

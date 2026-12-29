@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "LCL",
+    "LLL"
+  ],
+  "key": {
+    "L": "#nerotrees:living_logs",
+    "S": "nerolandcore:heartsap",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "nerotrees:root_hollow",
+    "count": 1
+  }
+}

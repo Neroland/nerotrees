@@ -184,7 +184,8 @@ public class HeartBlockEntity extends BlockEntity {
         }
     }
 
-    private void tellClients() {
+    /** Something in {@link TreeData#look()} is different now. */
+    public void tellClients() {
         if (level instanceof ServerLevel server && !isRemoved()) {
             server.getChunkSource().blockChanged(worldPosition);
         }
@@ -678,6 +679,7 @@ public class HeartBlockEntity extends BlockEntity {
         look.putInt("shown", data.shown);
         look.putInt("stage", data.stage.ordinal());
         look.putInt("mood", data.mood.ordinal());
+        look.putInt("metal", data.metal);
         CompoundTag out = new CompoundTag();
         out.put(TREE, look);
         return out;

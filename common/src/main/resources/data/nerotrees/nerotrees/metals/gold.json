@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:gold_ore",
+    "minecraft:deepslate_gold_ore"
+  ],
+  "gives": "minecraft:raw_gold",
+  "count": 2,
+  "colour": "#FFD84A"
+}

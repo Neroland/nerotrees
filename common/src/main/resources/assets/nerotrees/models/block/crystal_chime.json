@@ -1,0 +1,220 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "skin": "nerotrees:block/crystal_chime",
+    "particle": "nerotrees:block/crystal_chime",
+    "tint": "nerotrees:block/crystal_chime_tint"
+  },
+  "elements": [
+    {
+      "from": [
+        6.0,
+        1,
+        6.0
+      ],
+      "to": [
+        10.0,
+        13,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#skin",
+          "uv": [
+            8,
+            8,
+            12,
+            12
+          ]
+        }
+      },
+      "light_emission": 7,
+      "shade": false
+    },
+    {
+      "from": [
+        7,
+        13,
+        8
+      ],
+      "to": [
+        9,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        13,
+        7
+      ],
+      "to": [
+        8,
+        16,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            0,
+            12,
+            2,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.95,
+        0.9499999999999993,
+        5.95
+      ],
+      "to": [
+        10.05,
+        13.05,
+        10.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tint",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#tint",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#tint",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#tint",
+          "uv": [
+            0,
+            0,
+            4,
+            12
+          ],
+          "tintindex": 0
+        },
+        "up": {
+          "texture": "#tint",
+          "uv": [
+            8,
+            0,
+            12,
+            4
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#tint",
+          "uv": [
+            8,
+            8,
+            12,
+            12
+          ],
+          "tintindex": 0
+        }
+      },
+      "light_emission": 12,
+      "shade": false
+    }
+  ]
+}

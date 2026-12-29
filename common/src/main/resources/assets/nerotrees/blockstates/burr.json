@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/burr_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/burr"
+    }
+  }
+}

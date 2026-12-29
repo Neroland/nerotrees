@@ -1,0 +1,178 @@
+package za.co.neroland.nerotrees.grow;
+
+import java.util.Arrays;
+
+import org.jetbrains.annotations.Nullable;
+
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
+/**
+ * The rooms inside a thick trunk. The plan of a Hollowheart is solid; what this says is left open. A storey is three
+ * blocks high with one of wood under it, and the walls are as thick as they have to be to hold: every place of a room has
+ * wood, or more room, on all eight sides.
+ *
+ * @param floors   storeys, from the ground up; 0 for none
+ * @param openings doors and windows, three numbers each: the place, and the way out along x and along z. An opening
+ *                 stays open when the trunk grows thicker around it
+ */
+public record Room(int floors, int[] openings) {
+
+    public static final Room NONE = new Room(0, new int[0]);
+    /** From one floor to the next. */
+    public static final int STOREY = 4;
+    /** So many storeys fit in one tree. */
+    public static final int MOST_FLOORS = 3;
+    /** A storey with fewer places than this is no room. */
+    public static final int SMALLEST = 4;
+    /** A trunk is never thicker than this around a room. */
+    private static final int THICKEST = 7;
+
+    /** The lowest open layer of the storey that {@code y} belongs to, counted from 0; negative below the first. */
+    public static int storey(int y) {
+        return Math.floorDiv(y - 1, STOREY);
+    }
+
+    public static int floor(int storey) {
+        return 1 + storey * STOREY;
+    }
+
+    /** Every place of the plan that stays open. */
+    public IntOpenHashSet open(Plan plan) {
+        IntOpenHashSet out = new IntOpenHashSet();
+        for (int storey = 0; storey < floors; storey++) {
+            out.addAll(storey(plan, storey));
+        }
+        for (int i = 0; i + 2 < openings.length; i += 3) {
+            int cell = openings[i];
+            for (int step = 0; step < THICKEST && wood(plan, cell); step++) {
+                out.add(cell);
+                cell = Cells.move(cell, openings[i + 1], 0, openings[i + 2]);
+            }
+        }
+        return out;
+    }
+
+    /** The places of one storey, whether the tree has it already or not. Empty when the trunk is too thin there. */
+    public static IntOpenHashSet storey(Plan plan, int storey) {
+        IntOpenHashSet out = new IntOpenHashSet();
+        int floor = floor(storey);
+        int most = 0;
+        for (int y = floor; y < floor + STOREY - 1; y++) {
+            int layer = 0;
+            for (int x = -THICKEST; x <= THICKEST; x++) {
+                for (int z = -THICKEST; z <= THICKEST; z++) {
+                    int cell = Cells.at(x, y, z);
+                    if (inside(plan, cell)) {
+                        out.add(cell);
+                        layer++;
+                    }
+                }
+            }
+            most = y == floor ? layer : Math.min(most, layer);
+        }
+        if (most < SMALLEST) {
+            out.clear();
+        }
+        return out;
+    }
+
+    private static boolean inside(Plan plan, int cell) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (!wood(plan, Cells.move(cell, dx, 0, dz))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean wood(Plan plan, int cell) {
+        int voxel = plan.voxel(cell);
+        return voxel >= 0 && Voxel.part(voxel).wooden() && Voxel.part(voxel) != Part.HEART;
+    }
+
+    /**
+     * The way through the wall from {@code cell}, the first one inside included in nothing: only wood, from the outside
+     * in. Null when it does not lead into a room within a few blocks.
+     */
+    public int @Nullable [] through(Plan plan, int cell, int dx, int dz) {
+        IntOpenHashSet rooms = new Room(floors, new int[0]).open(plan);
+        int[] out = new int[THICKEST];
+        int count = 0;
+        while (count < THICKEST && wood(plan, cell)) {
+            if (rooms.contains(cell)) {
+                return count == 0 ? null : Arrays.copyOf(out, count);
+            }
+            out[count++] = cell;
+            cell = Cells.move(cell, dx, 0, dz);
+        }
+        return null;
+    }
+
+    /** The same with one more opening, seen from outside: {@code dx} and {@code dz} lead in. */
+    public Room with(int[] cells, int dx, int dz) {
+        int[] all = Arrays.copyOf(openings, openings.length + 3);
+        // Kept from its inner end, so that all of it stays open and new wood outside opens as well.
+        all[openings.length] = cells[cells.length - 1];
+        all[openings.length + 1] = -dx;
+        all[openings.length + 2] = -dz;
+        return new Room(floors, all);
+    }
+
+    public Room withFloor() {
+        return new Room(floors + 1, openings);
+    }
+
+    /** A place that is open in this storey and the next one, beside a wall, nearest to {@code near}: for a ladder. */
+    public static int shaft(Plan plan, int storey, int near) {
+        IntOpenHashSet low = storey(plan, storey);
+        IntOpenHashSet high = storey(plan, storey + 1);
+        int best = Integer.MIN_VALUE;
+        int nearest = Integer.MAX_VALUE;
+        int floor = floor(storey);
+        for (int cell : low.toIntArray()) {
+            if (Cells.y(cell) != floor || !high.contains(Cells.move(cell, 0, STOREY, 0)) || wall(low, high, cell) == null) {
+                continue;
+            }
+            int x = Cells.x(cell) - Cells.x(near);
+            int z = Cells.z(cell) - Cells.z(near);
+            int far = (x * x + z * z) * 1024 + (Cells.x(cell) + 16) * 32 + Cells.z(cell) + 16;
+            if (far < nearest) {
+                nearest = far;
+                best = cell;
+            }
+        }
+        return best;
+    }
+
+    /** The way to a wall that stands beside {@code cell} all the way up to the next storey, as x and z; null for none. */
+    public static int @Nullable [] wall(IntOpenHashSet low, IntOpenHashSet high, int cell) {
+        for (int[] way : new int[][] {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}) {
+            boolean all = true;
+            for (int up = 0; up < STOREY + 1 && all; up++) {
+                int beside = Cells.move(cell, way[0], up, way[1]);
+                all = !low.contains(beside) && !high.contains(beside);
+            }
+            if (all) {
+                return way;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Room room && floors == room.floors && Arrays.equals(openings, room.openings);
+    }
+
+    @Override
+    public int hashCode() {
+        return floors * 31 + Arrays.hashCode(openings);
+    }
+
+    @Override
+    public String toString() {
+        return "Room[" + floors + " floors, " + openings.length / 3 + " openings]";
+    }
+}

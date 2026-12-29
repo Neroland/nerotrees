@@ -16,6 +16,7 @@ import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
 import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Plan;
+import za.co.neroland.nerotrees.grow.Room;
 import za.co.neroland.nerotrees.grow.Voxel;
 
 /**
@@ -42,7 +43,7 @@ final class GrowthPass {
 
     enum Result { GOING_ON, DONE, NOT_LOADED }
 
-    private record Plans(Plan before, Plan after, int[] order, int[] leaving) {
+    private record Plans(Plan before, Plan after, int[] order, int[] leaving, IntOpenHashSet open) {
     }
 
     private final Dress dress;
@@ -63,11 +64,11 @@ final class GrowthPass {
         this.dress = dress;
         this.before = before;
         this.to = to;
-        this.plans = CompletableFuture.supplyAsync(() -> plan(before.body(), from, dress.body(), to),
+        this.plans = CompletableFuture.supplyAsync(() -> plan(before.body(), from, dress.body(), to, dress.room()),
                 Util.backgroundExecutor());
     }
 
-    private static Plans plan(Body old, int from, Body body, int to) {
+    private static Plans plan(Body old, int from, Body body, int to, Room room) {
         Plan after = Grower.plan(body, to);
         Plan before = from == to && old.equals(body) ? after : Grower.plan(old, from);
         IntOpenHashSet leaving = new IntOpenHashSet();
@@ -78,7 +79,7 @@ final class GrowthPass {
                 }
             }
         }
-        return new Plans(before, after, after.order(), leaving.toIntArray());
+        return new Plans(before, after, after.order(), leaving.toIntArray(), room.open(after));
     }
 
     int to() {
@@ -167,6 +168,15 @@ final class GrowthPass {
     private void place(ServerLevel level, Plans all, int cell, BlockPos pos, Budget budget) {
         BlockState wanted = dress.state(all.after(), cell);
         BlockState now = level.getBlockState(pos);
+        if (all.open().contains(cell)) {
+            // A room in the trunk. What somebody has put into it stays.
+            if (dress.isWood(now) && all.before().has(cell)) {
+                level.removeBlock(pos, false);
+                budget.blocks--;
+            }
+            standing.add(cell);
+            return;
+        }
         if (wanted == null || wanted.isAir()) {
             return;
         }

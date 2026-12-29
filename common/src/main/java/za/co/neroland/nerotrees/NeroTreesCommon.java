@@ -10,13 +10,21 @@ import org.slf4j.LoggerFactory;
 
 import za.co.neroland.nerotrees.command.TreeCommands;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.gift.Gifts;
+import za.co.neroland.nerotrees.graft.Crossing;
+import za.co.neroland.nerotrees.graft.Grafting;
 import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.job.Jobs;
 import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
+import za.co.neroland.nerotrees.ore.OreRoots;
 import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModCreativeTab;
 import za.co.neroland.nerotrees.registry.ModDataComponents;
+import za.co.neroland.nerotrees.registry.ModMenus;
+import za.co.neroland.nerotrees.registry.content.GiftContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
+import za.co.neroland.nerotrees.room.RoomKeeper;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
 
 /**
@@ -53,8 +61,16 @@ public final class NeroTreesCommon {
         //    blocks before its block entities and items); the creative tab stays last.
         ModDataComponents.init();
         SpeciesContent.init();
+        GiftContent.init();
+        ModMenus.init();
         ModCreativeTab.init();
         Groves.init();
+        Groves.listen(new Gifts());
+        Groves.listen(new Grafting());
+        Groves.listen(new Crossing());
+        Groves.listen(new OreRoots());
+        Groves.listen(new Jobs());
+        Groves.listen(new RoomKeeper());
 
         // 4. Player data (reserved): every store that names a player registers its eraser and exporter with Neroland
         //    Core here. There is none yet.
@@ -84,5 +100,7 @@ public final class NeroTreesCommon {
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
         Groves.stop();
+        OreRoots.forget();
+        Jobs.forget();
     }
 }

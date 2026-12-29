@@ -3,6 +3,7 @@ package za.co.neroland.nerotrees.registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
@@ -18,6 +19,19 @@ public final class ModTags {
     public static final TagKey<Block> MAKES_WAY = block("makes_way");
     /** Every block of every living tree. */
     public static final TagKey<Block> LIVING = block("living");
+
+    /** Everything that hangs in a crown until somebody picks it. */
+    public static final TagKey<Block> GIFTS = block("gifts");
+    /** The ores a Veinroot drinks. */
+    public static final TagKey<Block> DRINKABLE_ORES = block("drinkable_ores");
+    /** Ores no tree may drink, whatever other tags say. */
+    public static final TagKey<Block> NOT_DRINKABLE = block("not_drinkable");
+    /** Ores a tree drinks but does not bring back. */
+    public static final TagKey<Block> NO_REFILL = block("no_refill");
+
+    /** What a Hollowheart grows into its wall as a window. */
+    public static final TagKey<Item> WINDOWS =
+            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "windows"));
 
     private ModTags() {
     }

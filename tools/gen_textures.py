@@ -42,7 +42,7 @@ REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 
 from neroland_style import finish, is_finished, save_block  # noqa: E402
-from species import SPECIES  # noqa: E402
+from species import GUISES, SPECIES  # noqa: E402
 
 NAMESPACE = "nerotrees"
 TEXTURES = REPO / "common" / "src" / "main" / "resources" / "assets" / NAMESPACE / "textures"
@@ -444,11 +444,11 @@ LEAVES = {
 }
 
 
-def leaves(name, tone):
-    r = ramp(SPECIES[name]["tones"][tone])
+def leaves(name, tone, like=None):
+    r = ramp((GUISES if like else SPECIES)[name]["tones"][tone])
     # Light falls through leaves: their shade is softer than that of wood, or a whole crown looks dull from afar.
     r[:4] = [mix(r[0], r[2], 0.55), mix(r[1], r[3], 0.5), mix(r[2], r[3], 0.8), mix(r[3], r[4], 0.45)]
-    shapes, places = LEAVES[name]
+    shapes, places = LEAVES[like or name]
     t = Tex(wrap=True)
     level = {}
     for x0, y0, which, change in places:
@@ -736,6 +736,9 @@ def register_species():
 
 
 register_species()
+for guise, look in GUISES.items():
+    for number in range(len(look["tones"])):
+        BLOCK["%s_leaves_%d" % (guise, number)] = lambda n=guise, i=number, o=look["like"]: leaves(n, i, o)
 
 from texture_sets import register  # noqa: E402
 

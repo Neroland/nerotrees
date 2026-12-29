@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:vein_root",
+    "nerotrees:root_hollow",
     "nerotrees:heartoak_log",
     "nerotrees:heartoak_wood",
     "nerotrees:veinroot_log",

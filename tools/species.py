@@ -54,6 +54,17 @@ SPECIES = {
         bark=("#3F8068", "#5CAB8A", "#93D6B2"), sap="#9BFFE0", wood=("#7FA79C", "#A5CABF", "#CBE6DD")),
 }
 
+# The looks a tree takes on by itself: only their leaves are their own, the rest is that of ``like``.
+GUISES = {
+    "moonwheel": dict(name="Moonwheel", like="larder_tree", tones=["#C9C6F2", "#D9D3F8", "#E9DFFB", "#FBF0D8"]),
+}
+# What each species bears: the name of the block that hangs in its crown
+GIFTS = {
+    "heartoak": "heartsap_bead", "veinroot": "geode_pod", "larder_tree": "applebread", "lantern_willow": "lantern_bud",
+    "strider_elm": "burr", "hollowheart": "amber_bead", "thornguard": "thorn", "airbloom": "air_pod",
+    "emberpalm": "ember_nut", "frostspire": "frost_cone", "voidbloom": "void_fruit", "chimewood": "crystal_chime",
+}
+
 SHAPE_KEYS = ("habit", "height", "spread", "trunk", "limbs", "cloud", "bare", "bend", "roots", "paint")
 
 

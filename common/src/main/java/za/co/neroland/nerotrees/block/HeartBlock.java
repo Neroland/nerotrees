@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerotrees.gift.Land;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.item.SeedTraits;
 import za.co.neroland.nerotrees.registry.ModTags;
@@ -99,6 +101,9 @@ public class HeartBlock extends LivingBlock implements EntityBlock {
         super.setPlacedBy(level, pos, state, by, stack);
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof HeartBlockEntity heart) {
             heart.planted(SeedTraits.of(stack));
+            if (by instanceof ServerPlayer player) {
+                Land.planted(player.level(), heart, player);
+            }
         }
     }
 
