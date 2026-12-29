@@ -3,6 +3,7 @@ package za.co.neroland.nerotrees.wake;
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -118,18 +119,24 @@ public final class WakeSearch {
         return y < 0 || y == 0 && (x < 0 || x == 0 && Cells.z(a) < Cells.z(b));
     }
 
-    /** How grown a living tree is that is about as high as the ordinary one was: a sapling at least, never an elder. */
-    public static int growth(int height, int full) {
-        float part = (height / (float) Math.max(1, full) - 0.1F) / 0.9F;
-        int out = Math.round(part * Stage.GROWN) / 10 * 10;
-        return Math.max(Stage.SAPLING.growth(), Math.min(Stage.GROWN - 100, out));
+    /** How much of the way from a grown tree to an elder it has behind it: the higher, the older. */
+    public static float age(int height) {
+        return Stage.MATURE.day() + (Stage.ELDER.day() - Stage.MATURE.day()) * Math.max(0, Math.min(0.9F, height / 30F));
     }
 
-    /** The age that goes with it. */
-    public static float age(int growth) {
-        boolean mature = growth >= Stage.MATURE.growth();
-        Stage from = mature ? Stage.MATURE : Stage.SAPLING;
-        Stage to = mature ? Stage.ELDER : Stage.MATURE;
-        return from.day() + (to.day() - from.day()) * (growth - from.growth()) / (float) (to.growth() - from.growth());
+    /** The logs in the column of the foot, or in the four of a thick trunk: these are the trunk. */
+    public static IntOpenHashSet trunk(Tree tree) {
+        IntOpenHashSet logs = new IntOpenHashSet(tree.logs());
+        IntOpenHashSet out = new IntOpenHashSet();
+        IntArrayList open = new IntArrayList(new int[] {tree.foot()});
+        while (!open.isEmpty() && out.size() < 9) {
+            int cell = open.removeInt(0);
+            if (logs.contains(cell) && out.add(Cells.move(cell, 0, -Cells.y(cell), 0))) {
+                for (int way = 0; way < 4; way++) {
+                    open.add(Cells.move(cell, way < 2 ? way * 2 - 1 : 0, 0, way < 2 ? 0 : way * 2 - 5));
+                }
+            }
+        }
+        return out;
     }
 }

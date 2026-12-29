@@ -25,7 +25,8 @@ All notable changes to NeroTrees are documented here. The format follows
   posts load and unload its chests. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
 - Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
   `wildTreeOneInChunks` makes them rarer or turns them off.
-- Heartsap wakes an ordinary tree: use it on the trunk, and a living tree grows in its place.
+- Heartsap wakes an ordinary tree, also one from another mod: use it on the trunk. It keeps its shape and its wood, its sap
+  glows, it has moods, gets a face when it is old enough and gives a small gift now and then: an oak apples, a cherry petals.
 - The leaves of ordinary trees have small gifts, one for each kind. The setting `ordinaryLeafGifts` turns them off.
 - Rootweb: trees whose roots touch share water, help the young and the hurt, and warn each other with a flash of sap.
 - Grove Tender: a machine that waters, feeds and mends every living tree within 16 blocks, and in timber mode fells grown

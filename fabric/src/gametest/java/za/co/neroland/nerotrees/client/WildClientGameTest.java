@@ -139,27 +139,44 @@ public final class WildClientGameTest implements FabricClientGameTest {
                 tender.setItem(GroveTenderBlockEntity.OUT, item("nerotrees:heartoak_log", 40));
             }
         });
+        world.getServer().runCommand("place feature minecraft:cherry -20 160 0");
+        world.getServer().runCommand("place feature minecraft:mega_jungle_tree 0 160 28");
+        world.getServer().runCommand("time set 13500");
+        BlockPos cherry = new BlockPos(-20, 160, 0);
+        BlockPos jungle = new BlockPos(0, 160, 28);
         TreesClientGameTest.look(world, 0, 166, -20, 0, 4);
         context.waitTicks(100);
         context.takeScreenshot("wake_1_before");
+        for (BlockPos foot : List.of(oak, cherry, jungle)) {
+            world.getServer().runOnServer(server -> wake(server, foot));
+        }
+        context.waitTicks(60);
+        context.takeScreenshot("wake_2_awake");
         world.getServer().runOnServer(server -> {
-            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-            player.setGameMode(GameType.CREATIVE);
-            player.getAbilities().flying = true;
-            player.onUpdateAbilities();
-            ItemStack sap = item("nerolandcore:heartsap", 1);
-            player.setItemInHand(InteractionHand.MAIN_HAND, sap);
-            player.gameMode.useItemOn(player, server.overworld(), sap, InteractionHand.MAIN_HAND,
-                    new BlockHitResult(Vec3.atCenterOf(oak.above()), Direction.NORTH, oak.above(), false));
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            if (Groves.heartAt(server.overworld(), oak) == null) {
-                throw new AssertionError("the oak sleeps on");
+            for (BlockPos foot : List.of(oak, cherry, jungle)) {
+                HeartBlockEntity tree = Groves.treeAt(server.overworld(), foot);
+                tree.data().age = Stage.ELDER.day() + 1;
+                tree.data().water = 90;
+                tree.data().thought = server.overworld().getGameTime() - 48_000;
             }
         });
-        context.waitTicks(12);
-        context.takeScreenshot("wake_2_growing");
-        context.waitTicks(300);
-        context.takeScreenshot("wake_3_awake");
+        context.waitTicks(160);
+        world.getServer().runOnServer(server -> {
+            for (BlockPos foot : List.of(oak, cherry, jungle)) {
+                HeartBlockEntity tree = Groves.treeAt(server.overworld(), foot);
+                NeroTreesCommon.LOGGER.info("wild: woken {} is {} and {}, {} blocks", tree.data().woken.log(), tree.data().stage,
+                        tree.data().mood, tree.plan().size());
+            }
+        });
+        context.takeScreenshot("wake_3_elder");
+        for (BlockPos foot : List.of(oak, cherry, jungle)) {
+            String name = foot == oak ? "oak" : foot == cherry ? "cherry" : "jungle";
+            int far = foot == jungle ? 9 : 5;
+            TreesClientGameTest.look(world, foot.getX() + (foot == jungle ? 1 : 0.5), 161, foot.getZ() - far, 0, foot == jungle ? -12 : -8);
+            context.waitTicks(60);
+            context.takeScreenshot("wake_face_" + name);
+        }
+        world.getServer().runCommand("time set noon");
         TreesClientGameTest.look(world, 16.5, 161, -11, 0, 8);
         context.waitTicks(60);
         context.takeScreenshot("tender");
@@ -176,6 +193,21 @@ public final class WildClientGameTest implements FabricClientGameTest {
         context.waitTicks(20);
         context.takeScreenshot("stone");
         world.getServer().runCommand("gamemode spectator @a");
+    }
+
+    private static void wake(MinecraftServer server, BlockPos foot) {
+        ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+        player.setGameMode(GameType.CREATIVE);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        ItemStack sap = item("nerolandcore:heartsap", 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sap);
+        player.gameMode.useItemOn(player, server.overworld(), sap, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(foot.above()), Direction.NORTH, foot.above(), false));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        if (Groves.treeAt(server.overworld(), foot) == null) {
+            throw new AssertionError("the tree at " + foot + " sleeps on");
+        }
     }
 
     private static ItemStack item(String id, int count) {

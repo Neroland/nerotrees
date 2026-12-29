@@ -26,6 +26,7 @@ import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.gift.Gifts;
 import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Voxel;
 import za.co.neroland.nerotrees.species.Species;
@@ -169,7 +170,7 @@ public final class Groves {
 
     /** The same for a block that may be gone already. */
     public static @Nullable HeartBlockEntity treeAt(ServerLevel level, BlockPos pos, BlockState state) {
-        if (!(state.getBlock() instanceof LivingBlock)) {
+        if (!LivingBlock.ofTree(state)) {
             return null;
         }
         HeartBlockEntity best = null;
@@ -218,12 +219,27 @@ public final class Groves {
         return heart;
     }
 
+    /** Puts the Heart of a woken tree into the ground at {@code pos}. All its blocks stand already. */
+    public static @Nullable HeartBlockEntity wake(ServerLevel level, BlockPos pos, TreeData tree) {
+        Species species = SpeciesCatalog.of(level.getServer()).get(tree.species);
+        if (species == null || tree.woken == null || !level.isLoaded(pos)) {
+            return null;
+        }
+        level.setBlock(pos, TreeBlocks.of(species).heart(true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        HeartBlockEntity heart = heartAt(level, pos);
+        if (heart != null) {
+            heart.take(tree);
+        }
+        return heart;
+    }
+
     /** Takes a tree away, every block of it, dropping nothing. Nobody hears of it. Its data keeps its ripe gifts. */
     public static TreeData clear(ServerLevel level, HeartBlockEntity heart) {
         Gifts.shed(heart, false);
         Plan plan = heart.plan();
         Dress dress = heart.standing();
         TreeData out = heart.lift();
+        BlockState under = heart.woken() ? out.woken.ground() : Blocks.AIR.defaultBlockState();
         if (plan != null && dress != null) {
             int[] order = plan.order();
             for (int i = order.length - 1; i >= 0; i--) {
@@ -233,12 +249,55 @@ public final class Groves {
                 }
             }
         }
-        level.removeBlock(heart.getBlockPos(), false);
+        level.setBlock(heart.getBlockPos(), under, Block.UPDATE_ALL);
         return out;
     }
 
-    /** Kills a tree: the Heart goes out and is gone, the leaves fall, and the wood stays where it is. */
+    /** Whether enough of a woken tree is left: its foot, and a quarter of its logs. What is not loaded counts as left. */
+    static boolean stands(ServerLevel level, HeartBlockEntity heart) {
+        Plan plan = heart.plan();
+        Dress dress = heart.standing();
+        if (plan == null || dress == null) {
+            return true;
+        }
+        int logs = 0;
+        int left = 0;
+        boolean foot = false;
+        for (int cell : plan.order()) {
+            if (Voxel.part(plan.voxel(cell)) == Part.LOG) {
+                logs++;
+                BlockPos pos = heart.posOf(cell);
+                if (!level.isLoaded(pos) || dress.isWood(level.getBlockState(pos))) {
+                    left++;
+                    foot |= Voxel.limb(plan.voxel(cell)) == 0 && Cells.y(cell) <= 3;
+                }
+            }
+        }
+        return foot && left * 4 >= logs;
+    }
+
+    /** Makes a woken tree an ordinary one again: only its Heart goes, and the ground comes back. */
+    public static void sleep(ServerLevel level, HeartBlockEntity heart) {
+        Woken woken = heart.data().woken;
+        if (woken == null || heart.lifted()) {
+            return;
+        }
+        tell("gone", listener -> listener.gone(heart, null));
+        heart.lift();
+        if (heartAt(level, heart.getBlockPos()) == heart) {
+            level.setBlock(heart.getBlockPos(), woken.ground(), Block.UPDATE_ALL);
+        }
+    }
+
+    /**
+     * Kills a tree: the Heart goes out and is gone, the leaves fall, and the wood stays where it is. One that was woken
+     * only sleeps again.
+     */
     public static void kill(ServerLevel level, HeartBlockEntity heart) {
+        if (heart.woken()) {
+            sleep(level, heart);
+            return;
+        }
         heart.plan();
         wither(level, heart);
         heart.lift();
@@ -249,7 +308,7 @@ public final class Groves {
     public static void wither(ServerLevel level, HeartBlockEntity heart) {
         Plan plan = heart.plan();
         Dress dress = heart.standing();
-        if (plan == null || dress == null) {
+        if (plan == null || dress == null || heart.woken()) {
             return;
         }
         IntArrayList green = new IntArrayList();
@@ -324,7 +383,9 @@ public final class Groves {
 
     /** The Heart was broken, burnt, blown up or replaced. */
     static void lost(ServerLevel level, HeartBlockEntity heart) {
-        HeartListener.Cut cut = TreeTouch.heartCut(level, heart.getBlockPos());
+        HeartListener.Cut by = TreeTouch.heartCut(level, heart.getBlockPos());
+        // Whoever digs up the Heart of a woken tree only puts it to sleep.
+        HeartListener.Cut cut = heart.woken() ? null : by;
         if (heart.data().shown == 0) {
             return;
         }

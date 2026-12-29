@@ -13,6 +13,8 @@ import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Voxel;
+import za.co.neroland.nerotrees.heart.Woken;
+import za.co.neroland.nerotrees.species.Species;
 
 /** The bark of a tree that drinks ore glows in the colour of the metal, and the glow climbs from the roots. */
 final class OreSap implements TreeLayer {
@@ -34,12 +36,15 @@ final class OreSap implements TreeLayer {
     public void draw(ClientTree tree, double ticks, Canvas out) {
         int metal = tree.heart().data().metal;
         Plan plan = tree.plan();
-        if (metal <= 0 || plan == null || tree.away() > SEEN) {
+        Woken woken = tree.heart().data().woken;
+        if (metal <= 0 && woken == null || plan == null || tree.away() > SEEN) {
             return;
         }
         int[] all = faces.computeIfAbsent(plan, OreSap::find);
         Canvas.Pen pen = out.pen(TEXTURE, true, Canvas.BRIGHT);
-        int colour = Tones.metal(metal - 1);
+        Species species = metal > 0 ? null : tree.heart().species();
+        // A woken tree drinks no ore: the sap itself shows, in the colour of its own kind.
+        int colour = species == null ? Tones.metal(Math.max(0, metal - 1)) : species.sap();
         for (int i = 0; i < all.length; i += 2) {
             int cell = all[i];
             int[] side = SIDES[all[i + 1]];

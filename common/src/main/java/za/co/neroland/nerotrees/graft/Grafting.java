@@ -55,7 +55,7 @@ public final class Grafting implements HeartListener {
             GroveGuard.tell(player, "nerotrees.stone.refused");
             return InteractionResult.FAIL;
         }
-        String refused = !ClaimChecks.mayInteract(player, level, pos) ? "land"
+        String refused = !ClaimChecks.mayInteract(player, level, pos) ? "land" : tree.woken() ? "graft.woken"
                 : tree.data().stage.ordinal() < Stage.MATURE.ordinal() || tree.data().stage == Stage.ANCESTOR ? "graft.young"
                 : tree.data().mood == Mood.WOUNDED ? "graft.wounded" : null;
         if (refused == null) {
@@ -99,6 +99,9 @@ public final class Grafting implements HeartListener {
     /** Ties a graft on, whoever does it. The reason why not, or null when it holds. */
     public static @Nullable String tie(HeartBlockEntity tree, GraftItem graft) {
         TreeData data = tree.data();
+        if (tree.woken()) {
+            return "graft.woken";
+        }
         if (data.grafts.size() >= Body.MOST_GRAFTS) {
             return "graft.full";
         }

@@ -3,6 +3,7 @@ package za.co.neroland.nerotrees.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +29,16 @@ public abstract class LivingBlock extends Block {
 
     /** Whether the tree is hurt when this is broken: wood, but not leaves. */
     public abstract boolean wooden();
+
+    /** Whether it could be part of a tree: one of ours, or the wood or leaves of an ordinary tree, which may be awake. */
+    public static boolean ofTree(BlockState state) {
+        return state.getBlock() instanceof LivingBlock || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES);
+    }
+
+    /** Whether {@code state}, a block of a tree, is its wood. */
+    public static boolean woody(BlockState state) {
+        return state.getBlock() instanceof LivingBlock living ? living.wooden() : state.is(BlockTags.LOGS);
+    }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {

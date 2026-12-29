@@ -79,7 +79,7 @@ public final class TreeTouch {
                 }
             }
             if (!dealt && !tree.lifted()) {
-                tree.wasCut(cut.state().getBlock() instanceof LivingBlock block && block.wooden());
+                tree.wasCut(LivingBlock.woody(cut.state()));
             }
         }
     }
@@ -94,6 +94,19 @@ public final class TreeTouch {
             out *= rule.speed(state, player, level, pos);
         }
         return out;
+    }
+
+    /** The same for a block that is not ours: wood or leaves of an ordinary tree, which may be awake. */
+    public static InteractionResult useWoken(Level level, BlockPos pos, BlockState state, Player player,
+            InteractionHand hand, ItemStack stack) {
+        if (state.getBlock() instanceof LivingBlock || !LivingBlock.ofTree(state)) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide() && HeartBlockEntity.seen().stream()
+                .noneMatch(heart -> heart.woken() && heart.getLevel() == level && heart.has(pos))) {
+            return InteractionResult.PASS;
+        }
+        return use(level, pos, state, player, hand, stack);
     }
 
     public static InteractionResult use(Level level, BlockPos pos, BlockState state, Player player,

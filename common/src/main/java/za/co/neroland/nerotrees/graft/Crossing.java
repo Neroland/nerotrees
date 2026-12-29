@@ -53,7 +53,7 @@ public final class Crossing implements HeartListener {
 
     private static boolean ready(HeartBlockEntity tree) {
         int stage = tree.data().stage.ordinal();
-        return tree.data().mood == Mood.THRIVING && stage >= Stage.MATURE.ordinal() && stage < Stage.ANCESTOR.ordinal();
+        return !tree.woken() && tree.data().mood == Mood.THRIVING && stage >= Stage.MATURE.ordinal() && stage < Stage.ANCESTOR.ordinal();
     }
 
     /** The nearest tree of another kind that can cross. */

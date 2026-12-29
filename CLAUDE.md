@@ -23,6 +23,10 @@ Rules of the tree code:
   from `tools/species.py`. The server sends its species to its clients.
 - **Features hook in through `heart/HeartListener`** (`Groves.listen`), `Groves.ticker` and `client/TreeLayer`
   (`ClientTrees.layer`); they never reach into the growth code. State of a feature goes into `TreeData.more` under its own key.
+- **A woken tree is never rebuilt.** Heartsap on an ordinary tree leaves its blocks alone: the Heart goes into the ground under
+  the trunk and `heart/Woken` lists the blocks. `HeartBlockEntity.woken()` says so; it does not grow, walk, graft or become an
+  Ancestor. Ask `Dress.plan`, `LivingBlock.woody` and `LivingBlock.ofTree`, never `instanceof LivingBlock`, for a tree's own
+  blocks. `BlockStateMixin` and `BlockMixin` bring what players do to them to the tree.
 - **Enum orders are saved and sent.** `Stage`, `Mood` and `Diary.Event` are append only.
 
 ## Repository layout

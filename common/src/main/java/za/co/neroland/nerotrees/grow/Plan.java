@@ -1,5 +1,6 @@
 package za.co.neroland.nerotrees.grow;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
@@ -14,6 +15,8 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
  * can be read from any thread.
  */
 public final class Plan {
+
+    private static final int MOST_ENDS = 12;
 
     /** The end of a limb: where its leaves are, and what a client turns when they sway. */
     public record Tip(int limb, int graft, float x, float y, float z, float size) {
@@ -46,6 +49,51 @@ public final class Plan {
         this.height = top + 1;
         this.lowest = low;
         this.width = wide;
+    }
+
+    /**
+     * The plan of a tree that was there before it woke: its blocks as they are, in the order they are given in, the
+     * Heart in the ground under its foot first.
+     *
+     * @param way where its face looks, 0 to 3 from north clockwise
+     */
+    public static Plan standing(int[] cells, int[] voxels, int way) {
+        Int2IntLinkedOpenHashMap all = new Int2IntLinkedOpenHashMap(cells.length);
+        int high = 1;
+        int trunk = 0;
+        int foot = 0;
+        float x = 0;
+        float z = 0;
+        for (int i = 0; i < cells.length; i++) {
+            all.put(cells[i], voxels[i]);
+            if (Voxel.part(voxels[i]) == Part.LOG && Voxel.limb(voxels[i]) == 0) {
+                high = Math.max(high, Cells.y(cells[i]));
+                trunk++;
+                foot += Cells.y(cells[i]) == 1 ? 1 : 0;
+                x += Cells.x(cells[i]);
+                z += Cells.z(cells[i]);
+            }
+        }
+        List<Tip> tips = new ArrayList<>();
+        for (int i = 0; i < cells.length && tips.size() < MOST_ENDS; i++) {
+            if (Voxel.part(voxels[i]) == Part.LOG && end(all, cells[i])) {
+                tips.add(new Tip(Voxel.limb(voxels[i]), 0, Cells.x(cells[i]), Cells.y(cells[i]) + 1, Cells.z(cells[i]), 2));
+            }
+        }
+        Face face = trunk == 0 ? null : new Face(x / trunk, Math.max(2, Math.min(5, high / 3F)), z / trunk,
+                foot > 1 ? 1 : 0.5F, way);
+        return new Plan(all, tips, face);
+    }
+
+    /** Whether no wood is above it. */
+    private static boolean end(Int2IntLinkedOpenHashMap all, int cell) {
+        for (int i = 0; i < 9; i++) {
+            int above = all.getOrDefault(Cells.move(cell, i % 3 - 1, 1, i / 3 - 1), -1);
+            if (above >= 0 && Voxel.part(above).wooden()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The same blocks in the same order, without those that hang on nothing that leads back to the Heart. */

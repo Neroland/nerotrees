@@ -60,7 +60,7 @@ for loader in ("neoforge", "forge"):
         "type": loader + ":add_features", "biomes": "#nerotrees:grows_wild", "features": "nerotrees:wild_tree",
         "step": "fluid_springs"}
 
-# Which living tree sleeps in which wood. Wood of other mods wakes as a Heartoak.
+# Whose sap runs in which wood once it is awake. Wood of other mods has that of a Heartoak.
 LOGS = {
     "heartoak": ["#minecraft:oak_logs"],
     "strider_elm": ["#minecraft:birch_logs", maybe("#minecraft:poplar_logs")[0]],
@@ -82,5 +82,6 @@ LANG = {
     "item.nerotrees.paper_bark.tooltip": "Birch leaves drop a strip now and then. It makes paper.",
     "nerotrees.wake.no_tree": "The sap finds no tree in this wood.",
     "nerotrees.wake.no_ground": "This tree does not stand on living ground.",
+    "nerotrees.wake.awake": "This tree is awake already.",
     "nerotrees.wake.claimed": "This tree stands on somebody else's land.",
 }

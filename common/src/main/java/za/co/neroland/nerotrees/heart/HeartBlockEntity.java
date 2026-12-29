@@ -27,7 +27,6 @@ import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Cells;
-import za.co.neroland.nerotrees.grow.Grower;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Shape;
 import za.co.neroland.nerotrees.grow.Site;
@@ -130,6 +129,11 @@ public class HeartBlockEntity extends BlockEntity {
         }
     }
 
+    /** Whether it was an ordinary tree before Heartsap woke it. It never grows, and its blocks are not ours. */
+    public boolean woken() {
+        return data.woken != null;
+    }
+
     /** Every block of the tree as it stands in the world. Made when somebody asks, and forgotten again after a while. */
     public @Nullable Plan plan() {
         Dress now = standing();
@@ -138,7 +142,7 @@ public class HeartBlockEntity extends BlockEntity {
         }
         planUsed = level.getGameTime();
         if (plan == null) {
-            plan = Grower.plan(now.body(), data.shown);
+            plan = now.plan(data.shown);
         }
         return plan;
     }
@@ -277,7 +281,7 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Grafts a branch of another species on it. False when it has all it can bear, or is too young. */
     public boolean addGraft(Identifier species) {
-        if (data.grafts.size() >= Body.MOST_GRAFTS || data.stage.ordinal() < Stage.SAPLING.ordinal()
+        if (woken() || data.grafts.size() >= Body.MOST_GRAFTS || data.stage.ordinal() < Stage.SAPLING.ordinal()
                 || level == null || SpeciesCatalog.of(level).get(species) == null) {
             return false;
         }
@@ -289,6 +293,9 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Gives it the leaves of one species and the gift of another. */
     public void setCross(Identifier leaves, Identifier gift) {
+        if (woken()) {
+            return;
+        }
         data.leaves = leaves;
         data.gift = gift;
         bodyChanged();
@@ -296,7 +303,7 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Makes it another species, keeping its age and memory. The Heart is another block afterwards: returns that one. */
     public HeartBlockEntity setSpecies(Identifier species) {
-        if (!(level instanceof ServerLevel server) || species.equals(data.species)) {
+        if (!(level instanceof ServerLevel server) || woken() || species.equals(data.species)) {
             return this;
         }
         rememberLook();
@@ -316,6 +323,11 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Call it after changing something in {@link #data()} that makes the body another one. */
     public void bodyChanged() {
+        if (woken()) {
+            dressedBy = null;
+            changed();
+            return;
+        }
         rememberLook();
         dress = level == null ? null : Dress.of(data, SpeciesCatalog.of(level));
         changed();
@@ -344,7 +356,7 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Puts it into {@code stage}, with everything that comes with it. An Ancestor stops growing for good. */
     public void setStage(Stage stage) {
-        if (data.stage == stage) {
+        if (data.stage == stage || woken() && !stage.alive()) {
             return;
         }
         Stage before = data.stage;
@@ -405,6 +417,10 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Starts to bring its blocks in line with its data, unless they are or it already does. */
     void grow() {
+        if (woken()) {
+            data.growth = data.shown;
+            return;
+        }
         if (pass != null || lifted || !(level instanceof ServerLevel) || !Groves.roomForMore()) {
             return;
         }
@@ -473,7 +489,7 @@ public class HeartBlockEntity extends BlockEntity {
 
     /** Grows all the way at once, however long that takes. For commands, tests and trees that are put back. */
     public void growNow() {
-        if (!(level instanceof ServerLevel server)) {
+        if (!(level instanceof ServerLevel server) || woken()) {
             return;
         }
         look(server);
@@ -495,7 +511,7 @@ public class HeartBlockEntity extends BlockEntity {
 
     private void look(ServerLevel in) {
         Dress now = dress();
-        if (data.seen || now == null) {
+        if (data.seen || now == null || woken()) {
             return;
         }
         data.seen = true;
@@ -515,6 +531,10 @@ public class HeartBlockEntity extends BlockEntity {
     void think(ServerLevel in) {
         Dress now = dress();
         if (now == null || lifted) {
+            return;
+        }
+        if (woken() && !Groves.stands(in, this)) {
+            Groves.sleep(in, this);
             return;
         }
         long time = in.getGameTime();
@@ -571,6 +591,9 @@ public class HeartBlockEntity extends BlockEntity {
         if (now == null || level == null) {
             return worldPosition.above();
         }
+        if (now.woken() != null) {
+            return worldPosition.above(now.woken().plan().height());
+        }
         int first = Math.max(1, now.species().shape().height() * data.shown / Stage.GROWN + 4);
         int out = first;
         for (int y = first; y < first + HIGHEST_CROWN; y++) {
@@ -620,7 +643,7 @@ public class HeartBlockEntity extends BlockEntity {
     /** Whether its crown has most of the room it would like. */
     public boolean roomy() {
         Dress now = dress();
-        if (now == null) {
+        if (now == null || woken()) {
             return true;
         }
         int spread = now.species().shape().spread();

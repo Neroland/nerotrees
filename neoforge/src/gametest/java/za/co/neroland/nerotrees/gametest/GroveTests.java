@@ -1,6 +1,8 @@
 package za.co.neroland.nerotrees.gametest;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
@@ -10,12 +12,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.nerotrees.block.LivingLeavesBlock;
 import za.co.neroland.nerotrees.gift.GiftBlock;
@@ -28,7 +32,9 @@ import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
 import za.co.neroland.nerotrees.registry.content.GiftContent;
 import za.co.neroland.nerotrees.registry.content.GroveContent;
+import za.co.neroland.nerotrees.registry.content.RingContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
+import za.co.neroland.nerotrees.rings.Reading;
 import za.co.neroland.nerotrees.tender.GroveTenderBlockEntity;
 import za.co.neroland.nerotrees.tender.TenderRules;
 import za.co.neroland.nerotrees.wild.WildTreeFeature;
@@ -67,35 +73,85 @@ final class GroveTests {
                 .now(() -> field.whole("a day later")).start();
     }
 
-    /** Heartsap on an ordinary oak: its logs and leaves go, and a Heartoak grows in their place. */
+    /** Heartsap on an ordinary oak: it stays the oak it was, and feels, ages, gives, falls and dies like a tree. */
     static void anOakWakes(GameTestHelper helper) {
         Field field = new Field(helper);
+        BlockPos foot = field.heart;
+        Map<BlockPos, BlockState> before = new HashMap<>();
         field.steps().now(() -> {
             BlockState leaf = Blocks.OAK_LEAVES.defaultBlockState();
-            for (BlockPos pos : BlockPos.betweenClosed(field.heart.offset(-2, 3, -2), field.heart.offset(2, 6, 2))) {
-                int far = pos.distManhattan(field.heart.atY(Math.min(pos.getY(), field.heart.getY() + 4)));
+            for (BlockPos pos : BlockPos.betweenClosed(foot.offset(-2, 3, -2), foot.offset(2, 6, 2))) {
+                int far = pos.distManhattan(foot.atY(Math.min(pos.getY(), foot.getY() + 4)));
                 if (far > 0 && far < 4) {
                     field.level.setBlockAndUpdate(pos, leaf.setValue(LeavesBlock.DISTANCE, far));
                 }
             }
             for (int y = 0; y < 5; y++) {
-                field.level.setBlockAndUpdate(field.heart.above(y), Blocks.OAK_LOG.defaultBlockState());
+                field.level.setBlockAndUpdate(foot.above(y), Blocks.OAK_LOG.defaultBlockState());
             }
-            ItemStack sap = new ItemStack(BuiltInRegistries.ITEM.getValue(
-                    Identifier.fromNamespaceAndPath("nerolandcore", "heartsap")), 2);
-            field.use(sap, field.heart.above(1));
-            field.check(sap.getCount() == 1, "it takes " + (2 - sap.getCount()) + " Heartsap");
-            field.check(field.tree().data().species.getPath().equals("heartoak"), "it is another species");
-            field.check(field.tree().growing(), "it does not grow in");
-        }).then(() -> !field.tree().growing()).now(() -> {
-            field.whole("the woken oak");
-            int[] left = new int[1];
             field.each((pos, y) -> {
                 BlockState state = field.level.getBlockState(pos);
-                left[0] += state.is(Blocks.OAK_LOG) || state.is(Blocks.OAK_LEAVES) ? 1 : 0;
+                if (state.is(Blocks.OAK_LOG) || state.is(Blocks.OAK_LEAVES)) {
+                    before.put(pos.immutable(), state);
+                }
             });
+            field.check(before.size() > 40, "there is no oak to wake");
+            ItemStack sap = new ItemStack(BuiltInRegistries.ITEM.getValue(
+                    Identifier.fromNamespaceAndPath("nerolandcore", "heartsap")), 2);
+            field.use(sap, foot.above(1));
+            field.check(sap.getCount() == 1, "it takes " + (2 - sap.getCount()) + " Heartsap");
+            field.heart = foot.below();
+            HeartBlockEntity tree = field.tree();
+            field.check(tree.woken() && tree.data().species.getPath().equals("heartoak"), "it did not wake");
+            field.check(tree.plan() != null && tree.plan().face() != null, "it has no place for a face");
+            same(field, before, "just after waking");
+            for (BlockPos pos : before.keySet()) {
+                field.check(Groves.treeAt(field.level, pos) == tree, "a block of it is not known at " + pos);
+            }
+            field.use(new ItemStack(RingContent.RING_LENS.get()), foot.above(1));
+            field.check(Reading.of(tree).stage() == Stage.MATURE, "its rings say " + Reading.of(tree).stage());
+            tree.data().age = Stage.ELDER.day() - 0.5F;
+            field.sleep(3);
+        }).then(() -> field.tree().data().stage == Stage.ELDER).now(() -> {
+            HeartBlockEntity tree = field.tree();
+            same(field, before, "as an elder");
+            field.check(tree.data().stage.hasFace(), "an elder without a face");
+            field.sleep(6);
+        }).then(() -> field.tree().data().thought > field.level.getGameTime() - 100).then(() -> !field.level.getEntitiesOfClass(ItemEntity.class, new AABB(foot).inflate(8),
+                item -> item.getItem().is(Items.APPLE)).isEmpty()).now(() -> {
+            same(field, before, "after a gift");
+            // One log, cut by a player who only wants that one: it hurts.
+            field.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            field.player.setShiftKeyDown(true);
+            field.player.snapTo(foot.getX() + 1.5, foot.getY(), foot.getZ() + 0.5, 90, 0);
+            field.check(field.player.gameMode.destroyBlock(foot.above(2)), "the log does not break");
+        }).then(() -> field.tree().data().hurt > 0).now(() -> {
+            field.player.setShiftKeyDown(false);
+            field.level.setBlockAndUpdate(foot.above(2), Blocks.OAK_LOG.defaultBlockState());
+            // An elder never falls; a younger one does.
+            field.tree().data().age = Stage.MATURE.day();
+            field.tree().setStage(Stage.MATURE);
+            field.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
+            field.check(field.player.gameMode.destroyBlock(foot), "the foot does not break");
+        }).then(() -> Groves.heartAt(field.level, foot.below()) == null).then(() -> logs(field, foot) >= 6).now(() -> {
+            field.check(logs(field, foot) == 6, "it gives " + logs(field, foot) + " logs: one was cut alone, and five fell");
+            field.check(field.level.getBlockState(foot.below()).is(Blocks.GRASS_BLOCK),
+                    "the ground is " + field.level.getBlockState(foot.below()));
+            int[] left = new int[1];
+            field.each((pos, y) -> left[0] += field.level.getBlockState(pos).is(Blocks.OAK_LOG)
+                    || field.level.getBlockState(pos).is(Blocks.OAK_LEAVES) ? 1 : 0);
             field.check(left[0] == 0, left[0] + " blocks of the oak are left");
         }).start();
+    }
+
+    private static int logs(Field field, BlockPos foot) {
+        return field.level.getEntitiesOfClass(ItemEntity.class, new AABB(foot).inflate(14),
+                item -> item.getItem().is(Items.OAK_LOG)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+    }
+
+    private static void same(Field field, Map<BlockPos, BlockState> before, String when) {
+        before.forEach((pos, state) -> field.check(field.level.getBlockState(pos).getBlock() == state.getBlock(),
+                when + ": " + field.level.getBlockState(pos) + " instead of " + state + " at " + pos));
     }
 
     /** It waters, mends and feeds; it leaves a tree with a ribbon alone, and fells and plants again without one. */

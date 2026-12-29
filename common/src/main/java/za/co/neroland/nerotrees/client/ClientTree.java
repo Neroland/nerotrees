@@ -20,7 +20,6 @@ import net.minecraft.world.phys.Vec3;
 import za.co.neroland.nerotrees.client.mesh.Detail;
 import za.co.neroland.nerotrees.client.mesh.Sway;
 import za.co.neroland.nerotrees.client.mesh.SwayMesh;
-import za.co.neroland.nerotrees.grow.Grower;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Dress;
@@ -178,7 +177,7 @@ public final class ClientTree {
         if (making == null && dress != null && (now == null || now.shown != shown || !dress.same(now.dress))) {
             long seed = dress.body().seed();
             making = CompletableFuture.supplyAsync(() -> {
-                Plan plan = Grower.plan(dress.body(), shown);
+                Plan plan = dress.plan(shown);
                 return new Made(dress, shown, plan, SwayMesh.of(plan, seed));
             }, Util.backgroundExecutor());
         }

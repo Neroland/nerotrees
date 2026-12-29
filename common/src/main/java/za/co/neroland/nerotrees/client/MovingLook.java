@@ -175,7 +175,7 @@ final class MovingLook {
         double trunk = 1;
         float hip = 0;
         if (dress != null) {
-            Plan plan = Grower.plan(dress.body(), shown);
+            Plan plan = dress.plan(shown);
             for (int cell : own) {
                 BlockState state = dress.state(plan, cell);
                 // The roots of a tree that falls stay in the ground.
@@ -242,7 +242,7 @@ final class MovingLook {
     }
 
     private static boolean leaf(BlockState state) {
-        return state.getBlock() instanceof LivingBlock living && !living.wooden() && state.is(BlockTags.LEAVES);
+        return state.is(BlockTags.LEAVES) && !LivingBlock.woody(state);
     }
 
     /** Whether something can be seen of a block from outside. */

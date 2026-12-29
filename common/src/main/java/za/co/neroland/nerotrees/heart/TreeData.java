@@ -10,6 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 
+import org.jetbrains.annotations.Nullable;
+
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.grow.Body;
@@ -55,6 +57,8 @@ public final class TreeData {
     public final Long2ObjectLinkedOpenHashMap<Identifier> spent = new Long2ObjectLinkedOpenHashMap<>();
     /** The colour of the ore its roots drink now, counted from 1; 0 for none. The bark shows it. */
     public int metal;
+    /** The blocks it had before it woke, and still has; null for a tree that grew from a seed. */
+    public @Nullable Woken woken;
     /** When it last thought, in game time; 0 when it never did. */
     public long thought;
     /** For other features: each keeps what it needs under its own name. Never a player. */
@@ -89,7 +93,7 @@ public final class TreeData {
     }
 
     public CompoundTag save() {
-        CompoundTag out = look();
+        CompoundTag out = whole();
         out.putInt("growth", growth);
         out.putFloat("age", age);
         out.putFloat("lived", lived);
@@ -110,6 +114,15 @@ public final class TreeData {
         out.put("spent", stones);
         if (!more.isEmpty()) {
             out.put("more", more.copy());
+        }
+        return out;
+    }
+
+    /** {@link #look()} with every leaf of a tree that was woken, for when the whole tree has to be drawn. */
+    public CompoundTag whole() {
+        CompoundTag out = look();
+        if (woken != null) {
+            out.put("woken", woken.save(true));
         }
         return out;
     }
@@ -141,6 +154,9 @@ public final class TreeData {
             on.add(tag);
         }
         out.put("grafts", on);
+        if (woken != null) {
+            out.put("woken", woken.save(false));
+        }
         return out;
     }
 
@@ -166,6 +182,7 @@ public final class TreeData {
         out.seen = Tags.number(tag, "seen", 0) != 0;
         out.thought = Tags.large(tag, "thought", 0);
         out.diary.load(tag, "diary");
+        out.woken = Woken.load(Tags.part(tag, "woken"));
         Tags.each(tag, "grafts", graft -> {
             Identifier id = id(Tags.text(graft, "id", ""), null);
             if (id != null && out.grafts.size() < Body.MOST_GRAFTS) {

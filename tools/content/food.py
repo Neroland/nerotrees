@@ -186,6 +186,7 @@ for key, text in {
     "graft.full": "This tree already carries four grafts",
     "graft.same": "That is its own kind already",
     "graft.foods": "This tree already bears every food there is",
+    "graft.woken": "A woken tree keeps the shape it had. It takes and gives no graft",
     "graft.none": "Cut it from the leaves",
     "graft.done": "The graft holds. New leaves come with the next growth",
     "hollow.far": "No living tree stands close enough. Put it within seven blocks of a Heart",

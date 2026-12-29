@@ -62,10 +62,14 @@ final class Falling implements HeartListener {
         if (pieces == null) {
             return false;
         }
-        BlockPos at = tree.getBlockPos();
-        if (heart) {
-            // It has dropped what it drops already.
+        BlockPos at = Fall.foot(tree);
+        if (heart || tree.woken()) {
+            // It is in the ground, or has dropped what it drops already.
             pieces.removeIf(piece -> piece.cell() == Cells.at(0, 0, 0));
+        }
+        if (tree.woken()) {
+            pieces.replaceAll(piece -> new Piece(Cells.move(piece.cell(), 0, -1, 0), piece.state(), piece.under(),
+                    piece.more(), piece.load()));
         }
         Load load = Load.of(level, at, pieces, 0);
         if (load.built() || pieces.isEmpty()) {
@@ -88,6 +92,9 @@ final class Falling implements HeartListener {
             Slices.leave(level, cut.pos(), tree);
         }
         Groves.felled(tree);
+        if (tree.woken()) {
+            Groves.sleep(level, tree);
+        }
         tree.lift();
         Moves.add(fall);
         return true;
@@ -95,7 +102,7 @@ final class Falling implements HeartListener {
 
     /** A cut that brings down a whole tree takes longer. Both sides. */
     static float speed(BlockState state, Player player, BlockGetter in, BlockPos pos) {
-        if (player.isShiftKeyDown() || !(state.getBlock() instanceof LivingBlock living) || !living.wooden()
+        if (player.isShiftKeyDown() || !LivingBlock.woody(state)
                 || !NeroTreesConfig.treesFall()) {
             return 1;
         }

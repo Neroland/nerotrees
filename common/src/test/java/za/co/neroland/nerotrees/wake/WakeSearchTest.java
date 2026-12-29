@@ -8,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Part;
+import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
+import za.co.neroland.nerotrees.grow.Voxel;
 
 class WakeSearchTest {
 
@@ -54,12 +57,27 @@ class WakeSearchTest {
     }
 
     @Test
-    void anOrdinaryTreeWakesAsASaplingOrGrownTreeNeverAnElder() {
+    void theHigherATreeTheOlderItWakes() {
         for (int height = 1; height < 60; height++) {
-            int growth = WakeSearch.growth(height, 18);
-            float age = WakeSearch.age(growth);
-            assertTrue(growth >= Stage.SAPLING.growth() && growth < Stage.GROWN);
-            assertTrue(age >= Stage.SAPLING.day() && age < Stage.ELDER.day());
+            assertTrue(WakeSearch.age(height) >= Stage.SAPLING.day() && WakeSearch.age(height) < Stage.ELDER.day());
+            assertTrue(WakeSearch.age(height + 1) >= WakeSearch.age(height));
         }
+    }
+
+    @Test
+    void aTreeThatStoodThereHasEndsAndAFace() {
+        int[] cells = new int[5 + 2];
+        int[] voxels = new int[cells.length];
+        for (int y = 0; y < 5; y++) {
+            cells[y] = Cells.at(0, y + 1, 0);
+            voxels[y] = Voxel.of(Part.LOG, Voxel.AXIS_Y, 0, 0, 0);
+        }
+        cells[5] = Cells.at(1, 5, 0);
+        cells[6] = Cells.at(-1, 5, 0);
+        voxels[5] = Voxel.of(Part.LEAF, Voxel.AXIS_Y, 0, 0, 1);
+        voxels[6] = voxels[5];
+        Plan plan = Plan.standing(cells, voxels, 2);
+        assertEquals(cells.length, plan.size());
+        assertTrue(plan.has(Cells.at(0, 5, 0)));
     }
 }

@@ -1,11 +1,15 @@
 package za.co.neroland.nerotrees.wake;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -19,8 +23,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
@@ -29,20 +33,22 @@ import za.co.neroland.nerolandcore.protection.ClaimChecks;
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Stage;
+import za.co.neroland.nerotrees.grow.Voxel;
 import za.co.neroland.nerotrees.heart.Diary;
 import za.co.neroland.nerotrees.heart.Groves;
-import za.co.neroland.nerotrees.heart.HeartBlockEntity;
+import za.co.neroland.nerotrees.heart.Growth;
 import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.heart.Woken;
 import za.co.neroland.nerotrees.registry.ModTags;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.species.Species;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /**
- * Heartsap on an ordinary tree wakes it: its blocks go, and in the same moment a living tree of the species that goes
- * with its wood, and about as high, begins to grow in its place. Everything goes in one tick, so a crash never leaves
- * half a tree.
+ * Heartsap on an ordinary tree wakes it. Every log and leaf stays as it is: only the ground under its foot becomes a
+ * Heart, which remembers the blocks of the tree ({@link Woken}) and feels, ages and gives for it from then on.
  */
 public final class Waking {
 
@@ -65,7 +71,9 @@ public final class Waking {
                 || !(context.getPlayer() instanceof ServerPlayer player)) {
             return InteractionResult.SUCCESS;
         }
-        String problem = wake(level, context.getClickedPos(), player);
+        String problem = wake(level, context.getClickedPos(), player,
+                context.getClickedFace().getAxis().isHorizontal() ? context.getClickedFace()
+                        : player.getDirection().getOpposite());
         if (problem != null) {
             player.sendOverlayMessage(Component.translatable(problem));
             return InteractionResult.FAIL;
@@ -80,8 +88,9 @@ public final class Waking {
         return state.is(BlockTags.LOGS) && !(state.getBlock() instanceof LivingBlock);
     }
 
-    /** @return the text of what is wrong, or null when it is awake */
-    private static @Nullable String wake(ServerLevel level, BlockPos clicked, ServerPlayer player) {
+    /** @param way where its face will look: to whoever woke it. @return the text of what is wrong, or null when it is awake */
+    private static @Nullable String wake(ServerLevel level, BlockPos clicked, ServerPlayer player,
+            Direction way) {
         Block log = level.getBlockState(clicked).getBlock();
         WakeSearch.Tree tree = WakeSearch.find((x, y, z) -> look(level, clicked.offset(x, y, z), log));
         if (tree == null) {
@@ -98,31 +107,80 @@ public final class Waking {
                 }
             }
         }
+        if (!ClaimChecks.mayInteract(player, level, foot.below())) {
+            return "nerotrees.wake.claimed";
+        }
         Species species = SpeciesCatalog.of(level.getServer()).get(species(log.defaultBlockState()));
         if (species == null) {
             return "nerotrees.wake.no_tree";
         }
-        TreeData awake = new TreeData(species.id(), level.getRandom().nextLong());
-        awake.growth = WakeSearch.growth(tree.height(), species.shape().height());
-        awake.stage = awake.growth >= Stage.MATURE.growth() ? Stage.MATURE : Stage.SAPLING;
-        awake.age = WakeSearch.age(awake.growth);
-        awake.lived = awake.age;
-        awake.water = 100;
-        awake.diary.add(Diary.Event.WOKEN, awake.day(), "");
-        // Leaves first, or they would all begin to look for their logs.
-        for (IntArrayList part : List.of(tree.leaves(), tree.logs())) {
-            for (int i = 0; i < part.size(); i++) {
-                BlockPos at = pos(clicked, part.getInt(i));
-                if (i % 6 == 0) {
-                    level.sendParticles(ParticleTypes.WAX_ON, at.getX() + 0.5, at.getY() + 0.5,
-                            at.getZ() + 0.5, 3, 0.4, 0.4, 0.4, 2);
-                }
-                level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (int i = 0; i < tree.logs().size(); i++) {
+            if (Groves.treeAt(level, pos(clicked, tree.logs().getInt(i))) != null) {
+                return "nerotrees.wake.awake";
             }
         }
-        HeartBlockEntity heart = Groves.place(level, foot, awake, false);
+        TreeData awake = new TreeData(species.id(), level.getRandom().nextLong());
+        awake.woken = woken(level, clicked, tree, way);
+        awake.growth = Stage.GROWN;
+        awake.shown = Stage.GROWN;
+        awake.seen = true;
+        awake.stage = Stage.MATURE;
+        awake.age = WakeSearch.age(tree.height());
+        awake.lived = awake.age;
+        while (Growth.blooms(awake.age, awake.blooms, awake.stage)) {
+            awake.blooms++;
+        }
+        awake.water = 100;
+        awake.diary.add(Diary.Event.WOKEN, awake.day(), "");
+        if (Groves.wake(level, foot.below(), awake) == null) {
+            return "nerotrees.wake.no_tree";
+        }
+        for (IntArrayList part : List.of(tree.leaves(), tree.logs())) {
+            for (int i = 0; i < part.size(); i += 6) {
+                BlockPos at = pos(clicked, part.getInt(i));
+                level.sendParticles(ParticleTypes.WAX_ON, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 3, 0.4, 0.4,
+                        0.4, 2);
+            }
+        }
         level.playSound(null, foot, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 1.4F);
-        return heart == null ? "nerotrees.wake.no_tree" : null;
+        return null;
+    }
+
+    /** What the tree is made of, counted from the ground under its foot. */
+    private static Woken woken(ServerLevel level, BlockPos clicked, WakeSearch.Tree tree, Direction way) {
+        IntOpenHashSet trunk = WakeSearch.trunk(tree);
+        int x = -Cells.x(tree.foot());
+        int y = 1 - Cells.y(tree.foot());
+        int z = -Cells.z(tree.foot());
+        int[] cells = new int[1 + tree.logs().size() + tree.leaves().size()];
+        int[] voxels = new int[cells.length];
+        cells[0] = Cells.at(0, 0, 0);
+        voxels[0] = Voxel.of(Part.HEART, Voxel.AXIS_Y, 0, 0, 0);
+        List<Identifier> kinds = new ArrayList<>();
+        IntArrayList logs = new IntArrayList(tree.logs());
+        logs.sort((a, b) -> Cells.y(a) != Cells.y(b) ? Integer.compare(Cells.y(a), Cells.y(b)) : Integer.compare(a, b));
+        int at = 1;
+        for (int i = 0; i < logs.size(); i++) {
+            int cell = logs.getInt(i);
+            BlockState state = level.getBlockState(pos(clicked, cell));
+            int axis = state.hasProperty(RotatedPillarBlock.AXIS) ? state.getValue(RotatedPillarBlock.AXIS).ordinal()
+                    : Voxel.AXIS_Y;
+            cells[at] = Cells.move(cell, x, y, z);
+            voxels[at++] = Voxel.of(Part.LOG, axis, 0, 0, trunk.contains(Cells.move(cell, 0, -Cells.y(cell), 0)) ? 0 : 1);
+        }
+        for (int i = 0; i < tree.leaves().size(); i++) {
+            int cell = tree.leaves().getInt(i);
+            Identifier kind = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos(clicked, cell)).getBlock());
+            if (!kinds.contains(kind) && kinds.size() < Woken.MOST_KINDS) {
+                kinds.add(kind);
+            }
+            cells[at] = Cells.move(cell, x, y, z);
+            voxels[at++] = Voxel.of(Part.LEAF, Voxel.AXIS_Y, Math.max(0, kinds.indexOf(kind)), 0, 1);
+        }
+        BlockPos ground = pos(clicked, tree.foot()).below();
+        return new Woken(BuiltInRegistries.BLOCK.getKey(level.getBlockState(clicked).getBlock()), kinds,
+                BuiltInRegistries.BLOCK.getKey(level.getBlockState(ground).getBlock()), cells, voxels,
+                way.get2DDataValue() + 2);
     }
 
     private static int look(ServerLevel level, BlockPos pos, Block log) {

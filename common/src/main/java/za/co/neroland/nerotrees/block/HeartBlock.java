@@ -97,6 +97,10 @@ public class HeartBlock extends LivingBlock implements EntityBlock {
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> drops = super.getDrops(state, params);
         if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof HeartBlockEntity heart) {
+            if (heart.data().woken != null) {
+                // There is no seed in it, only the ground it is in.
+                return List.of(new ItemStack(heart.data().woken.ground().getBlock()));
+            }
             drops.stream().filter(stack -> stack.is(asItem())).forEach(heart.traits()::put);
         }
         return drops;

@@ -142,7 +142,7 @@ public final class Walking implements Moves.Running {
     /** Whether a tree is one that can walk at all. */
     public static boolean walks(HeartBlockEntity tree) {
         Species species = tree.species();
-        return species != null && species.walks() && tree.data().stage == Stage.ELDER && !tree.lifted();
+        return species != null && !tree.woken() && species.walks() && tree.data().stage == Stage.ELDER && !tree.lifted();
     }
 
     /** Whether it carries what is built on it. */

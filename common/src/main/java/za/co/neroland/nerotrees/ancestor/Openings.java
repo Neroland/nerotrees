@@ -79,7 +79,7 @@ public final class Openings {
     /** Whether {@code tree} is old enough to be asked. */
     public static boolean ready(HeartBlockEntity tree) {
         TreeData data = tree.data();
-        return data.stage == Stage.ELDER && Math.max(data.age, data.lived) >= Stage.ANCESTOR.day();
+        return !tree.woken() && data.stage == Stage.ELDER && Math.max(data.age, data.lived) >= Stage.ANCESTOR.day();
     }
 
     /** How deep its roots could go, or less than {@link RootPlan#LEAST_DEPTH} where the ground is too thin. */
@@ -232,7 +232,8 @@ public final class Openings {
         @Override
         public InteractionResult use(HeartBlockEntity tree, BlockPos pos, BlockState state, ServerPlayer player,
                 InteractionHand hand, ItemStack stack) {
-            if (!stack.isEmpty() || !player.isShiftKeyDown() || tree.data().stage != Stage.ELDER || tree.lifted()) {
+            if (!stack.isEmpty() || !player.isShiftKeyDown() || tree.data().stage != Stage.ELDER || tree.lifted()
+                    || tree.woken()) {
                 return InteractionResult.PASS;
             }
             ServerLevel level = (ServerLevel) player.level();

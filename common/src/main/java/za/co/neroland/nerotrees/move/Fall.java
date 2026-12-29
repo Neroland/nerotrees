@@ -3,6 +3,7 @@ package za.co.neroland.nerotrees.move;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 
@@ -32,6 +33,7 @@ import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.Placing;
+import za.co.neroland.nerotrees.heart.TreeData;
 
 /** One tree that falls. Its drops are worked out while it does, a few blocks a tick, and lie along the trunk at the end. */
 final class Fall implements Moves.Running {
@@ -65,10 +67,15 @@ final class Fall implements Moves.Running {
     private Fall(ServerLevel level, HeartBlockEntity heart, List<Piece> pieces, int way, double lands, double hinge,
             int height, ServerPlayer player, ItemStack tool) {
         this.level = level;
-        this.heart = heart.getBlockPos();
+        this.heart = foot(heart);
         this.standing = heart;
-        this.tree = heart.save();
-        this.look = heart.data().look();
+        TreeData data = heart.data();
+        if (data.woken != null) {
+            data = TreeData.load(data.save());
+            data.woken = Objects.requireNonNull(data.woken).fromFoot();
+        }
+        this.tree = data.save();
+        this.look = data.whole();
         this.pieces = pieces;
         this.way = way;
         this.lands = lands;
@@ -80,15 +87,20 @@ final class Fall implements Moves.Running {
         this.tool = tool;
     }
 
+    /** What a falling tree turns around: its Heart, or the lowest log of a woken one, whose Heart is in the ground. */
+    static BlockPos foot(HeartBlockEntity tree) {
+        return tree.woken() ? tree.getBlockPos().above() : tree.getBlockPos();
+    }
+
     /** Null when there is no way it could fall. */
     static @Nullable Fall of(ServerLevel level, HeartBlockEntity tree, List<Piece> pieces, ServerPlayer player,
             ItemStack tool) {
-        BlockPos heart = tree.getBlockPos();
+        BlockPos heart = foot(tree);
         int height = 1;
         int wide = 0;
         for (Piece piece : pieces) {
             int y = Cells.y(piece.cell());
-            boolean wood = piece.state().getBlock() instanceof LivingBlock living && living.wooden();
+            boolean wood = !piece.load() && LivingBlock.woody(piece.state());
             height = wood ? Math.max(height, y + 1) : height;
             if (wood && y == 1) {
                 wide = Math.max(wide, Math.max(Math.abs(Cells.x(piece.cell())), Math.abs(Cells.z(piece.cell()))));
@@ -215,8 +227,7 @@ final class Fall implements Moves.Running {
         if (drops && who != null && !tool.isEmpty() && !who.hasDisconnected()
                 && who.getMainHandItem().is(tool.getItem()) && who.getMainHandItem().isDamageableItem()) {
             // Every log wears the axe, as if it had been cut by itself.
-            int logs = (int) pieces.stream().filter(piece -> piece.state().getBlock() instanceof LivingBlock living
-                    && living.wooden()).count();
+            int logs = (int) pieces.stream().filter(piece -> !piece.load() && LivingBlock.woody(piece.state())).count();
             who.getMainHandItem().hurtAndBreak(logs, who, EquipmentSlot.MAINHAND);
         }
     }
@@ -254,8 +265,8 @@ final class Fall implements Moves.Running {
         BlockState leaf = null;
         BlockState wood = null;
         for (Piece piece : pieces) {
-            if (piece.state().getBlock() instanceof LivingBlock living) {
-                if (living.wooden()) {
+            if (!piece.load()) {
+                if (LivingBlock.woody(piece.state())) {
                     wood = wood == null ? piece.state() : wood;
                 } else {
                     leaf = leaf == null ? piece.state() : leaf;

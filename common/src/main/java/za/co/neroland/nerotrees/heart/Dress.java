@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Grower;
 import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Room;
@@ -33,6 +34,7 @@ public final class Dress {
     private final TreeBlocks green;
     private final List<TreeBlocks> grafts;
     private final Room room;
+    private final @Nullable Woken woken;
 
     private Dress(Species species, TreeData data, Body body, TreeBlocks green, List<TreeBlocks> grafts) {
         this.species = species;
@@ -42,7 +44,8 @@ public final class Dress {
         this.own = TreeBlocks.of(species);
         this.green = green;
         this.grafts = grafts;
-        this.room = Rooms.of(species, data);
+        this.woken = data.woken;
+        this.room = woken == null ? Rooms.of(species, data) : Room.NONE;
     }
 
     /** Null when its species is not there (any more). */
@@ -86,6 +89,16 @@ public final class Dress {
         return body;
     }
 
+    /** Every block of it when it is grown that far. Any thread. */
+    public Plan plan(int growth) {
+        return woken == null ? Grower.plan(body, growth) : woken.plan();
+    }
+
+    /** What it was before it woke; null for a tree that grew from a seed. */
+    public @Nullable Woken woken() {
+        return woken;
+    }
+
     /** What its trunk leaves open. */
     public Room room() {
         return room;
@@ -114,6 +127,9 @@ public final class Dress {
         if (voxel < 0) {
             return null;
         }
+        if (woken != null && Voxel.part(voxel) != Part.HEART) {
+            return woken.state(voxel);
+        }
         int graft = Voxel.graft(voxel);
         TreeBlocks wood = graft == 0 || graft > grafts.size() ? own : grafts.get(graft - 1);
         TreeBlocks leaf = green(graft);
@@ -131,6 +147,9 @@ public final class Dress {
 
     /** Whether {@code state} is wood of one of the species this tree is made of. */
     public boolean isWood(BlockState state) {
+        if (woken != null) {
+            return woken.isWood(state) || state.is(own.heart);
+        }
         if (own.isWood(state)) {
             return true;
         }
@@ -144,6 +163,9 @@ public final class Dress {
 
     /** The same for leaves and strands. */
     public boolean isGreen(BlockState state) {
+        if (woken != null) {
+            return woken.isGreen(state);
+        }
         if (green.isGreen(state) || own.isGreen(state)) {
             return true;
         }
@@ -158,7 +180,7 @@ public final class Dress {
     /** Whether the same tree has the same body and the same blocks in both. */
     public boolean same(Dress other) {
         return body.equals(other.body) && own == other.own && green == other.green && grafts.equals(other.grafts)
-                && room.equals(other.room);
+                && room.equals(other.room) && Woken.same(woken, other.woken);
     }
 
     public boolean owns(BlockState state) {

@@ -355,7 +355,7 @@ public class GroveTenderBlockEntity extends BaseContainerBlockEntity implements 
     /** Whether every block of it stands where the machine may work. */
     private boolean ownGround(ServerLevel server, HeartBlockEntity tree) {
         Plan plan = tree.plan();
-        if (plan == null || tree.standing() == null) {
+        if (plan == null || tree.standing() == null || tree.woken()) {
             return false;
         }
         long last = Long.MIN_VALUE;

@@ -36,6 +36,7 @@ import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.registry.content.WildContent;
 import za.co.neroland.nerotrees.room.RoomKeeper;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
+import za.co.neroland.nerotrees.wake.WokenGifts;
 
 /**
  * Loader-agnostic entry point for NeroTrees. Each loader entry point (Fabric / Forge / NeoForge) calls
@@ -81,6 +82,7 @@ public final class NeroTreesCommon {
         ModCreativeTab.init();
         Groves.init();
         Groves.listen(new Gifts());
+        Groves.listen(new WokenGifts());
         Whisper.ripe(tree -> tree.getLevel() instanceof ServerLevel level && Gifts.count(level, tree)[0] > 0);
         Groves.listen(new Grafting());
         Groves.listen(new Crossing());

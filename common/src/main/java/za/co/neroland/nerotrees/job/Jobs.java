@@ -38,7 +38,7 @@ public final class Jobs implements HeartListener {
 
     private static @Nullable Job of(HeartBlockEntity tree) {
         Species species = tree.species();
-        return species == null ? null : JOBS.get(species.job().toString());
+        return species == null || tree.woken() ? null : JOBS.get(species.job().toString());
     }
 
     /** Whether it is grown and well enough to work. */

@@ -237,7 +237,7 @@ public final class Gifts implements HeartListener {
 
     /** What limbs of {@code graft} bear; 0 is the tree itself. */
     public static @Nullable GiftBlock wanted(HeartBlockEntity tree, int graft) {
-        if (tree.getLevel() == null) {
+        if (tree.getLevel() == null || tree.woken()) {
             return null;
         }
         SpeciesCatalog catalog = SpeciesCatalog.of(tree.getLevel());
