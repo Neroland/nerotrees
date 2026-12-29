@@ -1,0 +1,264 @@
+{
+  "variants": {
+    "facing=up,metal=coal": {
+      "model": "nerotrees:block/crystal_coal"
+    },
+    "facing=up,metal=iron": {
+      "model": "nerotrees:block/crystal_iron"
+    },
+    "facing=up,metal=copper": {
+      "model": "nerotrees:block/crystal_copper"
+    },
+    "facing=up,metal=gold": {
+      "model": "nerotrees:block/crystal_gold"
+    },
+    "facing=up,metal=redstone": {
+      "model": "nerotrees:block/crystal_redstone"
+    },
+    "facing=up,metal=lapis": {
+      "model": "nerotrees:block/crystal_lapis"
+    },
+    "facing=up,metal=diamond": {
+      "model": "nerotrees:block/crystal_diamond"
+    },
+    "facing=up,metal=emerald": {
+      "model": "nerotrees:block/crystal_emerald"
+    },
+    "facing=up,metal=quartz": {
+      "model": "nerotrees:block/crystal_quartz"
+    },
+    "facing=up,metal=amethyst": {
+      "model": "nerotrees:block/crystal_amethyst"
+    },
+    "facing=down,metal=coal": {
+      "model": "nerotrees:block/crystal_coal",
+      "x": 180
+    },
+    "facing=down,metal=iron": {
+      "model": "nerotrees:block/crystal_iron",
+      "x": 180
+    },
+    "facing=down,metal=copper": {
+      "model": "nerotrees:block/crystal_copper",
+      "x": 180
+    },
+    "facing=down,metal=gold": {
+      "model": "nerotrees:block/crystal_gold",
+      "x": 180
+    },
+    "facing=down,metal=redstone": {
+      "model": "nerotrees:block/crystal_redstone",
+      "x": 180
+    },
+    "facing=down,metal=lapis": {
+      "model": "nerotrees:block/crystal_lapis",
+      "x": 180
+    },
+    "facing=down,metal=diamond": {
+      "model": "nerotrees:block/crystal_diamond",
+      "x": 180
+    },
+    "facing=down,metal=emerald": {
+      "model": "nerotrees:block/crystal_emerald",
+      "x": 180
+    },
+    "facing=down,metal=quartz": {
+      "model": "nerotrees:block/crystal_quartz",
+      "x": 180
+    },
+    "facing=down,metal=amethyst": {
+      "model": "nerotrees:block/crystal_amethyst",
+      "x": 180
+    },
+    "facing=north,metal=coal": {
+      "model": "nerotrees:block/crystal_coal",
+      "x": 90
+    },
+    "facing=north,metal=iron": {
+      "model": "nerotrees:block/crystal_iron",
+      "x": 90
+    },
+    "facing=north,metal=copper": {
+      "model": "nerotrees:block/crystal_copper",
+      "x": 90
+    },
+    "facing=north,metal=gold": {
+      "model": "nerotrees:block/crystal_gold",
+      "x": 90
+    },
+    "facing=north,metal=redstone": {
+      "model": "nerotrees:block/crystal_redstone",
+      "x": 90
+    },
+    "facing=north,metal=lapis": {
+      "model": "nerotrees:block/crystal_lapis",
+      "x": 90
+    },
+    "facing=north,metal=diamond": {
+      "model": "nerotrees:block/crystal_diamond",
+      "x": 90
+    },
+    "facing=north,metal=emerald": {
+      "model": "nerotrees:block/crystal_emerald",
+      "x": 90
+    },
+    "facing=north,metal=quartz": {
+      "model": "nerotrees:block/crystal_quartz",
+      "x": 90
+    },
+    "facing=north,metal=amethyst": {
+      "model": "nerotrees:block/crystal_amethyst",
+      "x": 90
+    },
+    "facing=south,metal=coal": {
+      "model": "nerotrees:block/crystal_coal",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=iron": {
+      "model": "nerotrees:block/crystal_iron",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=copper": {
+      "model": "nerotrees:block/crystal_copper",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=gold": {
+      "model": "nerotrees:block/crystal_gold",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=redstone": {
+      "model": "nerotrees:block/crystal_redstone",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=lapis": {
+      "model": "nerotrees:block/crystal_lapis",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=diamond": {
+      "model": "nerotrees:block/crystal_diamond",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=emerald": {
+      "model": "nerotrees:block/crystal_emerald",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=quartz": {
+      "model": "nerotrees:block/crystal_quartz",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,metal=amethyst": {
+      "model": "nerotrees:block/crystal_amethyst",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,metal=coal": {
+      "model": "nerotrees:block/crystal_coal",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=iron": {
+      "model": "nerotrees:block/crystal_iron",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=copper": {
+      "model": "nerotrees:block/crystal_copper",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=gold": {
+      "model": "nerotrees:block/crystal_gold",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=redstone": {
+      "model": "nerotrees:block/crystal_redstone",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=lapis": {
+      "model": "nerotrees:block/crystal_lapis",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=diamond": {
+      "model": "nerotrees:block/crystal_diamond",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=emerald": {
+      "model": "nerotrees:block/crystal_emerald",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=quartz": {
+      "model": "nerotrees:block/crystal_quartz",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,metal=amethyst": {
+      "model": "nerotrees:block/crystal_amethyst",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,metal=coal": {
+      "model": "nerotrees:block/crystal_coal",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=iron": {
+      "model": "nerotrees:block/crystal_iron",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=copper": {
+      "model": "nerotrees:block/crystal_copper",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=gold": {
+      "model": "nerotrees:block/crystal_gold",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=redstone": {
+      "model": "nerotrees:block/crystal_redstone",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=lapis": {
+      "model": "nerotrees:block/crystal_lapis",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=diamond": {
+      "model": "nerotrees:block/crystal_diamond",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=emerald": {
+      "model": "nerotrees:block/crystal_emerald",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=quartz": {
+      "model": "nerotrees:block/crystal_quartz",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,metal=amethyst": {
+      "model": "nerotrees:block/crystal_amethyst",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

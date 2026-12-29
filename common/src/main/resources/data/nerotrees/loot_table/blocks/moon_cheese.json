@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "nerotrees:moon_cheese",
+          "properties": {
+            "ripe": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:moon_cheese"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/moon_cheese"
+}

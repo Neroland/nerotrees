@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "nerotrees:burr",
+        "state": {
+          "ripe": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:burr"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/burr"
+}

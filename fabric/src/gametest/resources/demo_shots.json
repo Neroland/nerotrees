@@ -1,0 +1,148 @@
+{
+ "modId": "nerotrees",
+ "shots": [
+  {
+   "slug": "plot",
+   "camera": [
+    -4,
+    28,
+    48
+   ],
+   "target": [
+    44,
+    6,
+    48
+   ]
+  },
+  {
+   "slug": "entrance",
+   "camera": [
+    -1,
+    4,
+    48.5
+   ],
+   "target": [
+    40,
+    11,
+    48.5
+   ]
+  },
+  {
+   "slug": "ancestor",
+   "camera": [
+    16,
+    6,
+    44.5
+   ],
+   "target": [
+    16,
+    7,
+    28
+   ]
+  },
+  {
+   "slug": "lantern_willow",
+   "camera": [
+    54,
+    2,
+    46
+   ],
+   "target": [
+    49,
+    12,
+    24
+   ]
+  },
+  {
+   "slug": "emberpalm",
+   "camera": [
+    78,
+    2,
+    47
+   ],
+   "target": [
+    80,
+    13.5,
+    24
+   ]
+  },
+  {
+   "slug": "veinroot",
+   "camera": [
+    20,
+    2,
+    51
+   ],
+   "target": [
+    16,
+    12.5,
+    74
+   ]
+  },
+  {
+   "slug": "grafts",
+   "camera": [
+    52,
+    2,
+    51.5
+   ],
+   "target": [
+    48,
+    12,
+    74
+   ]
+  },
+  {
+   "slug": "heartoak",
+   "camera": [
+    76,
+    2,
+    51
+   ],
+   "target": [
+    80,
+    12.5,
+    74
+   ]
+  },
+  {
+   "slug": "ages",
+   "camera": [
+    37,
+    3.5,
+    53
+   ],
+   "target": [
+    38,
+    4,
+    42
+   ]
+  },
+  {
+   "slug": "gifts",
+   "camera": [
+    34.5,
+    1.6,
+    47
+   ],
+   "target": [
+    34.5,
+    3,
+    53
+   ]
+  },
+  {
+   "slug": "machines",
+   "camera": [
+    65.5,
+    2,
+    48.5
+   ],
+   "target": [
+    65.5,
+    2,
+    44
+   ]
+  }
+ ]
+}

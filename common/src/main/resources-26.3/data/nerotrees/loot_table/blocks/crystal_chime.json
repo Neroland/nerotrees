@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "nerotrees:crystal_chime",
+        "state": {
+          "ripe": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:crystal_chime"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/crystal_chime"
+}

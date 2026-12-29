@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/hollowheart_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/hollowheart_strand_end"
+    }
+  }
+}

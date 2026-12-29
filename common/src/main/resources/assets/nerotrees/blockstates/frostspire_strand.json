@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/frostspire_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/frostspire_strand_end"
+    }
+  }
+}

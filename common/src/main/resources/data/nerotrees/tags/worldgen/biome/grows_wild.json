@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "#nerotrees:wild/heartoak",
+    "#nerotrees:wild/heartoak_open",
+    "#nerotrees:wild/heartoak_dark",
+    "#nerotrees:wild/veinroot",
+    "#nerotrees:wild/larder_tree",
+    "#nerotrees:wild/lantern_willow",
+    "#nerotrees:wild/lantern_willow_banks",
+    "#nerotrees:wild/strider_elm",
+    "#nerotrees:wild/strider_elm_old",
+    "#nerotrees:wild/strider_elm_young",
+    "#nerotrees:wild/hollowheart",
+    "#nerotrees:wild/thornguard",
+    "#nerotrees:wild/airbloom",
+    "#nerotrees:wild/emberpalm",
+    "#nerotrees:wild/frostspire",
+    "#nerotrees:wild/voidbloom",
+    "#nerotrees:wild/chimewood"
+  ]
+}

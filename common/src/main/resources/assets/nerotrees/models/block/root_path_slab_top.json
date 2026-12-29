@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "nerotrees:block/root_path",
+    "top": "nerotrees:block/root_path",
+    "side": "nerotrees:block/root_path"
+  }
+}

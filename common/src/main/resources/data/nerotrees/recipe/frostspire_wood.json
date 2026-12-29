@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "nerotrees:frostspire_log"
+  },
+  "result": {
+    "id": "nerotrees:frostspire_wood",
+    "count": 3
+  }
+}

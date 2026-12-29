@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "hollow",
+    "height": 24,
+    "spread": 14,
+    "trunk": 4.7,
+    "limbs": 9,
+    "cloud": 5.4,
+    "bare": 0.54,
+    "bend": 0.2,
+    "roots": 8,
+    "paint": "mixed",
+    "tones": 4
+  },
+  "sap": "#FFAE5C",
+  "bark": "#8E6048",
+  "job": "nerotrees:hollowheart",
+  "gift": "nerotrees:amber_bead",
+  "walks": false
+}

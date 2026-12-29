@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/ember_nut_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/ember_nut"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/chimewood_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/chimewood_strand_end"
+    }
+  }
+}

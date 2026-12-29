@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/night_plum_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/night_plum"
+    }
+  }
+}

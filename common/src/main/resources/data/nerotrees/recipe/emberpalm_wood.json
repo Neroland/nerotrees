@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "nerotrees:emberpalm_log"
+  },
+  "result": {
+    "id": "nerotrees:emberpalm_wood",
+    "count": 3
+  }
+}

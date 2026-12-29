@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GLG",
+    " W ",
+    " W "
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "L": "minecraft:lantern",
+    "W": "#nerotrees:living_logs"
+  },
+  "result": {
+    "id": "nerotrees:wander_post",
+    "count": 2
+  }
+}

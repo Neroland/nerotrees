@@ -1,0 +1,11 @@
+{
+  "faction": "nerofactions:terraforming_authority",
+  "type": "deliver",
+  "target": "nerolandcore:heartsap",
+  "count": 8,
+  "reputation": 55,
+  "credits": 35,
+  "min_tier": 1,
+  "max_tier": 4,
+  "weight": 1
+}

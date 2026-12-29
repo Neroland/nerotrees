@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "inverted",
+    "height": 25,
+    "spread": 12,
+    "trunk": 2.2,
+    "limbs": 11,
+    "cloud": 4.2,
+    "bare": 0.4,
+    "bend": 0.4,
+    "roots": 6,
+    "paint": "mixed",
+    "tones": 6
+  },
+  "sap": "#C06BFF",
+  "bark": "#7254CC",
+  "job": "nerotrees:voidbloom",
+  "gift": "nerotrees:void_fruit",
+  "walks": false
+}

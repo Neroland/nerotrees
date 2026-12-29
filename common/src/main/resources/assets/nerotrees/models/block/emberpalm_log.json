@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "nerotrees:block/emberpalm_log_top",
+    "side": "nerotrees:block/emberpalm_log"
+  }
+}

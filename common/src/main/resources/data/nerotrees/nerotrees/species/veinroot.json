@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "round",
+    "height": 25,
+    "spread": 14,
+    "trunk": 3.4,
+    "limbs": 8,
+    "cloud": 4.6,
+    "bare": 0.46,
+    "bend": 0.7,
+    "roots": 8,
+    "paint": "limbs",
+    "tones": 8
+  },
+  "sap": "#FFC857",
+  "bark": "#8590A8",
+  "job": "nerotrees:veinroot",
+  "gift": "nerotrees:geode_pod",
+  "walks": false
+}

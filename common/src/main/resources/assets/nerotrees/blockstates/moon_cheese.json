@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/moon_cheese_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/moon_cheese"
+    }
+  }
+}

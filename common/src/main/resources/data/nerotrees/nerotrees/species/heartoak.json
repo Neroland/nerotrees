@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "round",
+    "height": 27,
+    "spread": 14,
+    "trunk": 3.0,
+    "limbs": 13,
+    "cloud": 5.0,
+    "bare": 0.42,
+    "bend": 0.45,
+    "roots": 7,
+    "paint": "mixed",
+    "tones": 4
+  },
+  "sap": "#FFB36B",
+  "bark": "#9A6640",
+  "job": "nerotrees:heartoak",
+  "gift": "nerotrees:heartsap_bead",
+  "walks": false
+}

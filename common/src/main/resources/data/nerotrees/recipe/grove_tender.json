@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "LBL",
+    "IHI"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "L": "#neroland:living_logs",
+    "B": "minecraft:bucket",
+    "H": "#neroland:heartsap"
+  },
+  "result": {
+    "id": "nerotrees:grove_tender",
+    "count": 1
+  }
+}

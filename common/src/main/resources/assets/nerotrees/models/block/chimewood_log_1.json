@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "nerotrees:block/chimewood_log_top",
+    "side": "nerotrees:block/chimewood_log_1"
+  }
+}

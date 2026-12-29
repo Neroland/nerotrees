@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "tone=0": {
+      "model": "nerotrees:block/glow_fern_0"
+    },
+    "tone=1": {
+      "model": "nerotrees:block/glow_fern_1"
+    },
+    "tone=2": {
+      "model": "nerotrees:block/glow_fern_2"
+    },
+    "tone=3": {
+      "model": "nerotrees:block/glow_fern_3"
+    },
+    "tone=4": {
+      "model": "nerotrees:block/glow_fern_4"
+    }
+  }
+}

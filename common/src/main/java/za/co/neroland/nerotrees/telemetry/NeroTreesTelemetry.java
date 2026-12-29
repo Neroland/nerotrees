@@ -114,10 +114,8 @@ public final class NeroTreesTelemetry {
 
     /**
      * Called once per loader at bootstrap. Starts reporting iff a real DSN is configured AND the
-     * player has not opted out ({@code telemetryEnabled=true}, the default). Dev (IDE) runs ALSO
-     * report — so the developer can test error reporting end to end — but they are tagged
-     * {@code environment=development} / {@code build=development} so they are trivially filtered
-     * out of production metrics.
+     * player has not opted out ({@code telemetryEnabled=true}, the default). Runs from the IDE and game
+     * tests never report: their crashes are not those of a player.
      */
     public static void init() {
         if (dsnIsPlaceholder()) {
@@ -126,10 +124,14 @@ public final class NeroTreesTelemetry {
             NeroTreesCommon.LOGGER.debug("[NeroTrees] Telemetry off - no Sentry DSN configured in this build.");
             return;
         }
-        if (!NeroTreesConfig.isTelemetryEnabled()) {
-            return;
+        if (reports(NeroTreesConfig.isTelemetryEnabled(), Services.PLATFORM.isDevelopmentEnvironment())) {
+            start();
         }
-        start();
+    }
+
+    /** Whether this game sends reports at all. */
+    static boolean reports(boolean wanted, boolean development) {
+        return wanted && !development;
     }
 
     /**
@@ -154,9 +156,7 @@ public final class NeroTreesTelemetry {
             return;
         }
         String modVersion = Services.PLATFORM.getModVersion();
-        boolean dev = Services.PLATFORM.isDevelopmentEnvironment();
-        // Dev/IDE runs report under a dedicated environment so they never mix with real releases.
-        SentryOptions options = baseOptions(modVersion, dev ? "development" : environmentOf(modVersion));
+        SentryOptions options = baseOptions(modVersion, environmentOf(modVersion));
         options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event)
                 || RegistrationKnockOn.matches(event.getThrowable()) ? null : filterAndScrub(event));
         IScopes own = isolatedScopes(options, "nerotrees");
@@ -164,7 +164,7 @@ public final class NeroTreesTelemetry {
         own.configureScope(scope -> {
             scope.setTag("loader", Services.PLATFORM.getPlatformName().toLowerCase(Locale.ROOT));
             scope.setTag("mc_side", Services.PLATFORM.isClient() ? "client" : "dedicated_server");
-            scope.setTag("build", dev ? "development" : "production");
+            scope.setTag("build", "production");
             scope.setTag("mc_version", minecraftVersion());
             // Loaded-mod list (public manifest ids + versions only) for mod-conflict triage.
             try {

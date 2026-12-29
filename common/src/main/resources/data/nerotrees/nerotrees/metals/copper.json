@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:copper_ore",
+    "minecraft:deepslate_copper_ore"
+  ],
+  "gives": "minecraft:raw_copper",
+  "count": 7,
+  "colour": "#F08A5A"
+}

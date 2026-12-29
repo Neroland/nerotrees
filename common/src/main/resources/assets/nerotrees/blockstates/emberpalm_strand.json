@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/emberpalm_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/emberpalm_strand_end"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:silver_bark",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerotrees:first_elder"
+  },
+  "hidden": false,
+  "title": "trophy.nerotrees.face_to_face.title",
+  "description": "trophy.nerotrees.face_to_face.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 50
+}

@@ -1,0 +1,54 @@
+{
+  "display": {
+    "title": "story.nerotrees.the_blight.title",
+    "summary": "story.nerotrees.the_blight.summary"
+  },
+  "weight": 3,
+  "cooldown_ticks": 216000,
+  "chain_budget": 900,
+  "conditions": {
+    "min_online": 1
+  },
+  "steps": [
+    {
+      "id": "spores",
+      "events": [
+        "nerotrees:blight/spores"
+      ],
+      "title": "story.nerotrees.the_blight.spores.title",
+      "branches": [
+        {
+          "min_score": 20,
+          "next": "cure"
+        },
+        {
+          "next": "loggers"
+        }
+      ]
+    },
+    {
+      "id": "loggers",
+      "events": [
+        "nerotrees:blight/loggers"
+      ],
+      "title": "story.nerotrees.the_blight.loggers.title",
+      "intro": "story.nerotrees.the_blight.loggers.intro",
+      "interlude_ticks": 1800,
+      "branches": [
+        {
+          "min_score": 40,
+          "next": "cure"
+        }
+      ]
+    },
+    {
+      "id": "cure",
+      "events": [
+        "nerotrees:blight/cure"
+      ],
+      "title": "story.nerotrees.the_blight.cure.title",
+      "intro": "story.nerotrees.the_blight.cure.intro",
+      "interlude_ticks": 1800
+    }
+  ]
+}

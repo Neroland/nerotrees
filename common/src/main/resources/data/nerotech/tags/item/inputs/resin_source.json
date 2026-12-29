@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#neroland:heartsap",
+      "required": false
+    },
+    "nerotrees:amber_bead"
+  ]
+}

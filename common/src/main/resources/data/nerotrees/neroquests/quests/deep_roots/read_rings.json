@@ -1,0 +1,31 @@
+{
+  "title": "quest.nerotrees.deep_roots.read_rings.title",
+  "description": "quest.nerotrees.deep_roots.read_rings.desc",
+  "icon": "nerotrees:ring_lens",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_seed"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerotrees:ring_lens",
+      "count": 1
+    },
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:read_rings"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 30
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:ring_slice",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

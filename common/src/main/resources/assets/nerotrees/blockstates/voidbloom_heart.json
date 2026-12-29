@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "grown=false": {
+      "model": "nerotrees:block/voidbloom_sprout"
+    },
+    "grown=true": {
+      "model": "nerotrees:block/voidbloom_heart"
+    }
+  }
+}

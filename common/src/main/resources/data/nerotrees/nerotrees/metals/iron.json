@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:iron_ore",
+    "minecraft:deepslate_iron_ore"
+  ],
+  "gives": "minecraft:raw_iron",
+  "count": 2,
+  "colour": "#E8B08A"
+}

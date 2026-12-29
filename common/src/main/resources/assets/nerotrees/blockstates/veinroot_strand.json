@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/veinroot_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/veinroot_strand_end"
+    }
+  }
+}

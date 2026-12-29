@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/airbloom_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/airbloom_strand_end"
+    }
+  }
+}

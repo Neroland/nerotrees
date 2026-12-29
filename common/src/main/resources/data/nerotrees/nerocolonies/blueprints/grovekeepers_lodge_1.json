@@ -1,0 +1,136 @@
+{
+  "name": "blueprint.nerotrees.grovekeepers_lodge_1",
+  "category": "civic",
+  "stage": "settled",
+  "priority": 71,
+  "max": 1,
+  "level": 1,
+  "upgrade_to": "nerotrees:grovekeepers_lodge_2",
+  "unlocks": [],
+  "roles": ["social"],
+  "capacity": {"housing": 0, "storage": 0, "jobs": 0},
+  "palette": {
+    "#": "nerolandcore:ferronickel_block",
+    "A": "nerolandcore:plasma_glass_block",
+    "B": "nerolandcore:void_crystal_block",
+    "C": "nerotrees:grove_tender[facing=south,lit=false]",
+    "D": "nerotrees:heartoak_log[axis=x]",
+    "E": "nerotrees:heartoak_log[axis=y]",
+    "F": "nerotrees:heartoak_wood[axis=x]",
+    "G": "nerotrees:heartoak_wood[axis=y]",
+    "H": "nerotrees:heartoak_wood[axis=z]",
+    "I": "nerotrees:larder_tree_wood[axis=x]",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [
+      "###########",
+      "#B#######B#",
+      "##FFFFFFF##",
+      "##FFFFFFF##",
+      "##FFFFFFF##",
+      "##FFFBFFF##",
+      "##FFFFFFF##",
+      "#####H#####",
+      "#####H#####"
+    ],
+    [
+      "___________",
+      "___________",
+      "__EGGGGGE__",
+      "__G__C__G__",
+      "__G_____G__",
+      "__G_____G__",
+      "__EGG_GGE__",
+      "___________",
+      "E_________E"
+    ],
+    [
+      "___________",
+      "___________",
+      "__EAGGGAE__",
+      "__G_____G__",
+      "__A_____A__",
+      "__G_____G__",
+      "__EAG_GAE__",
+      "___________",
+      "E_________E"
+    ],
+    [
+      "___________",
+      "___________",
+      "__EGGGGGE__",
+      "__G_____G__",
+      "__G_____G__",
+      "__G_____G__",
+      "__EGGDGGE__",
+      "___________",
+      "B_________B"
+    ],
+    [
+      "...........",
+      ".DIIIIIIID.",
+      "..G.....G..",
+      "..G.....G..",
+      "..G.....G..",
+      "..G.....G..",
+      "..G.....G..",
+      ".DIIIIIIID.",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      ".DIIIIIIID.",
+      "..G.....G..",
+      "..A.....A..",
+      "..G.....G..",
+      ".DIIIIIIID.",
+      "...........",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      ".DIIIIIIID.",
+      "..G..B..G..",
+      ".DIIIIIIID.",
+      "...........",
+      "...........",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      ".DDDDDDDDD.",
+      "...........",
+      "...........",
+      "...........",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "..........."
+    ]
+  ],
+  "materials": [
+    {"item": "nerotrees:heartoak_wood", "count": 41},
+    {"item": "nerolandcore:ferronickel_block", "count": 27},
+    {"item": "nerotrees:larder_tree_wood", "count": 19},
+    {"item": "nerotrees:heartoak_log", "count": 18},
+    {"item": "nerolandcore:plasma_glass_block", "count": 8},
+    {"item": "nerolandcore:void_crystal_block", "count": 6},
+    {"item": "nerotrees:grove_tender", "count": 1}
+  ],
+  "rotate": true
+}

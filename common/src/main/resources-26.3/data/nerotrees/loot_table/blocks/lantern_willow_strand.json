@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "nerotrees:lantern_willow_strand",
+              "condition": {
+                "predicate": {
+                  "items": [
+                    "minecraft:shears"
+                  ]
+                },
+                "type": "minecraft:match_tool"
+              }
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/lantern_willow_strand"
+}

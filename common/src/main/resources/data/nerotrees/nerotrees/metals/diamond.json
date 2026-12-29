@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:diamond_ore",
+    "minecraft:deepslate_diamond_ore"
+  ],
+  "gives": "minecraft:diamond",
+  "count": 2,
+  "colour": "#5CE8E0"
+}

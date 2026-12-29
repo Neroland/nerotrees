@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/lantern_bud_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/lantern_bud"
+    }
+  }
+}

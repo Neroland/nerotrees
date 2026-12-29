@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:silver_bark",
+    "nerotrees:silver_wood",
+    "nerotrees:root_wood",
+    "nerotrees:root_rib",
+    "nerotrees:root_path",
+    "nerotrees:root_path_slab",
+    "nerotrees:cracked_wood",
+    "nerotrees:charred_wood",
+    "nerotrees:sap_vein",
+    "nerotrees:scar_vein",
+    "nerotrees:sap_door",
+    "nerotrees:sap_knot",
+    "nerotrees:amber",
+    "nerotrees:amber_lamp",
+    "nerotrees:amber_scene",
+    "nerotrees:geode_stone",
+    "nerotrees:crystal_cluster",
+    "nerotrees:glow_strand",
+    "nerotrees:glow_cap",
+    "nerotrees:glow_fern",
+    "nerotrees:glow_moss",
+    "nerotrees:ancestor_heart"
+  ]
+}

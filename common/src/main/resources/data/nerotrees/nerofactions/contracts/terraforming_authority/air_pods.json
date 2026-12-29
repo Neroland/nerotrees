@@ -1,0 +1,11 @@
+{
+  "faction": "nerofactions:terraforming_authority",
+  "type": "deliver",
+  "target": "nerotrees:air_pod",
+  "count": 12,
+  "reputation": 60,
+  "credits": 40,
+  "min_tier": 2,
+  "max_tier": 4,
+  "weight": 1
+}

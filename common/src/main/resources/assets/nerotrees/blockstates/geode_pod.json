@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/geode_pod_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/geode_pod"
+    }
+  }
+}

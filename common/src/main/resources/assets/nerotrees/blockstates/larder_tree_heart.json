@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "grown=false": {
+      "model": "nerotrees:block/larder_tree_sprout"
+    },
+    "grown=true": {
+      "model": "nerotrees:block/larder_tree_heart"
+    }
+  }
+}

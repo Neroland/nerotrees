@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "nerotrees:block/silver_bark_top",
+    "side": "nerotrees:block/silver_bark"
+  }
+}

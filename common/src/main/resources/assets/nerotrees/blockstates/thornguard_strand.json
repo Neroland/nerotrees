@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/thornguard_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/thornguard_strand_end"
+    }
+  }
+}

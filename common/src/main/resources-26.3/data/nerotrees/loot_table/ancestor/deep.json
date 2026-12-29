@@ -1,0 +1,193 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:raw_gold",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 9
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:echo_shard",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:amber_lamp",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ancient_debris",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:heartoak_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:veinroot_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:larder_tree_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:lantern_willow_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:strider_elm_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:hollowheart_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:thornguard_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:airbloom_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:emberpalm_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:frostspire_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:voidbloom_seed",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "nerotrees:chimewood_seed",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "expand": true,
+          "items": "#nerotrees:old_relics"
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 36
+        }
+      ]
+    }
+  ]
+}

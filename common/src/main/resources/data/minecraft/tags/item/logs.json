@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_log",
+    "nerotrees:heartoak_wood",
+    "nerotrees:veinroot_log",
+    "nerotrees:veinroot_wood",
+    "nerotrees:larder_tree_log",
+    "nerotrees:larder_tree_wood",
+    "nerotrees:lantern_willow_log",
+    "nerotrees:lantern_willow_wood",
+    "nerotrees:strider_elm_log",
+    "nerotrees:strider_elm_wood",
+    "nerotrees:hollowheart_log",
+    "nerotrees:hollowheart_wood",
+    "nerotrees:thornguard_log",
+    "nerotrees:thornguard_wood",
+    "nerotrees:airbloom_log",
+    "nerotrees:airbloom_wood",
+    "nerotrees:emberpalm_log",
+    "nerotrees:emberpalm_wood",
+    "nerotrees:frostspire_log",
+    "nerotrees:frostspire_wood",
+    "nerotrees:voidbloom_log",
+    "nerotrees:voidbloom_wood",
+    "nerotrees:chimewood_log",
+    "nerotrees:chimewood_wood"
+  ]
+}

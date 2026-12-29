@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#nerotrees:grows_on",
+    "#minecraft:base_stone_nether",
+    "#minecraft:terracotta",
+    "minecraft:clay",
+    "minecraft:calcite",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:dirt_path",
+    "minecraft:packed_ice",
+    "minecraft:magma_block"
+  ]
+}

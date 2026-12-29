@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:lapis_ore",
+    "minecraft:deepslate_lapis_ore"
+  ],
+  "gives": "minecraft:lapis_lazuli",
+  "count": 14,
+  "colour": "#4A78F0"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:graft_bears_the_other",
+  "environment": "minecraft:default",
+  "structure": "nerotrees_gametest:tree_field",
+  "max_ticks": 6000
+}

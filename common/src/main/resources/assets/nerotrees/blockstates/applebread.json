@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/applebread_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/applebread"
+    }
+  }
+}

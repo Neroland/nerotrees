@@ -1,0 +1,8 @@
+{
+  "ores": [
+    "minecraft:nether_gold_ore"
+  ],
+  "gives": "minecraft:gold_nugget",
+  "count": 8,
+  "colour": "#FFD84A"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:heartoak_seed",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerotrees:first_seed"
+  },
+  "hidden": false,
+  "title": "trophy.nerotrees.green_thumb.title",
+  "description": "trophy.nerotrees.green_thumb.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 10
+}

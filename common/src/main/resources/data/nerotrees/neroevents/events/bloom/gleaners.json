@@ -1,0 +1,39 @@
+{
+  "type": "neroevents:scavengers",
+  "category": "raid",
+  "severity": "COMBAT",
+  "display": {
+    "title": "event.nerotrees.bloom.gleaners.title",
+    "what_to_do": "event.nerotrees.bloom.gleaners.what_to_do",
+    "announce": "event.nerotrees.bloom.gleaners.announce"
+  },
+  "weight": 0,
+  "cooldown_ticks": 0,
+  "announce_ticks": 400,
+  "duration_ticks": 12000,
+  "location_public": true,
+  "bounds": {
+    "kind": "radius",
+    "radius": 48
+  },
+  "payload": {
+    "mode": "raid",
+    "waves": 2,
+    "base_count": 4,
+    "per_player": 2,
+    "max_alive": 16
+  },
+  "rewards": {
+    "budget": 250,
+    "lines": [
+      {
+        "kind": "currency",
+        "amount": 100
+      },
+      {
+        "kind": "xp",
+        "amount": 150
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ores": [
+    "minecraft:coal_ore",
+    "minecraft:deepslate_coal_ore"
+  ],
+  "gives": "minecraft:coal",
+  "count": 2,
+  "colour": "#5E6478"
+}

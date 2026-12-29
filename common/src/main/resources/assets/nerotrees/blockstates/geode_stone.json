@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "metal=coal": {
+      "model": "nerotrees:block/geode_coal"
+    },
+    "metal=iron": {
+      "model": "nerotrees:block/geode_iron"
+    },
+    "metal=copper": {
+      "model": "nerotrees:block/geode_copper"
+    },
+    "metal=gold": {
+      "model": "nerotrees:block/geode_gold"
+    },
+    "metal=redstone": {
+      "model": "nerotrees:block/geode_redstone"
+    },
+    "metal=lapis": {
+      "model": "nerotrees:block/geode_lapis"
+    },
+    "metal=diamond": {
+      "model": "nerotrees:block/geode_diamond"
+    },
+    "metal=emerald": {
+      "model": "nerotrees:block/geode_emerald"
+    },
+    "metal=quartz": {
+      "model": "nerotrees:block/geode_quartz"
+    },
+    "metal=amethyst": {
+      "model": "nerotrees:block/geode_amethyst"
+    }
+  }
+}

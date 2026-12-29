@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/heartsap_bead_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/heartsap_bead"
+    }
+  }
+}

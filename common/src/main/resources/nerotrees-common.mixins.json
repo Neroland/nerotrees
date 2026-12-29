@@ -3,7 +3,15 @@
   "minVersion": "0.8",
   "package": "za.co.neroland.nerotrees.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
+    "AbstractFurnaceMenuMixin",
+    "BlockMixin",
+    "BlockStateMixin",
+    "ItemStackMixin",
+    "LeavesBlockMixin",
+    "ServerLevelMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1

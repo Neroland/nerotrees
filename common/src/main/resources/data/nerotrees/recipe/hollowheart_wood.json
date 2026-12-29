@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "nerotrees:hollowheart_log"
+  },
+  "result": {
+    "id": "nerotrees:hollowheart_wood",
+    "count": 3
+  }
+}

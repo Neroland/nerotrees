@@ -1,29 +1,36 @@
 # NeroTrees
 
-![A living tree with glowing eyes, a crown in many colours and roots that end in ore](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/logo/nerotrees_logo_400.png)
+![A row of living trees at noon, each in its own colours](images/elders.jpg)
 
-NeroTrees is the living trees mod of the Neroland mod family, built on Neroland Core. Its trees grow from seed to elder,
-drink ore through their roots, bear food, and open their eyes when they are old enough.
+NeroTrees is the living trees mod of the Neroland mod family. You plant a seed and look after a tree that grows block by
+block, drinks ore through its roots, bears bread or light or ice, and opens its eyes when it is old enough. Ordinary trees
+stay as they are.
 
-**Current version: 1.0.0-alpha.1.** This is the empty frame of the mod: it loads and has its creative tab and settings,
-but adds no blocks or items yet. Each new feature gets its own page here.
+## Start here
 
-![Concept art: a meadow with four living trees that have faces](https://raw.githubusercontent.com/Neroland/nerotrees/main/art/concept/nerotrees_concept_living_forest.jpg)
+- [Getting Started](Getting-Started.md): your first seed, your first gift, your first elder
+- [The Twelve Trees](The-Twelve-Trees.md): what each one looks like, where it grows and what it does
+
+## Living with trees
+
+- [Growing and Care](Growing-and-Care.md): ages, moods, faces and rings
+- [Ore Trees and Food](Ore-Trees-and-Food.md): Veinroots, Larder Trees and what the gifts are for
+- [Falling and Walking](Falling-and-Walking.md): cutting trees down, and elders that go for a walk
+- [Grafting and Crossing](Grafting-and-Crossing.md): several gifts on one tree, and seeds of two parents
+- [Waking a Tree](Waking-a-Tree.md): bring an ordinary oak to life
+- [Groves and Automation](Groves-and-Automation.md): Rootweb, Root Hollow, Grove Tender, Whisper Knot, Grovekeeper's Stone
+- [Ancestor Trees](Ancestor-Trees.md): silver giants with halls in their roots
+- [Leaf Traits](Leaf-Traits.md): small gifts from the leaves of ordinary trees
+
+## More
+
+- [Other Neroland Mods](Other-Neroland-Mods.md): what trees do together with the rest of the family
+- [Quests, Map and Lodge](Quests-Map-and-Lodge.md): quests, trophies, maps, the companion app and a building for colonies
+- [Commands and Settings](Commands-and-Settings.md)
+- [Privacy](Privacy.md)
+- [FAQ](FAQ.md)
 
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- Neroland Core 1.40.0 or later.
-
-## Configuration
-
-`config/nerotrees.properties` holds one setting so far:
-
-| Setting | Default | What it does |
-|---------|---------|--------------|
-| `telemetryEnabled` | `true` | Allows anonymous crash reports. Set it to `false` to turn them off (takes effect on restart). |
-
-## Privacy
-
-NeroTrees stores nothing about players. See the
-[privacy notice](https://github.com/Neroland/nerotrees/blob/main/PRIVACY.md).
+- Neroland Core 1.41.0 or later. No other mod is needed.

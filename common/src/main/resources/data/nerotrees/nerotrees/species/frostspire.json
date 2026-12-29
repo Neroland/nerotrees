@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "spire",
+    "height": 36,
+    "spread": 12,
+    "trunk": 2.3,
+    "limbs": 6,
+    "cloud": 3.0,
+    "bare": 0.34,
+    "bend": 0.1,
+    "roots": 6,
+    "paint": "rising",
+    "tones": 7
+  },
+  "sap": "#A8F2FF",
+  "bark": "#8CB6D2",
+  "job": "nerotrees:frostspire",
+  "gift": "nerotrees:frost_cone",
+  "walks": false
+}

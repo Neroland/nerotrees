@@ -1,0 +1,345 @@
+{
+ "prefix": "nerotrees",
+ "origin": {
+  "pos": [
+   0.5,
+   -60,
+   0.5
+  ],
+  "yaw": 0,
+  "pitch": 0
+ },
+ "renderDistance": 12,
+ "setup": [
+  "time set 5000",
+  "weather clear",
+  "gamerule minecraft:advance_time false",
+  "wait 100",
+  "/nerotrees gallery",
+  "wait 200"
+ ],
+ "shots": [
+  {
+   "slug": "elders",
+   "camera": [
+    1.5,
+    -52,
+    119.5
+   ],
+   "yaw": 180.0,
+   "pitch": -7.5,
+   "renderDistance": 16,
+   "settleTicks": 500
+  },
+  {
+   "slug": "heartoak",
+   "camera": [
+    -80.5,
+    -57,
+    21.5
+   ],
+   "yaw": -6.1,
+   "pitch": -18.5,
+   "from": [
+    -80.5,
+    -57,
+    31.5
+   ]
+  },
+  {
+   "slug": "veinroot",
+   "camera": [
+    -41.5,
+    -57,
+    21.5
+   ],
+   "yaw": 6.1,
+   "pitch": -17.6,
+   "from": [
+    -41.5,
+    -57,
+    31.5
+   ]
+  },
+  {
+   "slug": "larder_tree",
+   "camera": [
+    -18.5,
+    -57,
+    21.5
+   ],
+   "yaw": -6.1,
+   "pitch": -14.1,
+   "from": [
+    -18.5,
+    -57,
+    31.5
+   ]
+  },
+  {
+   "slug": "lantern_willow",
+   "camera": [
+    20.5,
+    -57,
+    21.5
+   ],
+   "yaw": 6.1,
+   "pitch": -17.6,
+   "from": [
+    20.5,
+    -57,
+    31.5
+   ]
+  },
+  {
+   "slug": "strider_elm",
+   "camera": [
+    43.5,
+    -57,
+    21.5
+   ],
+   "yaw": -6.1,
+   "pitch": -20.2,
+   "from": [
+    43.5,
+    -57,
+    31.5
+   ]
+  },
+  {
+   "slug": "hollowheart",
+   "camera": [
+    82.5,
+    -57,
+    21.5
+   ],
+   "yaw": 6.1,
+   "pitch": -15.9,
+   "from": [
+    82.5,
+    -57,
+    31.5
+   ]
+  },
+  {
+   "slug": "thornguard",
+   "camera": [
+    -80.5,
+    -57,
+    103.5
+   ],
+   "yaw": -173.9,
+   "pitch": -21.8,
+   "from": [
+    -80.5,
+    -57,
+    93.5
+   ]
+  },
+  {
+   "slug": "airbloom",
+   "camera": [
+    -41.5,
+    -57,
+    103.5
+   ],
+   "yaw": 173.9,
+   "pitch": -15.9,
+   "from": [
+    -41.5,
+    -57,
+    93.5
+   ]
+  },
+  {
+   "slug": "emberpalm",
+   "camera": [
+    -18.5,
+    -57,
+    103.5
+   ],
+   "yaw": -173.9,
+   "pitch": -19.3,
+   "from": [
+    -18.5,
+    -57,
+    93.5
+   ]
+  },
+  {
+   "slug": "frostspire",
+   "camera": [
+    20.5,
+    -57,
+    103.5
+   ],
+   "yaw": 173.9,
+   "pitch": -25.1,
+   "from": [
+    20.5,
+    -57,
+    93.5
+   ]
+  },
+  {
+   "slug": "voidbloom",
+   "camera": [
+    43.5,
+    -57,
+    103.5
+   ],
+   "yaw": -173.9,
+   "pitch": -19.3,
+   "from": [
+    43.5,
+    -57,
+    93.5
+   ]
+  },
+  {
+   "slug": "chimewood",
+   "camera": [
+    82.5,
+    -57,
+    103.5
+   ],
+   "yaw": 173.9,
+   "pitch": -19.3,
+   "from": [
+    82.5,
+    -57,
+    93.5
+   ]
+  },
+  {
+   "slug": "face",
+   "camera": [
+    -78.5,
+    -57,
+    33.5
+   ],
+   "yaw": -8.7,
+   "pitch": -3.8
+  },
+  {
+   "slug": "stages",
+   "camera": [
+    1.5,
+    -57,
+    2.5
+   ],
+   "yaw": -177.1,
+   "pitch": -8.2
+  },
+  {
+   "slug": "grafts",
+   "camera": [
+    37.5,
+    -56,
+    -3.5
+   ],
+   "yaw": -170.5,
+   "pitch": -13.6,
+   "from": [
+    38.5,
+    -56,
+    -14.5
+   ]
+  },
+  {
+   "slug": "woken_oak",
+   "camera": [
+    65.5,
+    -58,
+    -16.5
+   ],
+   "yaw": -161.6,
+   "pitch": -8.3
+  },
+  {
+   "slug": "ancestor_heart",
+   "camera": [
+    -79.5,
+    -52,
+    -14.5
+   ],
+   "yaw": 180.0,
+   "pitch": 3.8
+  },
+  {
+   "slug": "ancestor_geode",
+   "camera": [
+    -53.5,
+    -54,
+    -16.5
+   ],
+   "yaw": 180.0,
+   "pitch": 2.4
+  },
+  {
+   "slug": "ancestor_moss",
+   "camera": [
+    -31.5,
+    -54,
+    -17.5
+   ],
+   "yaw": 180.0,
+   "pitch": 6.6
+  },
+  {
+   "slug": "blocks",
+   "camera": [
+    -2.5,
+    -58,
+    1.5
+   ],
+   "yaw": 0.0,
+   "pitch": 25.8
+  },
+  {
+   "slug": "woods",
+   "camera": [
+    -0.5,
+    -58,
+    5.0
+   ],
+   "yaw": 0.0,
+   "pitch": 9.5
+  },
+  {
+   "slug": "gifts",
+   "camera": [
+    -6.5,
+    -58.4,
+    13.5
+   ],
+   "yaw": 0.0,
+   "pitch": 0.2
+  },
+  {
+   "slug": "items",
+   "camera": [
+    10.0,
+    -59,
+    15.5
+   ],
+   "yaw": -0.0,
+   "pitch": 11.5
+  },
+  {
+   "slug": "night",
+   "camera": [
+    26.5,
+    -57,
+    107.5
+   ],
+   "yaw": -166.4,
+   "pitch": -19.2,
+   "commands": [
+    "time set 12550",
+    "wait 40"
+   ],
+   "settleTicks": 120
+  }
+ ]
+}

@@ -6,7 +6,7 @@ reach NeroTrees only through Core's APIs and event buses, or through a sibling's
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.40.0**) is the Core version NeroTrees compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.41.0**) is the Core version NeroTrees compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroTrees
 was built against:
 
@@ -30,6 +30,12 @@ from:
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/nerotrees.properties` |
 | `registry.RegistrationProvider` | Cross-loader registration of the creative tab |
+| `progression.ProgressionGates` | The player record gates in `data/nerotrees/neroland_gates/`: written for quests and trophies, never read to allow anything |
+| `map.MapLayerProvider` / `MapLayerRegistry` | Own groves, living trees nearby, visited Ancestor rooms, and the measured field `ore_for_roots` |
+| `map.MapEvents` | Says which chunks a player measured with the Ring Lens |
+| `link.NeroLinkRegistry` / `LinkAlerts` | The module for the companion app, see [USING-NEROLINK.md](USING-NEROLINK.md) |
+| `platform.EnergyLookup` | An Emberpalm fills the machines beside it |
+| `palette.PaletteRegistry` | The colours of the leaves |
 | `telemetry.RegistrationKnockOn` | Leaves out crash reports that another mod's failed registration started |
 
 NeroTrees adds nothing to Core's creative tab and nothing to Core's network channel: its payloads go on its own

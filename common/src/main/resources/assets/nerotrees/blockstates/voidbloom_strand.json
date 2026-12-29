@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/voidbloom_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/voidbloom_strand_end"
+    }
+  }
+}

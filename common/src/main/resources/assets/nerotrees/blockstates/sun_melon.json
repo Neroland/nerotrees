@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ripe=false": {
+      "model": "nerotrees:block/sun_melon_unripe"
+    },
+    "ripe=true": {
+      "model": "nerotrees:block/sun_melon"
+    }
+  }
+}

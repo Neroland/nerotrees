@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "RLR",
+    " R "
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "L": "#nerotrees:living_logs"
+  },
+  "result": {
+    "id": "nerotrees:whisper_knot",
+    "count": 2
+  }
+}

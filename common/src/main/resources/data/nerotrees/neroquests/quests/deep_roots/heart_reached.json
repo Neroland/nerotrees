@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerotrees.deep_roots.heart_reached.title",
+  "description": "quest.nerotrees.deep_roots.heart_reached.desc",
+  "icon": "nerotrees:ancestor_heart",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_elder"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:heart_reached"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 400
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:amber_lamp",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

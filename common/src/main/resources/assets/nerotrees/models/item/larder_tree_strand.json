@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nerotrees:block/larder_tree_strand_end"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:amber",
+  "tier": "nero",
+  "hidden": false,
+  "title": "trophy.nerotrees.forest_legend.title",
+  "description": "trophy.nerotrees.forest_legend.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 200
+}

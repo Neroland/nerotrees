@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "round",
+    "height": 22,
+    "spread": 14,
+    "trunk": 2.9,
+    "limbs": 7,
+    "cloud": 5.4,
+    "bare": 0.45,
+    "bend": 0.35,
+    "roots": 6,
+    "paint": "mixed",
+    "tones": 4
+  },
+  "sap": "#FFD36E",
+  "bark": "#9C6C3C",
+  "job": "nerotrees:larder_tree",
+  "gift": "nerotrees:applebread",
+  "walks": false
+}

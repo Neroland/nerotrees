@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "end=false": {
+      "model": "nerotrees:block/lantern_willow_strand"
+    },
+    "end=true": {
+      "model": "nerotrees:block/lantern_willow_strand_end"
+    }
+  }
+}

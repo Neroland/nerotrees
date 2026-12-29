@@ -43,10 +43,17 @@ final class ForeignMixinFailure {
     private static final Pattern INTERMEDIARY = Pattern.compile("(?:^|[.$])class_\\d+");
 
     /**
-     * Every class NeroTrees' own mixins target, on any loader and Minecraft version (none yet). Add the target here with each
-     * new mixin; {@code ForeignMixinFailureTest} checks the common ones.
+     * Every class NeroTrees' own mixins target, on any loader and Minecraft version. Add the target here with each new
+     * mixin; {@code ForeignMixinFailureTest} checks the common ones.
      */
-    static final Set<String> OWN_TARGETS = Set.of();
+    static final Set<String> OWN_TARGETS = Set.of(
+            "net.minecraft.world.inventory.AbstractFurnaceMenu",
+            "net.minecraft.world.item.ItemStack",
+            "net.minecraft.world.level.block.Block",
+            "net.minecraft.world.level.block.LeavesBlock",
+            "net.minecraft.server.level.ServerLevel",
+            "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase",
+            "net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity");
 
     private ForeignMixinFailure() {
     }

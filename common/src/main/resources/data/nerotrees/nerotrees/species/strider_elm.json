@@ -1,0 +1,20 @@
+{
+  "shape": {
+    "habit": "plates",
+    "height": 31,
+    "spread": 14,
+    "trunk": 2.8,
+    "limbs": 9,
+    "cloud": 7.0,
+    "bare": 0.56,
+    "bend": 0.3,
+    "roots": 5,
+    "paint": "rising",
+    "tones": 7
+  },
+  "sap": "#FFC46B",
+  "bark": "#B59070",
+  "job": "nerotrees:strider_elm",
+  "gift": "nerotrees:burr",
+  "walks": true
+}
