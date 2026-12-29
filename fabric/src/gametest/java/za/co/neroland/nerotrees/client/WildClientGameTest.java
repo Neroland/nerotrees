@@ -12,15 +12,21 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +36,10 @@ import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
+import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.menu.MenuOpener;
+import za.co.neroland.nerotrees.registry.content.GroveContent;
+import za.co.neroland.nerotrees.tender.GroveTenderBlockEntity;
 import za.co.neroland.nerotrees.wild.WildCount;
 
 /**
@@ -67,6 +77,10 @@ public final class WildClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("gamerule minecraft:advance_weather false");
             world.getServer().runCommand("gamemode spectator @a");
             for (String biome : wanted.split(",")) {
+                if (biome.equals("grove")) {
+                    grove(context, world);
+                    continue;
+                }
                 visit(context, world, biome);
             }
         }
@@ -98,6 +112,78 @@ public final class WildClientGameTest implements FabricClientGameTest {
         TreesClientGameTest.look(world, shot.x(), shot.y(), shot.z(), shot.yaw(), shot.pitch());
         context.waitTicks(200);
         context.takeScreenshot("wild_" + biome + "_" + shot.what());
+    }
+
+    /** On a meadow of our own: an oak wakes, and a Grove Tender and a Grovekeeper's Stone stand by a grove. */
+    private static void grove(ClientGameTestContext context, TestSingleplayerContext world) {
+        BlockPos oak = new BlockPos(0, 160, 0);
+        TreesClientGameTest.look(world, 0, 170, 0, 0, 40);
+        context.waitTicks(200);
+        world.getServer().runCommand("fill -40 158 -40 40 159 40 minecraft:grass_block");
+        world.getServer().runCommand("place feature minecraft:fancy_oak 0 160 0");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            plant(level, "larder_tree", new BlockPos(24, 160, 0));
+            BlockPos at = new BlockPos(17, 160, -5);
+            level.setBlockAndUpdate(at, GroveContent.TENDER_BLOCK.get().defaultBlockState());
+            level.setBlockAndUpdate(at.east(3), GroveContent.TENDER_BLOCK.get().defaultBlockState());
+            level.setBlockAndUpdate(at.west(3), GroveContent.STONE_BLOCK.get().defaultBlockState());
+            if (level.getBlockEntity(at) instanceof GroveTenderBlockEntity tender) {
+                tender.setTimber(true);
+                tender.water().fill(Fluids.WATER, 5_000, false);
+                tender.energy().insert(20_000, false);
+                tender.setItem(GroveTenderBlockEntity.SAP, item("nerolandcore:heartsap", 12));
+                tender.setItem(GroveTenderBlockEntity.AXE, item("minecraft:iron_axe", 1));
+                tender.setItem(GroveTenderBlockEntity.FEED, item("minecraft:bone_meal", 32));
+                tender.setItem(GroveTenderBlockEntity.SEEDS, item("nerotrees:strider_elm_seed", 6));
+                tender.setItem(GroveTenderBlockEntity.OUT, item("nerotrees:heartoak_log", 40));
+            }
+        });
+        TreesClientGameTest.look(world, 0, 166, -20, 0, 4);
+        context.waitTicks(100);
+        context.takeScreenshot("wake_1_before");
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            player.setGameMode(GameType.CREATIVE);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            ItemStack sap = item("nerolandcore:heartsap", 1);
+            player.setItemInHand(InteractionHand.MAIN_HAND, sap);
+            player.gameMode.useItemOn(player, server.overworld(), sap, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(oak.above()), Direction.NORTH, oak.above(), false));
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            if (Groves.heartAt(server.overworld(), oak) == null) {
+                throw new AssertionError("the oak sleeps on");
+            }
+        });
+        context.waitTicks(12);
+        context.takeScreenshot("wake_2_growing");
+        context.waitTicks(300);
+        context.takeScreenshot("wake_3_awake");
+        TreesClientGameTest.look(world, 16.5, 161, -11, 0, 8);
+        context.waitTicks(60);
+        context.takeScreenshot("tender");
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            if (server.overworld().getBlockEntity(new BlockPos(17, 160, -5)) instanceof GroveTenderBlockEntity tender) {
+                MenuOpener.open(player, tender);
+            }
+        });
+        context.waitTicks(20);
+        context.takeScreenshot("tender_screen");
+        context.runOnClient(mc -> mc.player.closeContainer());
+        TreesClientGameTest.look(world, 14.5, 160.6, -8, 0, 25);
+        context.waitTicks(20);
+        context.takeScreenshot("stone");
+        world.getServer().runCommand("gamemode spectator @a");
+    }
+
+    private static ItemStack item(String id, int count) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)), count);
+    }
+
+    private static void plant(ServerLevel level, String species, BlockPos at) {
+        Groves.place(level, at, TreeData.at(Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, species), 7, Stage.MATURE), true);
     }
 
     private static BlockPos find(MinecraftServer server, String name) {

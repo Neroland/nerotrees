@@ -199,6 +199,32 @@ final class GroveTests {
                         net.minecraft.core.Direction.UP, pos, false));
     }
 
+    /** Three of the small gifts of ordinary leaves: petals, more flowers, and fuel. */
+    static void leavesGive(GameTestHelper helper) {
+        Field field = new Field(helper);
+        BlockPos furnace = field.heart.offset(3, 0, 0);
+        field.steps().now(() -> {
+            field.level.setBlockAndUpdate(field.heart, Blocks.CHERRY_LEAVES.defaultBlockState());
+            ItemStack brush = new ItemStack(Items.BRUSH);
+            field.use(brush, field.heart);
+            field.check(brush.getDamageValue() == 1, "the brush does nothing");
+            field.check(!field.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(field.heart).inflate(2),
+                    item -> item.getItem().is(Items.PINK_PETALS)).isEmpty(), "no petals");
+
+            field.level.setBlockAndUpdate(field.heart, Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState());
+            field.level.setBlockAndUpdate(field.heart.above(), Blocks.AZALEA_LEAVES.defaultBlockState());
+            field.use(new ItemStack(Items.BONE_MEAL), field.heart);
+            field.check(field.level.getBlockState(field.heart.above()).is(Blocks.FLOWERING_AZALEA_LEAVES), "no flowers");
+
+            field.level.setBlockAndUpdate(furnace, Blocks.FURNACE.defaultBlockState());
+            net.minecraft.world.Container slots = (net.minecraft.world.Container) field.level.getBlockEntity(furnace);
+            slots.setItem(0, new ItemStack(Items.RAW_IRON));
+            slots.setItem(1, new ItemStack(Items.ACACIA_LEAVES, 2));
+        }).then(() -> field.level.getBlockState(furnace).getValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT))
+                .start();
+    }
+
     /** The tree beside the water shares it, and one that is hurt warns the others. */
     static void rootsTouch(GameTestHelper helper) {
         Field field = new Field(helper);

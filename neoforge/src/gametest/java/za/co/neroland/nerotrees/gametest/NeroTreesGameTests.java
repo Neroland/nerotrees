@@ -31,6 +31,7 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("the_tender_tends", () -> GroveTests::theTenderTends);
         FUNCTIONS.register("a_stone_keeps_strangers_out", () -> GroveTests::aStoneKeepsStrangersOut);
         FUNCTIONS.register("roots_touch", () -> GroveTests::rootsTouch);
+        FUNCTIONS.register("leaves_give", () -> GroveTests::leavesGive);
     }
 
     public NeroTreesGameTests(IEventBus modEventBus) {
