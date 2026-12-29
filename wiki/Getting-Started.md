@@ -42,4 +42,11 @@ Heartoak gives **Heartsap**, which you need for most of the tools and machines h
 - Pour Heartsap on an old oak you like and [wake it](Waking-a-Tree.md).
 - Plant a [Veinroot](Ore-Trees-and-Food.md) over iron.
 
-Operators in creative mode can see everything at once with `/nerotrees gallery`.
+## Look at everything first
+
+- **The Nero Mods Demo world.** On Minecraft 26.3 and newer, choose **Singleplayer → Nero Mods Demo**. NeroTrees has a plot
+  there with five elders, young trees, ripe gifts, a room of an Ancestor, and a box of seeds and tools to try.
+- **The gallery.** Operators in creative mode can build all twelve species and every block with `/nerotrees gallery`, and take it
+  away again with `/nerotrees gallery clear`.
+
+![The path through the NeroTrees plot in the demo world](images/demo.jpg)

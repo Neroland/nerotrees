@@ -1,6 +1,6 @@
 # Groves and Automation
 
-![Every block of the mod in a row](images/blocks.jpg)
+![Logs and leaves of several species, and blocks from an Ancestor in front](images/blocks.jpg)
 
 ## Rootweb
 
@@ -12,6 +12,8 @@ Living trees whose roots touch form a Rootweb, up to 32 of them. You do not have
 - When one is hurt, a flash of sap runs through the others.
 
 An elder also helps crops within 10 blocks grow, half as fast again.
+
+![A Grove Tender, a Wander Post and a Root Hollow in front of two elders](images/machines.jpg)
 
 ## Root Hollow
 
