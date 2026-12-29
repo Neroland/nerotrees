@@ -188,11 +188,36 @@ public class SapDoorBlock extends Block {
         return gift == null ? seed : gift;
     }
 
+    //? if >=1.21.2 {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
+        InteractionResult result = offer(stack, state, level, pos, player);
+        return result == InteractionResult.PASS ? InteractionResult.TRY_WITH_EMPTY_HAND : result;
+    }
+    //?} else if >=1.20.5 {
+    /*@Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
+            BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        InteractionResult result = offer(stack, state, level, pos, player);
+        return result == InteractionResult.PASS
+                ? net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                : result == InteractionResult.CONSUME ? net.minecraft.world.ItemInteractionResult.CONSUME
+                : net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+    *///?} else {
+    /*@Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+            BlockHitResult hit) {
+        InteractionResult result = offer(player.getItemInHand(hand), state, level, pos, player);
+        return result == InteractionResult.PASS ? says(state, level, player) : result;
+    }
+    *///?}
+
+    /** Offers what is in the hand; PASS when the door does not care for it. */
+    private static InteractionResult offer(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
         if (state.getValue(OPEN) || !opens(level, state.getValue(LOVES), stack)) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
+            return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel server) {
             if (player instanceof ServerPlayer opener && !Siblings.mayOpen(opener, server, pos)) {
@@ -207,9 +232,15 @@ public class SapDoorBlock extends Block {
         return InteractionResult.SUCCESS;
     }
 
+    //? if >=1.20.5 {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
+        return says(state, level, player);
+    }
+    //?}
+
+    private static InteractionResult says(BlockState state, Level level, Player player) {
         if (!level.isClientSide()) {
             int loves = state.getValue(LOVES);
             Component says;

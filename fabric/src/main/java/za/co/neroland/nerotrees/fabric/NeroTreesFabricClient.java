@@ -53,6 +53,13 @@ public final class NeroTreesFabricClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(MoveContent.MOVING_TREE.get(),
                 MovingTreeRenderer::new);
         *///?}
+        //? if >=1.21.6 <26.1 {
+        /*za.co.neroland.nerotrees.client.Layers.register(
+                net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap::putBlock);
+        *///?} else if <1.21.6 {
+        /*za.co.neroland.nerotrees.client.Layers.register(
+                net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE::putBlock);
+        *///?}
         TreeClient.screens(new TreeClient.Screens() {
             @Override
             public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(MenuType<M> type,

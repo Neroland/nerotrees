@@ -71,7 +71,8 @@ public class GeodePodBlockEntity extends BlockEntity {
     /*@Override
     protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        content = ItemStack.parseOptional(registries, za.co.neroland.nerotrees.compat.Tags.part(tag, GIVES));
+        content = tag.contains(GIVES) ? ItemStack.parse(registries, za.co.neroland.nerotrees.compat.Tags.part(tag, GIVES))
+                .orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
     }
 
     @Override

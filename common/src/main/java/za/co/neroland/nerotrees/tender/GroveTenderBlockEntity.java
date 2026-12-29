@@ -393,7 +393,7 @@ public class GroveTenderBlockEntity extends BaseContainerBlockEntity implements 
                         0.4, 0.4, 0.01);
             }
         }
-        server.playSound(null, at, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1, 0.7F);
+        server.playSound(null, at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1, 0.7F);
         wood.merge(tree.getBlockState().getBlock().asItem(), 1 + server.getRandom().nextInt(2), Integer::sum);
         Gifts.shed(tree, true);
         TreeData old = Groves.clear(server, tree);

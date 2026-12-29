@@ -72,6 +72,11 @@ final class NeoForgeClientSetup {
         modEventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(
                 MoveContent.MOVING_TREE.get(), MovingTreeRenderer::new));
         *///?}
+        //? if <26.1 {
+        /*modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                za.co.neroland.nerotrees.client.Layers.register(
+                        net.minecraft.client.renderer.ItemBlockRenderTypes::setRenderLayer)));
+        *///?}
         //? if >=26.1 {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.BlockTintSources event) ->
                 BlockTints.register((tint, blocks) -> event.register(java.util.List.of(tint), blocks)));

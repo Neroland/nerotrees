@@ -201,7 +201,7 @@ public final class WildAncestors {
     }
 
     private static boolean biome(ServerLevel level, ChunkGenerator generator, RandomState noise, int x, int y, int z) {
-        //? if >=26.4 {
+        //? if >=26.3 {
         Holder<Biome> biome = generator.getBiomeSource().createUncachedResolver(noise).getNoiseBiome(QuartPos.fromBlock(x),
                 QuartPos.fromBlock(y), QuartPos.fromBlock(z));
         //?} else {

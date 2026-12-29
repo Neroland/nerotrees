@@ -86,7 +86,7 @@ final class Bystanders {
 
     static void shove(LivingEntity one, double x, double y, double z) {
         one.push(x, y, z);
-        //? if >=26.4 {
+        //? if >=26.3 {
         one.syncVelocity = true;
         //?} else {
         /*one.hurtMarked = true;

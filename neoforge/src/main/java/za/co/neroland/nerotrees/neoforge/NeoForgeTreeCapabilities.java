@@ -32,7 +32,7 @@ final class NeoForgeTreeCapabilities {
                         side == null ? Direction.UP : side));
         //?} else {
         /*event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, GroveContent.TENDER.get(),
-                (be, side) -> NeoForgeFluidHandlers.asFluidHandler(be.water()));
+                (be, side) -> NeoForgeFluidHandlers.asResourceHandler(be.water()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, GroveContent.TENDER.get(),
                 (be, side) -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(be,
                         side == null ? Direction.UP : side));
@@ -77,7 +77,7 @@ final class NeoForgeTreeCapabilities {
         }
         LazyOptional<?> energy = LazyOptional.of(be::energy);
         LazyOptional<?> water = LazyOptional.of(be::water);
-        LazyOptional<?> fluid = LazyOptional.of(() -> NeoForgeFluidHandlers.asFluidHandler(be.water()));
+        LazyOptional<?> fluid = LazyOptional.of(() -> NeoForgeFluidHandlers.asResourceHandler(be.water()));
         LazyOptional<?> up = LazyOptional.of(
                 () -> new net.neoforged.neoforge.items.wrapper.SidedInvWrapper(be, Direction.UP));
         LazyOptional<?> down = LazyOptional.of(
