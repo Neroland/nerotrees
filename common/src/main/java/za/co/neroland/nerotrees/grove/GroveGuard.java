@@ -88,10 +88,10 @@ public final class GroveGuard implements HeartListener {
 
     private static boolean above(ServerPlayer player) {
         //? if >=1.21.11 {
-        return player.isCreative() || player.permissions().hasPermission(
+        return player.getAbilities().instabuild || player.permissions().hasPermission(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
         //?} else {
-        /*return player.isCreative() || player.hasPermissions(2);
+        /*return player.getAbilities().instabuild || player.hasPermissions(2);
         *///?}
     }
 

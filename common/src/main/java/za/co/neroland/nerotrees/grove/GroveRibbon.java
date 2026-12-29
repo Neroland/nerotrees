@@ -43,12 +43,12 @@ public final class GroveRibbon implements HeartListener {
         boolean off = tied(tree);
         if (off) {
             tree.data().more.remove(KEY);
-            if (!player.isCreative()) {
+            if (!player.getAbilities().instabuild) {
                 stack.grow(1);
             }
         } else {
             tree.data().more.putInt(KEY, 1);
-            if (!player.isCreative()) {
+            if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
         }
