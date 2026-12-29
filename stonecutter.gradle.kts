@@ -59,6 +59,8 @@ neroland {
     rename("1.21.11", """net\.minecraft\.client\.renderer\.rendertype\.RenderType\b""", "net.minecraft.client.renderer.RenderType")
     rename("1.21.11", """\bRenderTypes\.(entity\w*)\(""", "RenderType.\$1(")
     // 26.1 moved CameraRenderState into renderer.state.level, and renamed GuiGraphics' centred text and outline.
+    rename("26.1", """\b([\w.]+)\.sendOverlayMessage\(""", "za.co.neroland.nerotrees.compat.PlayerMessages.overlay(\$1, ")
+    rename("26.1", """\bmc\.player\.sendSystemMessage\(""", "za.co.neroland.nerotrees.compat.PlayerMessages.chat(mc.player, ")
     rename("26.1", """net\.minecraft\.client\.renderer\.state\.level\.CameraRenderState""", "net.minecraft.client.renderer.state.CameraRenderState")
     rename("26.1", """\bg\.centeredText\(""", "g.drawCenteredString(")
     // GuiGraphics' outline was renderOutline, except on 1.21.9-1.21.10 (submitOutline).

@@ -1,7 +1,10 @@
 package za.co.neroland.nerotrees.heart;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -57,6 +60,9 @@ public class HeartBlockEntity extends BlockEntity {
     private static final float DRINKS = 50;
     private static final float HEALS = 100;
 
+    /** Every Heart a client has loaded; it looks through them for the nearest. Only used by the client's own thread. */
+    private static final Set<HeartBlockEntity> SEEN = Collections.newSetFromMap(new IdentityHashMap<>());
+
     private TreeData data = new TreeData(UNKNOWN, 0);
     /** How the tree looks in the world, as {@link TreeData#look()} gives it; null while that is what {@link #data} says. */
     private @Nullable CompoundTag stands;
@@ -80,6 +86,11 @@ public class HeartBlockEntity extends BlockEntity {
         if (species != null) {
             data = new TreeData(species, 0);
         }
+    }
+
+    /** Client only. Hearts of a world the client has left may still be in it, and may be taken out. */
+    public static Set<HeartBlockEntity> seen() {
+        return SEEN;
     }
 
     // What it is.
@@ -601,6 +612,8 @@ public class HeartBlockEntity extends BlockEntity {
         super.setLevel(in);
         if (in instanceof ServerLevel server && !isRemoved()) {
             Groves.join(server, this);
+        } else if (!isRemoved()) {
+            SEEN.add(this);
         }
     }
 
@@ -609,6 +622,8 @@ public class HeartBlockEntity extends BlockEntity {
         super.clearRemoved();
         if (level instanceof ServerLevel server) {
             Groves.join(server, this);
+        } else if (level != null) {
+            SEEN.add(this);
         }
     }
 
@@ -619,6 +634,8 @@ public class HeartBlockEntity extends BlockEntity {
         pass = null;
         if (level instanceof ServerLevel server) {
             Groves.leave(server, this);
+        } else {
+            SEEN.remove(this);
         }
     }
 

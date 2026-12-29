@@ -1,7 +1,9 @@
 package za.co.neroland.nerotrees.forge;
 
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import za.co.neroland.nerolandcore.registry.RegistrationProvider;
 
@@ -66,5 +68,9 @@ public final class NeroTreesForge {
                     }
                 });
         *///?}
+        // Client-only wiring; never loaded on a dedicated server.
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ForgeClientSetup.init(context);
+        }
     }
 }

@@ -87,6 +87,19 @@ public final class Dress {
         return own;
     }
 
+    /** A leaf of the tree itself, or of one of its grafts, counted from 1. */
+    public BlockState leaf(int graft, int tone) {
+        return green(graft).leaf(tone);
+    }
+
+    public BlockState strand(int graft) {
+        return green(graft).strand(false);
+    }
+
+    private TreeBlocks green(int graft) {
+        return graft == 0 || graft > grafts.size() ? green : grafts.get(graft - 1);
+    }
+
     /** What belongs at {@code cell} of {@code plan}; null when nothing does. */
     public @Nullable BlockState state(Plan plan, int cell) {
         int voxel = plan.voxel(cell);
@@ -95,7 +108,7 @@ public final class Dress {
         }
         int graft = Voxel.graft(voxel);
         TreeBlocks wood = graft == 0 || graft > grafts.size() ? own : grafts.get(graft - 1);
-        TreeBlocks leaf = graft == 0 || graft > grafts.size() ? green : wood;
+        TreeBlocks leaf = green(graft);
         return switch (Voxel.part(voxel)) {
             case HEART -> own.heart(plan.size() > 1);
             case LOG -> wood.log(Voxel.axis(voxel));
