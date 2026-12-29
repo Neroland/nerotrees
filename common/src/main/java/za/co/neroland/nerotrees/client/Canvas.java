@@ -95,6 +95,16 @@ public final class Canvas {
         }
 
         /**
+         * Instead of {@link #facing}: how bright the next quad is by day, from 0.4 to 1, whichever way it looks. The game
+         * lights from above, so this leans its normal that far up.
+         */
+        public Pen lit(float bright) {
+            float up = Math.max(0.2F, Math.min(1, (bright - 0.4F) / 0.6F));
+            normal.set((float) Math.sqrt(1 - up * up), up, 0);
+            return this;
+        }
+
+        /**
          * A box in blocks. Its picture is unfolded in the texture as usual for a model box, {@code w} by {@code h} by
          * {@code d} pixels, from {@code u}, {@code v}: the front, which looks to -z, below the top and between the sides.
          */

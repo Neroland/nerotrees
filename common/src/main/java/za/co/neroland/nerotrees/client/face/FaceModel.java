@@ -76,7 +76,7 @@ public final class FaceModel {
         this.out = out;
         this.size = skin.size;
         // The picture has its own shades: a little light on top keeps the face apart from the trunk.
-        this.bark = skin.carved ? SILVER : mix(skin.bark, WHITE, 0.10F);
+        this.bark = skin.carved ? SILVER : mix(skin.bark, WHITE, 0.20F);
         this.light = mix(bark, WHITE, 0.16F);
         this.dark = mix(bark, 0x301828, 0.28F);
     }

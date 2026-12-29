@@ -186,8 +186,17 @@ final class TreeFace {
                 return;
             }
             Canvas.Pen pen = glows ? bright : bark;
-            pen.colour(argb).facing(nx, ny, nz).corner(c[0], c[1], c[2], u0, v1).corner(c[3], c[4], c[5], u1, v1)
+            pen.colour(argb).lit(bright(glows, ny, nz))
+                    .corner(c[0], c[1], c[2], u0, v1).corner(c[3], c[4], c[5], u1, v1)
                     .corner(c[6], c[7], c[8], u1, v0).corner(c[9], c[10], c[11], u0, v0);
         });
+    }
+
+    /** A little lighter than the bark around it, whichever way the tree looks. */
+    private static float bright(boolean glows, float ny, float nz) {
+        if (glows || ny > 0.5F) {
+            return 1;
+        }
+        return nz < -0.5F ? 0.96F : ny < -0.5F ? 0.6F : 0.78F;
     }
 }
