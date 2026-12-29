@@ -22,6 +22,7 @@ public final class NeroTreesNeoForge {
         RegistrationProvider.attach(modEventBus);
         NeoForgeTreeNetwork.register(modEventBus);
         NeoForgeTreeItems.register(modEventBus);
+        NeoForgeTreeCapabilities.register(modEventBus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.event.server.ServerStartedEvent event) ->
                         NeroTreesCommon.onServerStarted(event.getServer()));

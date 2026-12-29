@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "nerotrees:root_hollow"
+    "nerotrees:root_hollow",
+    "nerotrees:grove_tender",
+    "nerotrees:grovekeepers_stone"
   ]
 }

@@ -34,7 +34,7 @@ final class Field {
 
     final GameTestHelper helper;
     final ServerLevel level;
-    final BlockPos heart;
+    BlockPos heart;
     final ServerPlayer player;
     private final BlockPos corner;
 

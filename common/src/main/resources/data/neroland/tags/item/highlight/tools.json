@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "nerotrees:grafting_knife"
+    "nerotrees:grafting_knife",
+    "nerotrees:grove_ribbon"
   ]
 }

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "nerotrees:spent_stone"
+    "nerotrees:spent_stone",
+    "nerotrees:grove_tender",
+    "nerotrees:grovekeepers_stone"
   ]
 }

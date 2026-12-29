@@ -28,6 +28,7 @@ import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Room;
 import za.co.neroland.nerotrees.grow.Stage;
+import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.Dress;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.HeartListener;
@@ -66,6 +67,10 @@ public final class RoomKeeper implements HeartListener {
         boolean floor = stack.is(ItemTags.PLANKS);
         if (!door && !window && !ladder && !floor || floor && dress.room().floors() >= Room.MOST_FLOORS) {
             return InteractionResult.PASS;
+        }
+        if (!GroveGuard.mayTouch(player, level, tree.getBlockPos())) {
+            GroveGuard.tell(player, "nerotrees.stone.refused");
+            return InteractionResult.FAIL;
         }
         Plan plan = tree.plan();
         String refused;

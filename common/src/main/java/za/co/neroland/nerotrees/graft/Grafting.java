@@ -24,6 +24,7 @@ import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.grow.Voxel;
+import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.Diary;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.HeartListener;
@@ -49,6 +50,10 @@ public final class Grafting implements HeartListener {
             InteractionHand hand, ItemStack stack) {
         if (!wants(stack) || !(tree.getLevel() instanceof ServerLevel level)) {
             return InteractionResult.PASS;
+        }
+        if (!GroveGuard.mayTouch(player, level, tree.getBlockPos())) {
+            GroveGuard.tell(player, "nerotrees.stone.refused");
+            return InteractionResult.FAIL;
         }
         String refused = !ClaimChecks.mayInteract(player, level, pos) ? "land"
                 : tree.data().stage.ordinal() < Stage.MATURE.ordinal() || tree.data().stage == Stage.ANCESTOR ? "graft.young"

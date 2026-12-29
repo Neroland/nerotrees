@@ -17,6 +17,16 @@ All notable changes to NeroTrees are documented here. The format follows
 - Veinroots grow roots to nearby ore, drink it and bear it as Geode Pods. The ore turns to Spent Stone, which slowly fills again.
 - The Larder Tree's five foods, the Root Hollow that gathers a tree's gifts for hoppers and pipes, the Grafting Knife with
   up to four grafts on one tree, and seeds crossed from two trees.
+- Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
+  `wildTreeOneInChunks` makes them rarer or turns them off.
+- Heartsap wakes an ordinary tree: use it on the trunk, and a living tree grows in its place.
+- The leaves of ordinary trees have small gifts, one for each kind. The setting `ordinaryLeafGifts` turns them off.
+- Rootweb: trees whose roots touch share water, help the young and the hurt, and warn each other with a flash of sap.
+- Grove Tender: a machine that waters, feeds and mends every living tree within 16 blocks, and in timber mode fells grown
+  trees and plants the next. It runs on Neroland energy or Heartsap.
+- Grovekeeper's Stone: the trees around it are yours, and strangers cannot cut them. It stores your player id; see
+  `PRIVACY.md`. The setting `groveRetentionDays` says how long for owners who do not come back.
+- Grove Ribbon: tie it to a tree, and no Grove Tender fells it.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
 
 ## [1.0.0-alpha.1] - 2026-12-29

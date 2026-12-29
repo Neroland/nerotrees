@@ -24,6 +24,7 @@ public final class NeroTreesForge {
         // Forge seals the channel at build(), so the payloads are registered straight after common init.
         ForgeTreeNetwork.register();
         ForgeTreeItems.register();
+        ForgeTreeCapabilities.register();
         // Common init created NeroTrees' deferred registers through Core's registration seam; this attaches
         // them to our mod bus group.
         //? if >=1.21.6 {

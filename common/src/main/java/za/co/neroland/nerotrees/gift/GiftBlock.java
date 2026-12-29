@@ -30,6 +30,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
+import za.co.neroland.nerotrees.grove.GroveGuard;
+import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.registry.ModTags;
 
 /**
@@ -103,12 +106,24 @@ public class GiftBlock extends Block {
                 who.sendOverlayMessage(Component.translatable("message.nerotrees.land"));
                 return InteractionResult.FAIL;
             }
+            HeartBlockEntity tree = Groves.treeAt(server, pos.above());
+            if (!GroveGuard.mayPick(who, server, tree == null ? pos : tree.getBlockPos())) {
+                GroveGuard.tell(who, "nerotrees.stone.refused");
+                return InteractionResult.FAIL;
+            }
             ItemStack got = take(server, pos, state);
             level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1,
                     0.8F + level.getRandom().nextFloat() * 0.4F);
             Gifts.give(who, got);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Strangers cannot get it off a guarded tree by breaking it either. */
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return super.getDestroyProgress(state, player, level, pos)
+                * GroveGuard.breakSpeed(level.getBlockState(pos.above()), player, level, pos.above());
     }
 
     @Override

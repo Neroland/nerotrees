@@ -5,18 +5,18 @@ import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 //?} else {
 /*import net.minecraftforge.client.event.EntityRenderersEvent;
 *///?}
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import za.co.neroland.nerotrees.client.BlockTints;
 import za.co.neroland.nerotrees.client.HeartRenderer;
@@ -49,13 +49,6 @@ final class ForgeClientSetup {
                 (net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) ->
                         BlockTints.register(event::register));
         *///?}
-        //? if >=1.21.6 <26.4 {
-        /*net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(
-                event -> event.enqueueWork(ForgeClientSetup::screens));
-        *///?} else if <1.21.6 {
-        /*context.getModEventBus().addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) ->
-                event.enqueueWork(ForgeClientSetup::screens));
-        *///?}
         //? if >=1.21.6 {
         RegisterClientCommandsEvent.BUS.addListener(event -> TreeClient.commands(event.getDispatcher()));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> TreeClient.tick());
@@ -86,13 +79,28 @@ final class ForgeClientSetup {
         *///?} else {
         /*context.getModEventBus().addListener(ForgeClientSetup::renderers);
         *///?}
+        // The screens of the lines before 26.4.
+        //? if <1.21.6 {
+        /*context.getModEventBus().addListener(
+                (FMLClientSetupEvent event) -> event.enqueueWork(ForgeClientSetup::register));
+        *///?} else if <26.4 {
+        /*FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(
+                event -> event.enqueueWork(ForgeClientSetup::register));
+        *///?}
     }
 
     //? if >=26.4 {
     private static void register() {
         add(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
                 BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(SpeciesContent.HEART.get()), HeartRenderer.provider());
-        screens();
+        TreeClient.screens(new TreeClient.Screens() {
+            @Override
+            public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(MenuType<M> type,
+                    TreeClient.ScreenMaker<M, S> screen) {
+                add(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type),
+                                (MenuScreens.ScreenConstructor<M, S>) screen::create);
+            }
+        });
     }
 
     private static <T> void add(Registry<T> registry, net.minecraft.resources.Identifier id, T value) {
@@ -108,19 +116,15 @@ final class ForgeClientSetup {
     /*private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(SpeciesContent.HEART.get(), context -> new HeartRenderer());
     }
-    *///?}
 
-    private static void screens() {
+    private static void register() {
         TreeClient.screens(new TreeClient.Screens() {
             @Override
-            public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void add(MenuType<M> type,
-                    MenuScreens.ScreenConstructor<M, S> screen) {
-                //? if >=26.4 {
-                ForgeClientSetup.add(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), screen);
-                //?} else {
-                /*MenuScreens.register(type, screen);
-                *///?}
+            public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void register(MenuType<M> type,
+                    TreeClient.ScreenMaker<M, S> screen) {
+                net.minecraft.client.gui.screens.MenuScreens.register(type, screen::create);
             }
         });
     }
+    *///?}
 }
