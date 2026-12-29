@@ -62,6 +62,8 @@ public final class NeroTreesConfig {
     private static final ConfigValue<Integer> FALL_DAMAGE = SCHEMA.intRange(
             "fallingTreeDamage", 0, 0, 20, true,
             "how much a falling tree hurts whoever it falls on, in half hearts (0 = it only pushes)");
+    private static final ConfigValue<Boolean> LINK = SCHEMA.bool(
+            "linkModuleEnabled", true, true, "whether players see their own groves in the companion app");
     private static final ConfigValue<Boolean> WALK = SCHEMA.bool(
             "treesWalk", true, true, "whether elders of the species that can walk come to a Wander Bell or Post");
     private static final ConfigValue<Integer> WANDER_REACH = SCHEMA.intRange(
@@ -137,6 +139,10 @@ public final class NeroTreesConfig {
 
     public static int fallingTreeDamage() {
         return FALL_DAMAGE.get();
+    }
+
+    public static boolean linkModuleEnabled() {
+        return LINK.get();
     }
 
     public static boolean treesWalk() {

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:geode_stone",
+  "tier": "silver",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerotrees:first_pod"
+  },
+  "hidden": false,
+  "title": "trophy.nerotrees.stone_fruit.title",
+  "description": "trophy.nerotrees.stone_fruit.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 20
+}

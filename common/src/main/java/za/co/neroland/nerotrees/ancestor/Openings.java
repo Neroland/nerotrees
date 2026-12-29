@@ -31,6 +31,7 @@ import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.HeartListener;
 import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.roots.RootPlan;
 
 /**
@@ -273,6 +274,7 @@ public final class Openings {
         if (Opening.of(tree) != null) {
             tree.setStage(Stage.ANCESTOR);
             player.sendOverlayMessage(Component.translatable("nerotrees.ancestor.agreed"));
+            TreeMilestones.record(player, TreeMilestones.FIRST_ANCESTOR);
         }
     }
 }

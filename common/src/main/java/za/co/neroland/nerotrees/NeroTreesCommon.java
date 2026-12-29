@@ -13,12 +13,14 @@ import za.co.neroland.nerotrees.command.TreeCommands;
 import za.co.neroland.nerotrees.ancestor.Openings;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.data.TreePlayerData;
+import za.co.neroland.nerotrees.forest.ForestTies;
 import za.co.neroland.nerotrees.gift.Gifts;
 import za.co.neroland.nerotrees.graft.Crossing;
 import za.co.neroland.nerotrees.graft.Grafting;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.job.Jobs;
 import za.co.neroland.nerotrees.knot.Whisper;
+import za.co.neroland.nerotrees.link.TreeLinkModule;
 import za.co.neroland.nerotrees.move.Moves;
 import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
@@ -92,22 +94,25 @@ public final class NeroTreesCommon {
 
         // 4. Player data: the one store that names players registers its eraser and exporter with Neroland Core.
         TreePlayerData.init();
-        // 5. Integrations through Neroland Core's APIs (reserved).
+        // 5. Integrations through Neroland Core's APIs.
+        ForestTies.init();
         // 6. Network payloads on NeroTrees' own channel, nerotrees:main. Each loader registers the declared
         //    payloads right after this init returns.
         TreeNetwork.init();
-        // 7. The NeroLink module (reserved): it goes last and swallows its own failures.
+        // 7. The NeroLink module : it goes last and swallows its own failures.
+        TreeLinkModule.init();
     }
 
     /** Each loader calls this once the server has started. */
     public static void onServerStarted(MinecraftServer server) {
-        // Trees find each other as their chunks load; nothing to do yet.
+        ForestTies.started(server);
     }
 
     /** Each loader calls this at the end of every server tick. */
     public static void onServerTick(MinecraftServer server) {
         SpeciesSync.tick(server);
         Groves.tick(server);
+        ForestTies.tick(server);
     }
 
     /** Each loader calls this when commands are registered. */
@@ -117,6 +122,7 @@ public final class NeroTreesCommon {
 
     /** Each loader calls this when the server is stopping. */
     public static void onServerStopping(MinecraftServer server) {
+        ForestTies.stopping();
         Openings.stop();
         Moves.stop(server);
         Groves.stop();

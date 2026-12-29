@@ -1,0 +1,27 @@
+{
+  "title": "quest.nerotrees.deep_roots.tender.title",
+  "description": "quest.nerotrees.deep_roots.tender.desc",
+  "icon": "nerotrees:grove_tender",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_grove"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:craft_item",
+      "item": "nerotrees:grove_tender",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 60
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:root_hollow",
+      "count": 1
+    }
+  ],
+  "scope": "player"
+}

@@ -23,6 +23,7 @@ import za.co.neroland.nerotrees.heart.HeartListener;
 import za.co.neroland.nerotrees.item.RingSliceItem;
 import za.co.neroland.nerotrees.network.ReadingPayload;
 import za.co.neroland.nerotrees.network.TreeNetwork;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.content.RingContent;
 
 /** Reads trees: a Ring Lens on one that stands, a Ring Slice from one that is cut. */
@@ -83,6 +84,8 @@ public final class Slices implements HeartListener {
             return InteractionResult.PASS;
         }
         TreeNetwork.send(player, new ReadingPayload(Reading.of(tree)));
+        TreeMilestones.record(player, TreeMilestones.READ_RINGS);
+        TreeMilestones.met(player, tree);
         player.level().playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.7F, 0.9F);
         return InteractionResult.SUCCESS_SERVER;
     }

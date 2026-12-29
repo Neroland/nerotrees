@@ -30,6 +30,7 @@ import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.HeartListener;
 import za.co.neroland.nerotrees.heart.Mood;
 import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.content.GiftContent;
 import za.co.neroland.nerotrees.species.Species;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
@@ -71,6 +72,7 @@ public final class Grafting implements HeartListener {
             }
             level.playSound(null, pos, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 1, 0.9F);
             player.sendOverlayMessage(Component.translatable("message.nerotrees.graft.done"));
+            TreeMilestones.record(player, TreeMilestones.FIRST_GRAFT);
         } else {
             stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             level.playSound(null, pos, SoundEvents.GROWING_PLANT_CROP, SoundSource.BLOCKS, 1, 1.1F);

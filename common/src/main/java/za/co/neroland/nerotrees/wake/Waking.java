@@ -34,6 +34,7 @@ import za.co.neroland.nerotrees.heart.Diary;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.ModTags;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.species.Species;
@@ -73,6 +74,7 @@ public final class Waking {
         if (!player.hasInfiniteMaterials()) {
             stack.shrink(1);
         }
+        TreeMilestones.record(player, TreeMilestones.WOKEN_TREE);
         return InteractionResult.SUCCESS_SERVER;
     }
 

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "icon": "nerotrees:grovekeepers_stone",
+  "tier": "bronze",
+  "trigger": {
+    "type": "nero_event",
+    "event": "gate",
+    "gate": "nerotrees:first_grove"
+  },
+  "hidden": false,
+  "title": "trophy.nerotrees.grovekeeper.title",
+  "description": "trophy.nerotrees.grovekeeper.description",
+  "requires_mod": "nerotrees",
+  "category": "nerotrees",
+  "order": 40
+}

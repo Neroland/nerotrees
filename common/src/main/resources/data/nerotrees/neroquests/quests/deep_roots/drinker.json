@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerotrees.deep_roots.drinker.title",
+  "description": "quest.nerotrees.deep_roots.drinker.desc",
+  "icon": "nerotrees:veinroot_seed",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_gift"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:planted_veinroot"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 40
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:root_path",
+      "count": 16
+    }
+  ],
+  "scope": "player"
+}

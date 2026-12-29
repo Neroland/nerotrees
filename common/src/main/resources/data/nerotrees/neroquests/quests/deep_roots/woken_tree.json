@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerotrees.deep_roots.woken_tree.title",
+  "description": "quest.nerotrees.deep_roots.woken_tree.desc",
+  "icon": "nerotrees:heartoak_log",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_gift"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:woken_tree"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 40
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:glow_moss",
+      "count": 8
+    }
+  ],
+  "scope": "player"
+}

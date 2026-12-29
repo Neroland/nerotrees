@@ -19,7 +19,7 @@ import za.co.neroland.nerotrees.registry.ModTags;
  * One tree feeling around for ore, a few chunk sections at a time and the near ones first. It never loads a chunk, and
  * nothing of it is saved.
  */
-final class OreSearch {
+public final class OreSearch {
 
     /** It looks into so many sections a think, and goes through every block of so many. */
     private static final int LOOKS = 16;
@@ -71,7 +71,7 @@ final class OreSearch {
         return reach;
     }
 
-    static boolean drinkable(BlockState state) {
+    public static boolean drinkable(BlockState state) {
         return state.is(ModTags.DRINKABLE_ORES) && !state.is(ModTags.NOT_DRINKABLE);
     }
 

@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerotrees.gift.Land;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.item.SeedTraits;
+import za.co.neroland.nerotrees.progression.TreeMilestones;
 import za.co.neroland.nerotrees.registry.ModTags;
 
 /** The Heart: the one block of a tree that holds data. As an item it is the seed. */
@@ -109,6 +110,7 @@ public class HeartBlock extends LivingBlock implements EntityBlock {
             heart.planted(SeedTraits.of(stack));
             if (by instanceof ServerPlayer player) {
                 Land.planted(player.level(), heart, player);
+                TreeMilestones.planted(player, heart.data().species.getPath(), SeedTraits.of(stack));
             }
         }
     }

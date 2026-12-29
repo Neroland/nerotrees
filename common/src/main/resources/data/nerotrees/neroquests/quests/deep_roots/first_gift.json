@@ -1,0 +1,26 @@
+{
+  "title": "quest.nerotrees.deep_roots.first_gift.title",
+  "description": "quest.nerotrees.deep_roots.first_gift.desc",
+  "icon": "nerotrees:sun_melon",
+  "prerequisites": [
+    "nerotrees:deep_roots/first_seed"
+  ],
+  "objectives": [
+    {
+      "type": "neroquests:gate_open",
+      "gate": "nerotrees:first_gift"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "neroquests:xp",
+      "amount": 30
+    },
+    {
+      "type": "neroquests:item",
+      "item": "nerotrees:applebread",
+      "count": 4
+    }
+  ],
+  "scope": "player"
+}

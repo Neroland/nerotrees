@@ -127,7 +127,8 @@ def main():
             path.write_text(text, encoding="utf-8", newline="\n")
     for folder in OWNED:
         for path in sorted(folder.rglob("*.json")) if folder.is_dir() else []:
-            if path not in files:
+            # tools/gen_colony_blueprints.py writes the NeroColonies files.
+            if path not in files and "nerocolonies" not in path.parts:
                 if args.check:
                     problems.append("ORPHAN  " + path.relative_to(REPO).as_posix())
                 else:
