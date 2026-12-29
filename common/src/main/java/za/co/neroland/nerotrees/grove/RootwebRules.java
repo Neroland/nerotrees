@@ -1,7 +1,9 @@
 package za.co.neroland.nerotrees.grove;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 import za.co.neroland.nerotrees.grow.Stage;
@@ -44,12 +46,14 @@ public final class RootwebRules {
     /** Everything that hangs together with {@code start}, nearest first, at most {@link #MOST}. */
     public static <T> Web<T> web(T start, Function<T, List<T>> touching) {
         List<T> out = new ArrayList<>();
+        Set<T> known = new HashSet<>();
+        known.add(start);
         int[] from = new int[MOST];
         out.add(start);
         from[0] = -1;
         for (int i = 0; i < out.size() && out.size() < MOST; i++) {
             for (T next : touching.apply(out.get(i))) {
-                if (out.size() < MOST && !out.contains(next)) {
+                if (out.size() < MOST && known.add(next)) {
                     from[out.size()] = i;
                     out.add(next);
                 }

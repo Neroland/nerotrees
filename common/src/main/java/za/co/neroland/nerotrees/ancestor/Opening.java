@@ -60,6 +60,10 @@ final class Opening {
     private static final Direction[] AROUND = Direction.values();
     /** So many places it looks at in one tick, whether or not they change. */
     private static final int LOOKS = 900;
+    /** Looking for what somebody may have built near a place counts as so many looks. */
+    private static final int LOOKS_ROUND = 12;
+    /** After so many nanoseconds the rest waits for the next tick. */
+    private static final long LONGEST = 180_000;
     private static final int HUMS_EVERY = 90;
 
     final HeartBlockEntity tree;
@@ -76,10 +80,21 @@ final class Opening {
     private @Nullable RootDress dress;
     /** The piece in work, or -1. */
     private int piece = -1;
-    private @Nullable CompletableFuture<Roots.Slice> slice;
-    private @Nullable IntOpenHashSet rooms;
-    private @Nullable IntOpenHashSet walls;
+    private @Nullable CompletableFuture<Cut> slice;
+    private @Nullable Cut now;
     private boolean wall;
+    /** The cells of the tree while it lets its leaves go. */
+    private int @Nullable [] order;
+    private int looks;
+
+    /** A piece, with its hollow and its walls to look things up in. Made away from the server thread. */
+    private record Cut(Roots.Slice slice, IntOpenHashSet rooms, IntOpenHashSet walls) {
+
+        static Cut of(Roots roots, int x, int z) {
+            Roots.Slice slice = roots.slice(x, z);
+            return new Cut(slice, new IntOpenHashSet(slice.hollow()), new IntOpenHashSet(slice.shell()));
+        }
+    }
 
     /** The roots, and their pieces from the trunk outwards. */
     private record Made(Roots roots, List<int[]> pieces) {
@@ -166,6 +181,8 @@ final class Opening {
         done.clear();
         piece = -1;
         slice = null;
+        now = null;
+        order = null;
         keep();
     }
 
@@ -191,7 +208,9 @@ final class Opening {
         if (over() || tree.growing() || !made.isDone()) {
             return 0;
         }
-        int used = step == LETTING_GO ? letGo(blocks, looks) : dig(blocks, looks);
+        this.looks = looks;
+        long until = looks == Integer.MAX_VALUE ? Long.MAX_VALUE : System.nanoTime() + LONGEST;
+        int used = step == LETTING_GO ? letGo(blocks, until) : dig(blocks, until);
         if (used > 0 && step < DONE) {
             keep();
         }
@@ -205,18 +224,26 @@ final class Opening {
         return work(blocks, LOOKS);
     }
 
-    private int letGo(int blocks, int looks) {
+    private boolean late(long until) {
+        return until != Long.MAX_VALUE && System.nanoTime() - until > 0;
+    }
+
+    private int letGo(int blocks, long until) {
         Plan plan = tree.plan();
         Dress stands = tree.standing();
         if (plan == null || stands == null) {
             return 0;
         }
-        int[] order = plan.order();
+        int[] order = this.order;
+        if (order == null) {
+            order = plan.order();
+            this.order = order;
+        }
         if (cursor == 0) {
             farewell(plan);
         }
         int used = 0;
-        for (int i = 0; i < looks && used < blocks && cursor < order.length; i++) {
+        while (looks-- > 0 && used < blocks && cursor < order.length && !late(until)) {
             BlockPos pos = tree.posOf(order[order.length - 1 - cursor]);
             if (!level.isLoaded(pos)) {
                 return used;
@@ -299,20 +326,20 @@ final class Opening {
         }
     }
 
-    private int dig(int blocks, int looks) {
+    private int dig(int blocks, long until) {
         Roots roots = made.join().roots();
         List<int[]> all = made.join().pieces();
         if (dress == null) {
             dress = new RootDress(story, roots.heart(), SpeciesCatalog.of(level));
         }
         int used = 0;
-        while (used < blocks && looks > 0 && step < DONE) {
+        while (used < blocks && looks > 0 && step < DONE && !late(until)) {
             if (piece < 0 && !choose(all)) {
                 return used;
             }
             if (slice == null) {
                 int[] first = all.get(piece);
-                slice = CompletableFuture.supplyAsync(() -> roots.slice(first[0], first[1]), Util.backgroundExecutor());
+                slice = CompletableFuture.supplyAsync(() -> Cut.of(roots, first[0], first[1]), Util.backgroundExecutor());
             }
             if (!slice.isDone()) {
                 return used;
@@ -323,18 +350,17 @@ final class Opening {
                 slice = null;
                 return used;
             }
-            Roots.Slice now = slice.join();
-            if (rooms == null || walls == null) {
-                rooms = new IntOpenHashSet(now.hollow());
-                walls = new IntOpenHashSet(now.shell());
+            if (now == null) {
+                now = slice.join();
                 wall = closed(all.get(piece));
             }
-            int[] cells = step == SWELLING ? now.shell() : now.hollow();
-            int[] bits = step == SWELLING ? now.shellBits() : now.hollowBits();
+            Roots.Slice made = now.slice();
+            int[] cells = step == SWELLING ? made.shell() : made.hollow();
+            int[] bits = step == SWELLING ? made.shellBits() : made.hollowBits();
             if (wall) {
                 cursor = cells.length;
             }
-            while (cursor < cells.length && used < blocks && looks > 0) {
+            while (cursor < cells.length && used < blocks && looks > 0 && !late(until)) {
                 looks--;
                 int cell = cells[cursor];
                 int bit = bits[cursor];
@@ -369,8 +395,7 @@ final class Opening {
 
     /** Swelling goes outwards, the rest comes back to the trunk. False when none of what is left is loaded. */
     private boolean choose(List<int[]> all) {
-        rooms = null;
-        walls = null;
+        now = null;
         int before = Tags.number(kept, "piece", -1);
         if (before >= 0 && before < all.size() && !done.get(before) && ready(all.get(before))) {
             piece = before;
@@ -432,12 +457,17 @@ final class Opening {
         return now != to && level.setBlock(pos, to, QUIET);
     }
 
+    private boolean nearBuilt(BlockPos pos) {
+        looks -= LOOKS_ROUND;
+        return RootGround.nearBuilt(level, pos);
+    }
+
     private boolean swell(int cell, int bit) {
         BlockPos pos = tree.posOf(cell);
         BlockState now = level.getBlockState(pos);
         BlockState to = java.util.Objects.requireNonNull(dress).state(cell, bit);
         if (now == to || level.isOutsideBuildHeight(pos) || !RootGround.passes(now, false)
-                || RootGround.nearBuilt(level, pos)) {
+                || nearBuilt(pos)) {
             return false;
         }
         return set(pos, now, to);
@@ -446,7 +476,7 @@ final class Opening {
     private boolean drain(int cell) {
         BlockPos pos = tree.posOf(cell);
         BlockState now = level.getBlockState(pos);
-        return !now.getFluidState().isEmpty() && now.canBeReplaced() && !RootGround.nearBuilt(level, pos)
+        return !now.getFluidState().isEmpty() && now.canBeReplaced() && !nearBuilt(pos)
                 && set(pos, now, Blocks.AIR.defaultBlockState());
     }
 
@@ -458,7 +488,7 @@ final class Opening {
             return false;
         }
         boolean own = mine(pos, now) && !now.hasBlockEntity();
-        if (!own && !RootGround.passes(now, true) || !own && RootGround.nearBuilt(level, pos)) {
+        if (!own && !RootGround.passes(now, true) || !own && nearBuilt(pos)) {
             return false;
         }
         if (Bit.bit(bit) != Bit.WATER && !sealed(pos, cell)) {
@@ -473,14 +503,14 @@ final class Opening {
 
     /** Whether nothing would run, fall or lead into the room here. */
     private boolean sealed(BlockPos pos, int cell) {
-        IntOpenHashSet planned = java.util.Objects.requireNonNull(rooms);
+        Cut planned = java.util.Objects.requireNonNull(now);
         for (Direction side : AROUND) {
             int beside = Cells.move(cell, side.getStepX(), side.getStepY(), side.getStepZ());
-            if (planned.contains(beside)) {
+            if (planned.rooms().contains(beside)) {
                 continue;
             }
             BlockState next = level.getBlockState(pos.relative(side));
-            if (!next.getFluidState().isEmpty() || java.util.Objects.requireNonNull(walls).contains(beside)
+            if (!next.getFluidState().isEmpty() || planned.walls().contains(beside)
                     && !RootGround.holds(next)) {
                 return false;
             }

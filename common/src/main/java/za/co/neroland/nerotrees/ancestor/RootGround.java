@@ -40,11 +40,17 @@ final class RootGround {
     /** Whether there is something near that somebody may have built. */
     static boolean nearBuilt(ServerLevel level, BlockPos pos) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        // Underground most of it is the same stone: ask once.
+        BlockState fine = Blocks.AIR.defaultBlockState();
         for (int y = -KEEPS_OFF; y <= KEEPS_OFF; y++) {
             for (int x = -KEEPS_OFF; x <= KEEPS_OFF; x++) {
                 for (int z = -KEEPS_OFF; z <= KEEPS_OFF; z++) {
-                    if (built(level.getBlockState(at.setWithOffset(pos, x, y, z)))) {
-                        return true;
+                    BlockState state = level.getBlockState(at.setWithOffset(pos, x, y, z));
+                    if (state != fine) {
+                        if (built(state)) {
+                            return true;
+                        }
+                        fine = state;
                     }
                 }
             }
