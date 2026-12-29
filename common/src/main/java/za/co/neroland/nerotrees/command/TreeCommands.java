@@ -30,6 +30,7 @@ import za.co.neroland.nerolandcore.command.CommandArguments;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.grow.Stage;
+import za.co.neroland.nerotrees.grove.Rootweb;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
@@ -88,7 +89,7 @@ public final class TreeCommands {
                 Component.translatable("species." + data.species.getNamespace() + "." + data.species.getPath()),
                 stageName(data.stage), data.day(), data.shown / 10,
                 Component.translatable("nerotrees.mood." + data.mood.id()), Math.round(data.water),
-                Math.round(data.hurt)), false);
+                Math.round(data.hurt), Rootweb.of(tree).size()), false);
         return 1;
     }
 

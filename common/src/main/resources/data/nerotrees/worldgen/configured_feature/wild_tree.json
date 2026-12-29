@@ -1,0 +1,93 @@
+{
+  "type": "nerotrees:wild_tree",
+  "config": {
+    "kinds": [
+      {
+        "species": "nerotrees:heartoak",
+        "biomes": "#nerotrees:wild/heartoak",
+        "chance": 0.85
+      },
+      {
+        "species": "nerotrees:heartoak",
+        "biomes": "#nerotrees:wild/heartoak_open",
+        "chance": 0.2
+      },
+      {
+        "species": "nerotrees:heartoak",
+        "biomes": "#nerotrees:wild/heartoak_dark",
+        "chance": 0.2
+      },
+      {
+        "species": "nerotrees:veinroot",
+        "biomes": "#nerotrees:wild/veinroot",
+        "chance": 0.85,
+        "over_ore": true
+      },
+      {
+        "species": "nerotrees:larder_tree",
+        "biomes": "#nerotrees:wild/larder_tree",
+        "chance": 0.3
+      },
+      {
+        "species": "nerotrees:lantern_willow",
+        "biomes": "#nerotrees:wild/lantern_willow",
+        "chance": 0.9
+      },
+      {
+        "species": "nerotrees:lantern_willow",
+        "biomes": "#nerotrees:wild/lantern_willow_banks",
+        "chance": 0.5
+      },
+      {
+        "species": "nerotrees:strider_elm",
+        "biomes": "#nerotrees:wild/strider_elm",
+        "chance": 0.9
+      },
+      {
+        "species": "nerotrees:strider_elm",
+        "biomes": "#nerotrees:wild/strider_elm_old",
+        "chance": 0.4
+      },
+      {
+        "species": "nerotrees:strider_elm",
+        "biomes": "#nerotrees:wild/strider_elm_young",
+        "chance": 0.15
+      },
+      {
+        "species": "nerotrees:hollowheart",
+        "biomes": "#nerotrees:wild/hollowheart",
+        "chance": 0.35
+      },
+      {
+        "species": "nerotrees:thornguard",
+        "biomes": "#nerotrees:wild/thornguard",
+        "chance": 0.5
+      },
+      {
+        "species": "nerotrees:airbloom",
+        "biomes": "#nerotrees:wild/airbloom",
+        "chance": 0.5
+      },
+      {
+        "species": "nerotrees:emberpalm",
+        "biomes": "#nerotrees:wild/emberpalm",
+        "chance": 0.8
+      },
+      {
+        "species": "nerotrees:frostspire",
+        "biomes": "#nerotrees:wild/frostspire",
+        "chance": 0.8
+      },
+      {
+        "species": "nerotrees:voidbloom",
+        "biomes": "#nerotrees:wild/voidbloom",
+        "chance": 0.8
+      },
+      {
+        "species": "nerotrees:chimewood",
+        "biomes": "#nerotrees:wild/chimewood",
+        "chance": 0.8
+      }
+    ]
+  }
+}

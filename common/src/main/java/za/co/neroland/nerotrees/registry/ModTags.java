@@ -3,6 +3,7 @@ package za.co.neroland.nerotrees.registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
@@ -21,6 +22,19 @@ public final class ModTags {
 
     /** What grows on a tree and goes with it when it walks: fruit, nests, gifts. Never what a player builds. */
     public static final TagKey<Block> GOES_ALONG = block("goes_along");
+
+    /** Ore a wild tree stands over. */
+    public static final TagKey<Block> SHOWS_ORE = block("shows_ore");
+
+    /** The sap of a living tree, whichever mod it comes from. */
+    public static final TagKey<Item> HEARTSAP = item("neroland", "heartsap");
+    /** What a Grove Tender feeds trees with. */
+    public static final TagKey<Item> FERTILISER = item(NeroTreesCommon.MOD_ID, "fertiliser");
+    public static final TagKey<Item> SEEDS = item(NeroTreesCommon.MOD_ID, "seeds");
+
+    private static TagKey<Item> item(String namespace, String path) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, path));
+    }
 
     private ModTags() {
     }

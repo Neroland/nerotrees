@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:grove_ribbon",
     "nerotrees:wander_bell"
   ]
 }

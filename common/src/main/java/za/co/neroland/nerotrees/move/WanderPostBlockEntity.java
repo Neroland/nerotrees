@@ -30,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.registry.content.MoveContent;
@@ -52,6 +53,8 @@ public class WanderPostBlockEntity extends BlockEntity {
     private Goods goods = Goods.NONE;
     private int rested;
     private LongOpenHashSet allowed = new LongOpenHashSet();
+    /** The numbers of the Grovekeeper's Stones whose trees may be sent. */
+    private LongOpenHashSet stones = new LongOpenHashSet();
 
     // Only while the game runs.
     private int waits;
@@ -92,6 +95,10 @@ public class WanderPostBlockEntity extends BlockEntity {
         }
         allowed = allowed(level, by);
         other.allowed.addAll(allowed);
+        stones.clear();
+        GroveGuard.passes(by, level, worldPosition, stones);
+        GroveGuard.passes(by, level, other.worldPosition, stones);
+        other.stones.addAll(stones);
         waits = 0;
         told = false;
         setChanged();
@@ -165,7 +172,7 @@ public class WanderPostBlockEntity extends BlockEntity {
         if (getBlockState().getValue(WanderPostBlock.LIT) != lit) {
             level.setBlock(worldPosition, getBlockState().setValue(WanderPostBlock.LIT, lit), Block.UPDATE_ALL);
         }
-        if (tree == null) {
+        if (tree == null || !GroveGuard.mayPass(level, tree.getBlockPos(), stones)) {
             return;
         }
         if (goods != Goods.NONE && Walking.carries(tree)) {
@@ -283,6 +290,7 @@ public class WanderPostBlockEntity extends BlockEntity {
     private static final String GOODS = "goods";
     private static final String RESTED = "rested";
     private static final String ALLOWED = "allowed";
+    private static final String STONES = "stones";
 
     //? if >=1.21.6 {
     @Override
@@ -293,6 +301,7 @@ public class WanderPostBlockEntity extends BlockEntity {
         goods = Goods.byNumber(input.getIntOr(GOODS, 0));
         rested = input.getIntOr(RESTED, 0);
         allowed = new LongOpenHashSet(input.read(ALLOWED, com.mojang.serialization.Codec.LONG.listOf()).orElse(List.of()));
+        stones = new LongOpenHashSet(input.read(STONES, com.mojang.serialization.Codec.LONG.listOf()).orElse(List.of()));
     }
 
     @Override
@@ -303,6 +312,7 @@ public class WanderPostBlockEntity extends BlockEntity {
         output.putInt(GOODS, goods.ordinal());
         output.putInt(RESTED, rested);
         output.store(ALLOWED, com.mojang.serialization.Codec.LONG.listOf(), List.copyOf(allowed));
+        output.store(STONES, com.mojang.serialization.Codec.LONG.listOf(), List.copyOf(stones));
     }
     //?} else {
     /*private void read(CompoundTag tag) {
@@ -311,6 +321,7 @@ public class WanderPostBlockEntity extends BlockEntity {
         goods = Goods.byNumber(za.co.neroland.nerotrees.compat.Tags.number(tag, GOODS, 0));
         rested = za.co.neroland.nerotrees.compat.Tags.number(tag, RESTED, 0);
         allowed = new LongOpenHashSet(tag.getLongArray(ALLOWED));
+        stones = new LongOpenHashSet(tag.getLongArray(STONES));
     }
 
     private void write(CompoundTag tag) {
@@ -323,6 +334,7 @@ public class WanderPostBlockEntity extends BlockEntity {
         tag.putInt(GOODS, goods.ordinal());
         tag.putInt(RESTED, rested);
         tag.putLongArray(ALLOWED, allowed.toLongArray());
+        tag.putLongArray(STONES, stones.toLongArray());
     }
     *///?}
 

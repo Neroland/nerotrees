@@ -24,6 +24,7 @@ import net.minecraft.world.level.Level;
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
+import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.network.NoticePayload;
 import za.co.neroland.nerotrees.network.TreeNetwork;
@@ -87,6 +88,10 @@ public class WanderBellItem extends Item {
         HeartBlockEntity tree = Walking.nearest(level, here, NEAR, NeroTreesConfig.wanderReach());
         if (tree == null) {
             tell(ringer, Refusal.NOBODY.key());
+            return;
+        }
+        if (!GroveGuard.mayTouch(ringer, level, tree.getBlockPos())) {
+            tell(ringer, "notice.nerotrees.walk.not_yours");
             return;
         }
         new Walking.Call(level, tree, here, pos -> !ClaimChecks.active() || ClaimChecks.mayInteract(ringer, level, pos))

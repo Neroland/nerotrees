@@ -25,6 +25,7 @@ import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Voxel;
+import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.HeartListener;
@@ -52,7 +53,8 @@ final class Falling implements HeartListener {
 
     private static boolean begin(HeartBlockEntity tree, Cut cut, boolean heart) {
         if (cut.sneaking() || !tree.data().stage.falls() || tree.lifted() || !NeroTreesConfig.treesFall()
-                || !(cut.player().level() instanceof ServerLevel level) || tree.getLevel() != level) {
+                || !(cut.player().level() instanceof ServerLevel level) || tree.getLevel() != level
+                || !GroveGuard.mayTouch(cut.player(), level, tree.getBlockPos())) {
             return false;
         }
         List<Piece> pieces = Handling.tree(level, tree, tree.getBlockState());

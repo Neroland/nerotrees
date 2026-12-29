@@ -10,7 +10,7 @@ LANG = {
     "nerotrees.command.older": "This tree is older than that already.",
     "nerotrees.command.grown": "The tree is now: %s",
     "nerotrees.command.planted": "Planted a %s (%s)",
-    "nerotrees.command.info": "%s, %s, day %s. Grown: %s%%. Mood: %s. Water: %s. Wounds: %s.",
+    "nerotrees.command.info": "%s, %s, day %s. Grown: %s%%. Mood: %s. Water: %s. Wounds: %s. Trees in its Rootweb: %s.",
     "nerotrees.client.timing": "Living trees: %s ms a frame. Drawn: %s trees, %s corners. Frames a second: %s.",
     "nerotrees.client.settings": "Reduced motion: %s. Faces: %s. Distance: %s%%.",
     "nerotrees.client.on": "on",

@@ -33,6 +33,30 @@
     {
       "id": "#neroland:space/ground",
       "required": false
+    },
+    {
+      "id": "nerospace:ashstone",
+      "required": false
+    },
+    {
+      "id": "nerospace:permafrost",
+      "required": false
+    },
+    {
+      "id": "nerospace:packed_cryo_ice",
+      "required": false
+    },
+    {
+      "id": "nerospace:nyx_stone",
+      "required": false
+    },
+    {
+      "id": "nerospace:xertz_soil",
+      "required": false
+    },
+    {
+      "id": "minecraft:rooted_dirt",
+      "required": false
     }
   ]
 }

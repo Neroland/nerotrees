@@ -52,6 +52,19 @@ public final class NeroTreesConfig {
             "wanderPostStaySeconds", 300, 10, 86_400, true,
             "how long a tree stays at a Wander Post before it walks to the next one, in seconds");
 
+    private static final ConfigValue<Integer> WILD = SCHEMA.intRange(
+            "wildTreeOneInChunks", 6, 0, 1_000, true,
+            "how rare living trees are in new forest chunks: about one in this many (0 = none). Only new parts of the "
+                    + "world change");
+    private static final ConfigValue<Boolean> LEAF_GIFTS = SCHEMA.bool(
+            "ordinaryLeafGifts", true, true,
+            "small gifts from the leaves of ordinary trees, such as more apples from oak; false turns all of them off");
+
+    private static final ConfigValue<Integer> GROVE_RETENTION = SCHEMA.intRange(
+            "groveRetentionDays", 365, 1, 3_650, true,
+            "how many days a Grovekeeper's Stone stays its owner's after they were last online; then the stone is "
+                    + "nobody's and the player id is deleted");
+
     private NeroTreesConfig() {
     }
 
@@ -94,6 +107,19 @@ public final class NeroTreesConfig {
 
     public static int wanderPostStay() {
         return WANDER_STAY.get() * 20;
+    }
+
+    /** New forest chunks for each wild tree; 0 is none. */
+    public static int wildTreeOneIn() {
+        return WILD.get();
+    }
+
+    public static boolean leafGifts() {
+        return LEAF_GIFTS.get();
+    }
+
+    public static int groveRetentionDays() {
+        return GROVE_RETENTION.get();
     }
 
     /** Registers the schema with Core's ConfigManager. Called once from common init. */

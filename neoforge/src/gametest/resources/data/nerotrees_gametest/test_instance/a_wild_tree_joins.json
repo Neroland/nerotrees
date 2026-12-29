@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:a_wild_tree_joins",
+  "environment": "minecraft:default",
+  "structure": "nerotrees_gametest:tree_field",
+  "sky_access": true,
+  "max_ticks": 6000
+}

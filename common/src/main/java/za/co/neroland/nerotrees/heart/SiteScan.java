@@ -5,8 +5,10 @@ import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
+import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Shape;
 import za.co.neroland.nerotrees.grow.Site;
@@ -24,7 +26,7 @@ public final class SiteScan {
     private SiteScan() {
     }
 
-    public static Site look(ServerLevel level, BlockPos heart, Shape shape, long seed) {
+    public static Site look(WorldGenLevel level, BlockPos heart, Shape shape, long seed) {
         int above = heart.getY() - level.getSeaLevel();
         float wind = Math.max(0, Math.min(1, (above - WINDY) / (float) (STORMY - WINDY)));
         double from = Cells.chance(level.getSeed(), 11, 0, 11) * Math.PI * 2 + Cells.chance(seed, 12, 0, 12) - 0.5;
@@ -33,24 +35,28 @@ public final class SiteScan {
         for (int way = 0; way < Site.WAYS; way++) {
             room[way] = (byte) room(level, heart, shape, way);
         }
-        neighbours(level, heart, shape, room);
+        if (level instanceof ServerLevel server) {
+            neighbours(server, heart, shape, room);
+        }
         return new Site((float) Math.sin(from) * wind * 2.2F, (float) Math.cos(from) * wind * 2.2F, 1 - 0.4F * wind,
                 water(level, heart), room);
     }
 
     /** How far a limb gets that way before something is in its way, seen at two heights of the crown. */
-    private static int room(ServerLevel level, BlockPos heart, Shape shape, int way) {
+    private static int room(WorldGenLevel level, BlockPos heart, Shape shape, int way) {
         int free = shape.spread();
+        // While a world is made nobody knows its trees yet, so another crown is like a wall.
+        boolean known = level instanceof ServerLevel;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int part = 1; part <= 2; part++) {
             int y = heart.getY() + Math.round(shape.height() * (0.3F + 0.25F * part));
             for (int step = 2; step <= free; step++) {
                 at.set(heart.getX() + WAYS[way][0] * step, y, heart.getZ() + WAYS[way][1] * step);
-                if (!level.isLoaded(at)) {
+                if (!level.hasChunk(at.getX() >> 4, at.getZ() >> 4)) {
                     break;
                 }
                 BlockState state = level.getBlockState(at);
-                if (!Placing.free(state) && !(state.getBlock() instanceof za.co.neroland.nerotrees.block.LivingBlock)) {
+                if (!Placing.free(state) && !(known && state.getBlock() instanceof LivingBlock)) {
                     free = Math.max(2, step - 1);
                 }
             }
@@ -82,7 +88,7 @@ public final class SiteScan {
     }
 
     /** The way to the nearest water, or -1. */
-    public static int water(ServerLevel level, BlockPos heart) {
+    public static int water(WorldGenLevel level, BlockPos heart) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int step = 1; step <= WATER_REACH; step++) {
             for (int way = 0; way < Site.WAYS; way++) {
@@ -92,7 +98,7 @@ public final class SiteScan {
                         int spread = side * step / 3;
                         at.set(heart.getX() + WAYS[way][0] * step - WAYS[way][1] * spread, heart.getY() + y,
                                 heart.getZ() + WAYS[way][1] * step + WAYS[way][0] * spread);
-                        if (level.isLoaded(at) && level.getFluidState(at).is(FluidTags.WATER)) {
+                        if (level.hasChunk(at.getX() >> 4, at.getZ() >> 4) && level.getFluidState(at).is(FluidTags.WATER)) {
                             return way;
                         }
                     }

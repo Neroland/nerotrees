@@ -30,6 +30,12 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("an_elm_walks_to_a_post", () -> MoveTests::anElmWalksToAPost);
         FUNCTIONS.register("a_walk_is_put_right", () -> MoveTests::aWalkIsPutRight);
         FUNCTIONS.register("a_fall_is_put_right", () -> MoveTests::aFallIsPutRight);
+        FUNCTIONS.register("a_wild_tree_joins", () -> GroveTests::aWildTreeJoins);
+        FUNCTIONS.register("an_oak_wakes", () -> GroveTests::anOakWakes);
+        FUNCTIONS.register("the_tender_tends", () -> GroveTests::theTenderTends);
+        FUNCTIONS.register("a_stone_keeps_strangers_out", () -> GroveTests::aStoneKeepsStrangersOut);
+        FUNCTIONS.register("roots_touch", () -> GroveTests::rootsTouch);
+        FUNCTIONS.register("leaves_give", () -> GroveTests::leavesGive);
     }
 
     public NeroTreesGameTests(IEventBus modEventBus) {

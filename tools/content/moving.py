@@ -56,6 +56,7 @@ HIGHLIGHT = {"tools": ["wander_bell"], "machines": ["wander_post"]}
 
 NOTICES = {
     "nobody": "No elder that can walk is near enough to hear the bell",
+    "not_yours": "This tree is part of a grove that belongs to somebody else",
     "built_on": "Something is built on it. Only a Strider Elm carries what you build",
     "too_heavy": "It can carry 256 blocks, and more are built on it",
     "tied": "What is built on it also stands on the ground",
