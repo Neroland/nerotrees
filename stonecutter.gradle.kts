@@ -2,6 +2,8 @@
 // The shared node configuration (Java release per line, repositories, common/ processing and renames, resource
 // overlays, legacy datapack rewrites, Eclipse projects) is za.co.neroland.controller; this file holds what
 // NeroTrees does differently.
+import za.co.neroland.gradle.jsonMap
+
 plugins {
     id("za.co.neroland.controller")
 }
@@ -26,6 +28,17 @@ neroland {
     // No syncModels / genAssets helpers.
     syncModels = false
     genAssetsScripts = emptyList()
+    // NeroTech's process recipes hold their ingredients in items[].ingredient.
+    legacyRecipes {
+        transform { json, toLegacy ->
+            val items = json["items"]
+            if (items is List<*>) {
+                json["items"] = items.map { e ->
+                    if (e is Map<*, *> && e["ingredient"] != null) LinkedHashMap(jsonMap(e)).apply { put("ingredient", toLegacy(e["ingredient"])) } else e
+                }
+            }
+        }
+    }
 
     // Mechanical renames for older Minecraft lines, applied after Neroland Core's baseline to the shared common/
     // source (and Stonecutter's generated loader source) of every node below `below`. Structural differences are
@@ -42,15 +55,27 @@ neroland {
     rename("26.2", """net\.minecraft\.advancements\.triggers\.CriteriaTriggers\b""", "net.minecraft.advancements.CriteriaTriggers")
     // 26.3 added PoseStack.rotateDegrees(axis, degrees); before it, multiply by the axis rotation.
     rename("26.3", """\.rotateDegrees\(Axis\.(\w+), (.+)\);""", ".mulPose(Axis.\$1.rotationDegrees(\$2));")
+    // 26.3 made this sound a registry holder.
+    rename("26.3", """\bSoundEvents\.AXE_STRIP\.value\(\)""", "SoundEvents.AXE_STRIP")
     // 26.2 moved the open screen and the HUD toggle onto Gui (gui.screen(), gui.hud), gave the renderers plain
     // accessors (gameRenderState(), mainRenderTarget(), blockEntityRenderDispatcher()) and ordered moving-block submits.
     rename("26.2", """\.gui\.screen\(\)""", ".screen")
     rename("26.2", """(\w+)\.gui\.hud\.isHidden\(\)""", "\$1.options.hideGui")
     rename("26.2", """(\w+)\.gui\.hud\.toggle\(\);""", "\$1.options.hideGui = !\$1.options.hideGui;")
     rename("26.2", """\.gameRenderState\(\)""", ".getGameRenderState()")
+    rename("26.2", """\.gameRenderer\.mainCamera\(\)""", ".gameRenderer.getMainCamera()")
     rename("26.2", """\.gameRenderer\.mainRenderTarget\(\)""", ".getMainRenderTarget()")
     rename("26.2", """\b\w+\.blockEntityRenderDispatcher\(\)""", "Minecraft.getInstance().getBlockEntityRenderDispatcher()")
     rename("26.2", """\.submitMovingBlock\((\w+), (\w+), 0\)""", ".submitMovingBlock(\$1, \$2)")
+
+    // 26.1 made the plain entity cutout the one that shows both sides.
+    rename("26.1", """\bRenderTypes\.entityCutout\(""", "RenderTypes.entityCutoutNoCull(")
+    // 1.21.11 added render types for the blocks a moving thing is made of.
+    rename("1.21.11", """\bRenderTypes\.solidMovingBlock\(""", "net.minecraft.client.renderer.RenderType.solid(")
+    rename("1.21.11", """\bRenderTypes\.cutoutMovingBlock\(""", "net.minecraft.client.renderer.RenderType.cutoutMipped(")
+    rename("1.21.11", """\bRenderTypes\.translucentMovingBlock\(""", "net.minecraft.client.renderer.RenderType.translucentMovingBlock(")
+    // 1.21.11 folded the layer with smaller pictures for far away into the one for holes.
+    rename("1.21.11", """\bChunkSectionLayer\.CUTOUT\b""", "ChunkSectionLayer.CUTOUT_MIPPED")
 
     // --- Generic renames for the 1.21.x and 1.20.x lines, carried over from the sibling mods. ---
     // 1.21.2 made blocks/items carry their registry key in their Properties (mandatory .setId(key)); before it the
@@ -59,7 +84,7 @@ neroland {
     // 1.21.11 moved RenderType into renderer.rendertype and its factories into RenderTypes.
     rename("1.21.11", """import net\.minecraft\.client\.renderer\.rendertype\.RenderTypes;\r?\n""", "")
     rename("1.21.11", """net\.minecraft\.client\.renderer\.rendertype\.RenderType\b""", "net.minecraft.client.renderer.RenderType")
-    rename("1.21.11", """\bRenderTypes\.(entity\w*)\(""", "RenderType.\$1(")
+    rename("1.21.11", """\bRenderTypes\.(entity\w*)\(""", "net.minecraft.client.renderer.RenderType.\$1(")
     // 26.1 moved CameraRenderState into renderer.state.level, and renamed GuiGraphics' centred text and outline.
     rename("26.1", """\b([\w.]+)\.sendOverlayMessage\(""", "za.co.neroland.nerotrees.compat.PlayerMessages.overlay(\$1, ")
     rename("26.1", """\bmc\.player\.sendSystemMessage\(""", "za.co.neroland.nerotrees.compat.PlayerMessages.chat(mc.player, ")
@@ -99,12 +124,13 @@ neroland {
     // 26.1 renamed GuiGraphics.drawWordWrap to textWithWordWrap, and gave AbstractContainerScreen its size in the
     // constructor and an extractBackground pass (compat.LegacyContainerScreen below it).
     rename("26.1", """\.textWithWordWrap\(""", ".drawWordWrap(")
+    rename("26.1", """extends(\s+)AbstractContainerScreen<""", "extends\$1za.co.neroland.nerotrees.compat.LegacyContainerScreen<")
     // 1.21.11 renamed Player.canInteractWithBlock to isWithinBlockInteractionRange (also the PlayerMixin target), named
     // the block rotations of OctahedralGroup, and made RenderType's line and water mask factories RenderTypes'.
     rename("1.21.11", """\bisWithinBlockInteractionRange\b""", "canInteractWithBlock")
     rename("1.21.11", """\bOctahedralGroup\.BLOCK_ROT_X_90\b""", "OctahedralGroup.ROT_90_X_NEG")
     rename("1.21.11", """\bOctahedralGroup\.BLOCK_ROT_Y_90\b""", "OctahedralGroup.ROT_90_Y_NEG")
-    rename("1.21.11", """\bRenderTypes\.(lines|secondaryBlockOutline|waterMask)\(""", "RenderType.\$1(")
+    rename("1.21.11", """\bRenderTypes\.(lines|secondaryBlockOutline|waterMask)\(""", "net.minecraft.client.renderer.RenderType.\$1(")
     // 1.21.8 and older: a comparator reads a block without the side it reads from.
     // entityInside gained isPrecise in 1.21.10 and its effects in 1.21.5.
     rename("1.21.10", """,\s*boolean isPrecise\)""", ")")
@@ -152,7 +178,7 @@ neroland {
     rename("1.20.5", """void saveAdditional\(((?:net\.minecraft\.nbt\.)?CompoundTag \w+), (?:net\.minecraft\.core\.)?HolderLookup\.Provider registries\)""", "void saveAdditional(\$1)")
     rename("1.20.5", """super\.loadAdditional\((\w+), registries\)""", "super.load(\$1)")
     rename("1.20.5", """super\.saveAdditional\((\w+), registries\)""", "super.saveAdditional(\$1)")
-    rename("1.20.5", """ContainerHelper\.(loadAllItems|saveAllItems)\((\w+), (\w+), registries\)""", "ContainerHelper.\$1(\$2, \$3)")
+    rename("1.20.5", """ContainerHelper\.(loadAllItems|saveAllItems)\(((?:\w+|Tags\.part\(\w+, "\w+"\))), (\w+), registries\)""", "ContainerHelper.\$1(\$2, \$3)")
     rename("1.20.5", """BlockEntity\.loadStatic\((\w+), (\w+), ([^;]+?), \w+\.registryAccess\(\)\)""", "BlockEntity.loadStatic(\$1, \$2, \$3)")
     rename("1.20.5", """\.saveWithFullMetadata\(\w+\.registryAccess\(\)\)""", ".saveWithFullMetadata()")
     // An entity defines its synched data without a builder.
@@ -166,7 +192,7 @@ neroland {
     rename("1.20.5", """ComponentSerialization\.TRUSTED_CONTEXT_FREE_STREAM_CODEC\.encode\((\w+), """, "\$1.writeComponent(")
     rename("1.20.5", """ComponentSerialization\.TRUSTED_CONTEXT_FREE_STREAM_CODEC\.decode\((\w+)\)""", "\$1.readComponent()")
     rename("1.20.5", """import net\.minecraft\.network\.chat\.ComponentSerialization;\r?\n""", "")
-    rename("1.20.5", """(Type<(\w+)> TYPE\s*=\s*payloadType\([^;\r\n]+)\);""", "\$1, \$2.class);")
+    rename("1.20.5", """(Type<(\w+)> TYPE\s*=\s*(?:TreeNetwork\.)?payloadType\([^;\r\n]+)\);""", "\$1, \$2.class);")
     rename("1.20.5", """\.getOrThrow\(\)""", ".getOrThrow(false, error -> { })")
     // 1.20.2 and older: Containers had no dropContentsOnDestroy (compat.LegacyContainers stands in).
     rename("1.20.3", """super\(BlockSetType\.(\w+), (\w+)\)""", "super(\$2, BlockSetType.\$1)")
@@ -174,16 +200,53 @@ neroland {
     // --- Carried over from the sibling mods, found while porting. ---
     rename("1.20.5", """be\.saveWithFullMetadata\(this\.level\.registryAccess\(\)\)""", "be.saveWithFullMetadata()")
     rename("1.20.5", """\.normal\(pose,""", ".normal(pose.normal(),")
-    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|void onRemove|VoxelShape getShape|boolean hasAnalogOutputSignal|int getAnalogOutputSignal|float getDestroyProgress)\(""", "public \$1(")
+    rename("1.20.5", """\bprotected (BlockState rotate|BlockState mirror|RenderShape getRenderShape|void onRemove|VoxelShape getShape|boolean hasAnalogOutputSignal|int getAnalogOutputSignal|float getDestroyProgress|boolean isRandomlyTicking|boolean triggerEvent|List<ItemStack> getDrops|int getDirectSignal|int getSignal|boolean isSignalSource)\(""", "public \$1(")
     rename("1.20.5", """net\.minecraft\.network\.protocol\.common\.custom\.CustomPacketPayload(?= payload)""", "za.co.neroland.nerolandcore.network.legacy.LegacyPayload")
     rename("1.21.11", """\bIdentifierArgument\b""", "ResourceLocationArgument")
-    rename("1.21.11", """\bRenderTypes\.(entity\w*|textSeeThrough)\(""", "RenderType.\$1(")
+    rename("1.21.11", """\bRenderTypes\.(entity\w*|textSeeThrough)\(""", "net.minecraft.client.renderer.RenderType.\$1(")
     rename("1.21.6", """\bplayer\.level\(\)\.players\(\)""", "player.serverLevel().players()")
+    // 1.21.9 gave startRiding a third argument (whether it tells the game events); InteractionHand.asEquipmentSlot() came with it.
+    rename("1.21.9", """\.startRiding\(([^()]+), (true|false), (?:true|false)\)""", ".startRiding(\$1, \$2)")
+    rename("1.21.9", """\bcontext\.getHand\(\)\.asEquipmentSlot\(\)""", "net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand())")
+    // Camera.position() was getPosition().
+    rename("1.21.6", """\bgetMainCamera\(\)\.position\(\)""", "getMainCamera().getPosition()")
     rename("26.1", """(InteractionResult interact\(Player \w+, InteractionHand \w+), Vec3 \w+\)""", "\$1)")
     rename("1.21.11", """\bnet\.minecraft\.util\.Util\b""", "net.minecraft.Util")
     rename("1.21.9", """\.nameAndId\(\)""", ".getGameProfile()")
-    rename("1.21.9", """\.noCollision\(\)\.""", ".noCollission().")
+    rename("1.21.9", """\.noCollision\(\)""", ".noCollission()")
     rename("1.21.2", """\bticks\.scheduleTick\(""", "level.scheduleTick(")
     rename("1.20.5", """\bbuilder\.define\(""", "entityData.define(")
     rename("1.20.5", """\.hasInfiniteMaterials\(\)""", ".getAbilities().instabuild")
+    // Sounds of the Creaking came with 1.21.2 and 1.21.4: older lines creak with what they have.
+    rename("1.21.4", """\bSoundEvents\.CREAKING_TWITCH\b""", "SoundEvents.WOODEN_TRAPDOOR_OPEN")
+    rename("1.21.2", """\bSoundEvents\.CREAKING_STEP\b""", "SoundEvents.WOOD_STEP")
+    rename("1.21.2", """\bSoundEvents\.CREAKING_HEART_SPAWN\b""", "SoundEvents.WARDEN_HEARTBEAT")
+    rename("1.21.2", """\bSoundEvents\.HONEY_DRINK\.value\(\)""", "SoundEvents.HONEY_DRINK")
+    rename("1.21.5", """\bMobEffects\.SLOWNESS\b""", "MobEffects.MOVEMENT_SLOWDOWN")
+    rename("1.21.5", """super\.appendHoverText\((\w+), (\w+), display, lines, flag\)""", "super.appendHoverText(\$1, \$2, list, flag)")
+    rename("1.21.5", """\blevel\.isDarkOutside\(\)""", "level.isNight()")
+    rename("1.21.5", """\btag\.keySet\(\)""", "tag.getAllKeys()")
+    rename("1.21.2", """\.coldEnoughToSnow\(([^;]+?), \w+\.getSeaLevel\(\)\)""", ".coldEnoughToSnow(\$1)")
+    rename("1.21.2", """\.getUnitVec3i\(\)""", ".getNormal()")
+    rename("1.21.2", """\bchunk\.getMinY\(\)""", "chunk.getMinBuildHeight()")
+    // Damage without the level: Entity.hurt.
+    rename("1.21.2", """\.hurtServer\(\w+, """, ".hurt(")
+    // --- 1.20.6 and older. ---
+    rename("1.21", """\bSoundEvents\.NOTE_BLOCK_CHIME,""", "SoundEvents.NOTE_BLOCK_CHIME.value(),")
+    // A server player's known movement is new in 1.21; the distance walked since its last tick tells the same.
+    rename("1.21", """\bplayer\.getKnownMovement\(\)\.horizontalDistanceSqr\(\) > 0\.002""", "player.walkDist - player.walkDistO > 0.027F")
+    rename("1.20.5", """\bItemStack\.isSameItemSameComponents\(""", "ItemStack.isSameItemSameTags(")
+    rename("1.20.5", """\.saturationModifier\(""", ".saturationMod(")
+    rename("1.20.5", """\.alwaysEdible\(\)""", ".alwaysEat()")
+    rename("1.20.5", """\bSoundEvents\.ARMOR_EQUIP_LEATHER\.value\(\)""", "SoundEvents.ARMOR_EQUIP_LEATHER")
+    rename("1.20.5", """\bSoundEvents\.MACE_SMASH_GROUND\b""", "SoundEvents.WARDEN_ATTACK_IMPACT")
+    rename("1.20.5", """\b(stack|who\.getMainHandItem\(\))\.hurtAndBreak\((\w+), (\w+), """, "za.co.neroland.nerotrees.compat.LegacyItems.hurt(\$1, \$2, \$3, ")
+    rename("1.20.5", """\bstack\.consume\((\w+), """, "za.co.neroland.nerotrees.compat.LegacyItems.consume(stack, \$1, ")
+    rename("1.20.5", """net\.minecraft\.world\.entity\.LivingEntity\.getSlotForHand\(""", "za.co.neroland.nerotrees.compat.LegacyItems.slot(")
+    rename("1.20.5", """level\.registryAccess\(\)\.createSerializationContext\(\s*net\.minecraft\.nbt\.NbtOps\.INSTANCE\)""", "net.minecraft.nbt.NbtOps.INSTANCE")
+    rename("1.20.5", """\.getUpdateTag\(level\.registryAccess\(\)\)""", ".getUpdateTag()")
+    rename("1.20.5", """(BlockEntity\.loadStatic\([^;]*?\.copy\(\)),\s*level\.registryAccess\(\)\)""", "\$1)")
+    rename("1.20.5", """import net\.minecraft\.world\.item\.alchemy\.PotionContents;""", "import net.minecraft.world.item.alchemy.PotionUtils;")
+    rename("1.20.5", """\bPotionContents\.createItemStack\(Items\.POTION, """, "PotionUtils.setPotion(new ItemStack(Items.POTION), ")
+    rename("1.20.3", """\bContainers\.dropContentsOnDestroy\(""", "za.co.neroland.nerotrees.compat.LegacyContainers.dropContentsOnDestroy(")
 }

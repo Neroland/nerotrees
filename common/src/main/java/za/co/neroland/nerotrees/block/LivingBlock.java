@@ -40,6 +40,7 @@ public abstract class LivingBlock extends Block {
         return state.getBlock() instanceof LivingBlock living ? living.wooden() : state.is(BlockTags.LOGS);
     }
 
+    //? if >=1.20.3 {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel server && player instanceof ServerPlayer who) {
@@ -47,6 +48,15 @@ public abstract class LivingBlock extends Block {
         }
         return super.playerWillDestroy(level, pos, state, player);
     }
+    //?} else {
+    /*@Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer who) {
+            TreeTouch.broken(server, pos, state, who);
+        }
+        super.playerWillDestroy(level, pos, state, player);
+    }
+    *///?}
 
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
