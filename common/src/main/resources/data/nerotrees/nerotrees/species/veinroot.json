@@ -1,19 +1,19 @@
 {
   "shape": {
     "habit": "round",
-    "height": 24,
+    "height": 25,
     "spread": 14,
-    "trunk": 3.0,
-    "limbs": 11,
-    "cloud": 4.2,
-    "bare": 0.38,
-    "bend": 0.8,
-    "roots": 11,
+    "trunk": 3.4,
+    "limbs": 8,
+    "cloud": 4.6,
+    "bare": 0.46,
+    "bend": 0.7,
+    "roots": 8,
     "paint": "limbs",
     "tones": 8
   },
   "sap": "#FFC857",
-  "bark": "#5A5F6E",
+  "bark": "#8590A8",
   "job": "nerotrees:veinroot",
   "gift": "nerotrees:veinroot_gift",
   "walks": false

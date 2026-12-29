@@ -1,19 +1,19 @@
 {
   "shape": {
     "habit": "plates",
-    "height": 29,
+    "height": 31,
     "spread": 14,
-    "trunk": 1.9,
-    "limbs": 8,
+    "trunk": 2.8,
+    "limbs": 9,
     "cloud": 7.0,
-    "bare": 0.45,
-    "bend": 0.55,
-    "roots": 9,
+    "bare": 0.56,
+    "bend": 0.3,
+    "roots": 5,
     "paint": "rising",
     "tones": 7
   },
   "sap": "#FFC46B",
-  "bark": "#97857A",
+  "bark": "#B59070",
   "job": "nerotrees:strider_elm",
   "gift": "nerotrees:strider_elm_gift",
   "walks": true

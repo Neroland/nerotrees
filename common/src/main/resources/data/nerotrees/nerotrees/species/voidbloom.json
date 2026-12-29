@@ -1,19 +1,19 @@
 {
   "shape": {
     "habit": "inverted",
-    "height": 24,
-    "spread": 13,
-    "trunk": 2.0,
+    "height": 25,
+    "spread": 12,
+    "trunk": 2.2,
     "limbs": 11,
-    "cloud": 3.4,
-    "bare": 0.5,
-    "bend": 0.5,
-    "roots": 4,
+    "cloud": 4.2,
+    "bare": 0.4,
+    "bend": 0.4,
+    "roots": 6,
     "paint": "mixed",
     "tones": 6
   },
   "sap": "#C06BFF",
-  "bark": "#372C5C",
+  "bark": "#7254CC",
   "job": "nerotrees:voidbloom",
   "gift": "nerotrees:voidbloom_gift",
   "walks": false

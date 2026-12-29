@@ -1,19 +1,19 @@
 {
   "shape": {
     "habit": "round",
-    "height": 26,
-    "spread": 13,
-    "trunk": 1.9,
-    "limbs": 14,
-    "cloud": 4.0,
-    "bare": 0.4,
-    "bend": 0.55,
-    "roots": 7,
+    "height": 25,
+    "spread": 14,
+    "trunk": 2.6,
+    "limbs": 13,
+    "cloud": 4.4,
+    "bare": 0.56,
+    "bend": 0.5,
+    "roots": 6,
     "paint": "wheel",
     "tones": 8
   },
   "sap": "#9BFFE0",
-  "bark": "#73908B",
+  "bark": "#5CAB8A",
   "job": "nerotrees:chimewood",
   "gift": "nerotrees:chimewood_gift",
   "walks": true
