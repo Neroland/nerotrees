@@ -61,6 +61,8 @@ neroland {
     rename("1.21.11", """\bRenderTypes\.solidMovingBlock\(""", "net.minecraft.client.renderer.RenderType.solid(")
     rename("1.21.11", """\bRenderTypes\.cutoutMovingBlock\(""", "net.minecraft.client.renderer.RenderType.cutoutMipped(")
     rename("1.21.11", """\bRenderTypes\.translucentMovingBlock\(""", "net.minecraft.client.renderer.RenderType.translucentMovingBlock(")
+    // 1.21.11 folded the layer with smaller pictures for far away into the one for holes.
+    rename("1.21.11", """\bChunkSectionLayer\.CUTOUT\b""", "ChunkSectionLayer.CUTOUT_MIPPED")
 
     // --- Generic renames for the 1.21.x and 1.20.x lines, carried over from the sibling mods. ---
     // 1.21.2 made blocks/items carry their registry key in their Properties (mandatory .setId(key)); before it the

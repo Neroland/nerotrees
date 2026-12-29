@@ -90,6 +90,16 @@ final class ForgeClientSetup {
         *///?} else {
         /*context.getModEventBus().addListener(ForgeClientSetup::renderers);
         *///?}
+        // The layers of the lines before 26.1.
+        //? if <1.21.6 {
+        /*context.getModEventBus().addListener((FMLClientSetupEvent event) -> event.enqueueWork(() ->
+                za.co.neroland.nerotrees.client.Layers.register(
+                        net.minecraft.client.renderer.ItemBlockRenderTypes::setRenderLayer)));
+        *///?} else if <26.1 {
+        /*FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event -> event.enqueueWork(() ->
+                za.co.neroland.nerotrees.client.Layers.register(
+                        net.minecraft.client.renderer.ItemBlockRenderTypes::setRenderLayer)));
+        *///?}
         // The screens of the lines before 26.4.
         //? if <1.21.6 {
         /*context.getModEventBus().addListener(
