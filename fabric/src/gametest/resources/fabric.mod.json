@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nerotrees_clientgametest",
+  "version": "1.0.0",
+  "name": "NeroTrees client game tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "za.co.neroland.nerotrees.client.TreesClientGameTest",
+      "za.co.neroland.nerotrees.client.SpeedClientGameTest"
+    ]
+  },
+  "depends": {
+    "nerotrees": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

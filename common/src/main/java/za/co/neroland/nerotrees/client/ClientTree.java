@@ -274,6 +274,7 @@ public final class ClientTree {
             }
             float size = quad < half ? far : near;
             int pivot = mesh.pivot(quad);
+            int shade = mesh.shade(quad);
             float sx = swings[pivot * 3];
             float sy = swings[pivot * 3 + 1];
             float sz = swings[pivot * 3 + 2];
@@ -286,7 +287,7 @@ public final class ClientTree {
                 float y = ay + corners[c + 1] * size + sy * swings;
                 float z = az + corners[c + 2] * size + sz * swings;
                 Vertices.put(out, m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31,
-                        m02 * x + m12 * y + m22 * z + m32, -1, places[i * 2], places[i * 2 + 1], light[pivot],
+                        m02 * x + m12 * y + m22 * z + m32, shade, places[i * 2], places[i * 2 + 1], light[pivot],
                         OverlayTexture.NO_OVERLAY, nx, ny, nz);
             }
         }
