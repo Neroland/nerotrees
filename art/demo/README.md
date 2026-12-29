@@ -8,8 +8,8 @@ the wiki.
 ```
 
 A **local**, opt-in task: it opens a Minecraft window, picks the demo world from the menu, creates it, and saves one
-1920x1080 screenshot per stop to `fabric/versions/26.4.1/build/demo-capture/`. Copy the ones to keep here as
-`nerotrees_demo_<slug>.png`. No other task depends on it, its code is in the Fabric 26.4.1 test source set (not in the
+1920x1080 screenshot per stop to `fabric/versions/26.4.1/build/demo-capture/`. The ones worth keeping are here as
+`nerotrees_demo_<slug>.jpg`. No other task depends on it, its code is in the Fabric 26.4.1 test source set (not in the
 released jar), and crash reporting is off for the run.
 
 The shots are data, in `fabric/src/gametest/resources/demo_shots.json`: `camera` and `target` are positions inside the plot,

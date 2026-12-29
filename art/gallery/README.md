@@ -1,7 +1,30 @@
 # Gallery images
 
-The CurseForge gallery images in this folder (`nerotrees_gallery_<nn>_<slug>.png`, 1920x1080, no overlay) are captured
-automatically from the game.
+The CurseForge gallery images in this folder (`nerotrees_gallery_<slug>.jpg`, 1920x1080, no overlay) are captured
+automatically from the game and saved as JPEG to keep them small. A few are cropped. The ones in the wiki are the same
+pictures at 1280x720, in `wiki/images/`.
+
+## Captions for the store page
+
+In this order, elders first:
+
+| Picture | Title | Caption |
+|---------|-------|---------|
+| `elders` | A grove of elders | Some of the twelve species, fully grown. Every one starts as a seed in your hand. |
+| `face` | Elders have faces | Come close and an elder wakes up, looks at you and shows its mood. |
+| `ancestor_heart` | The heart of an Ancestor | Under a giant Ancestor tree lie rooms among the roots. This one holds its glowing heart. |
+| `stages` | From seed to elder | Trees grow block by block, day by day, through every stage. |
+| `veinroot` | Veinroot | Its roots drink ore from the ground, and the ore ripens as fruit in its crown. |
+| `lantern_willow` | Lantern Willow | Curtains of hanging lights that glow all night. |
+| `emberpalm` | Emberpalm | Colours like cooling fire. Beside lava it needs no water. |
+| `airbloom` | Airbloom | On a world without air, you can breathe around it. |
+| `frostspire` | Frostspire | Tiers of aurora. It freezes still water around it. |
+| `voidbloom` | Voidbloom | It grows downwards, with its roots in the air. |
+| `chimewood` | Chimewood | It rings when somebody walks past, always in tune. |
+| `grafts` | Grafting | One tree, several crowns: graft branches of other species onto it. |
+| `woken_oak` | Waking a tree | Heartsap gives an ordinary tree a Heart and a face. Its own blocks stay as they were. |
+| `ancestor_geode` | Crystal room | Another room under an Ancestor, full of crystals. |
+| `night` | Evening in the grove | Frostspire, Voidbloom and their neighbours at dusk. |
 
 ## Run it
 
@@ -10,7 +33,8 @@ automatically from the game.
 ```
 
 (`gradlew.bat` on Windows.) This is a **local** task: it opens a Minecraft window on your desktop, creates a throwaway
-creative world, builds the showcase scene, saves a 1920x1080 screenshot per shot here and closes the game. Leave the
+creative world, builds the showcase scene, saves a 1920x1080 PNG per shot here
+(`nerotrees_gallery_<nn>_<slug>.png`, not committed) and closes the game. Leave the
 window alone while it runs.
 
 It is opt-in. Nothing in the normal build depends on it (`build`, `check`, `assemble` and the publish tasks never run
