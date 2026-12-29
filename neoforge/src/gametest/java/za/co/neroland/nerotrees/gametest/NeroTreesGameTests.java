@@ -24,6 +24,7 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("seed_becomes_an_elder", () -> GrowthTests::seedBecomesAnElder);
         FUNCTIONS.register("every_species_stands", () -> GrowthTests::everySpeciesStands);
         FUNCTIONS.register("a_tree_changes", () -> GrowthTests::aTreeChanges);
+        FUNCTIONS.register("no_tree_shades_itself", () -> GrowthTests::noTreeShadesItself);
         FUNCTIONS.register("a_tree_dies", () -> GrowthTests::aTreeDies);
     }
 

@@ -76,6 +76,7 @@ final class GrowthTests {
             NeroTreesCommon.LOGGER.info("[NeroTrees] {}: {} blocks, {} high, {} deep, {} wide, face {}", name,
                     tree.plan().size(), tree.plan().height(), tree.plan().lowest(), tree.plan().width(), tree.plan().face());
             field.whole(name);
+            field.unshaded(name);
             Groves.clear(field.level, tree);
             int left = field.living();
             field.check(left == 0, name + ": " + left + " blocks left behind");
@@ -86,6 +87,27 @@ final class GrowthTests {
                 }
             });
             return !names.hasNext();
+        }).start();
+    }
+
+    /** However its crown turns out, a tree never takes its own leaves for a roof: it would not grow any more. */
+    static void noTreeShadesItself(GameTestHelper helper) {
+        Field field = new Field(helper);
+        int[] turn = new int[1];
+        field.steps().then(() -> {
+            int at = turn[0]++;
+            String name = SpeciesContent.SPECIES.get(at % SpeciesContent.SPECIES.size());
+            Stage stage = at / SpeciesContent.SPECIES.size() % 2 == 0 ? Stage.SAPLING : Stage.MATURE;
+            HeartBlockEntity tree = Groves.place(field.level, field.heart, TreeData.at(Field.species(name), at * 31L, stage), true);
+            field.check(tree != null, name + " cannot be placed");
+            field.unshaded(name + " " + at);
+            Groves.clear(field.level, tree);
+            field.each((pos, y) -> {
+                if (pos.getY() < field.heart.getY() && field.level.getBlockState(pos).isAir()) {
+                    field.level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+                }
+            });
+            return turn[0] == 6 * SpeciesContent.SPECIES.size();
         }).start();
     }
 

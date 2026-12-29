@@ -55,6 +55,8 @@ public class HeartBlockEntity extends BlockEntity {
     /** So long after a cut it starts to mend it, once it has healed. */
     private static final int MENDS_AFTER = 600;
     /** A plan nobody asked for in this time is forgotten; it can always be made again. */
+    /** How far its leaves may reach over the end of its trunk. */
+    private static final int HIGHEST_CROWN = 16;
     private static final int KEEPS_PLAN = 1_200;
     /** Water lasts two days, and wounds heal in one. */
     private static final float DRINKS = 50;
@@ -528,8 +530,7 @@ public class HeartBlockEntity extends BlockEntity {
     private void live(ServerLevel in, Dress now, long ticks) {
         float days = ticks / DAY;
         drink(in, days);
-        BlockPos top = worldPosition.above(Math.max(1, now.species().shape().height() * data.shown / Stage.GROWN + 4));
-        data.light = !in.dimensionType().hasSkyLight() || in.canSeeSky(top);
+        data.light = !in.dimensionType().hasSkyLight() || in.canSeeSky(aboveCrown());
         if (data.hurt > 0) {
             heal(days * HEALS);
         }
@@ -552,6 +553,25 @@ public class HeartBlockEntity extends BlockEntity {
             look(in);
         }
         data.growth = Math.max(data.growth, Growth.at(data.age, data.stage));
+    }
+
+    /**
+     * The first place over the Heart that is above all of the tree's own leaves, so that no tree stands in its own shade.
+     * Crowns are hollow: a gap is not the end of one.
+     */
+    public BlockPos aboveCrown() {
+        Dress now = dress();
+        if (now == null || level == null) {
+            return worldPosition.above();
+        }
+        int first = Math.max(1, now.species().shape().height() * data.shown / Stage.GROWN + 4);
+        int out = first;
+        for (int y = first; y < first + HIGHEST_CROWN; y++) {
+            if (now.owns(level.getBlockState(worldPosition.above(y)))) {
+                out = y + 1;
+            }
+        }
+        return worldPosition.above(out);
     }
 
     private void drink(ServerLevel in, float days) {

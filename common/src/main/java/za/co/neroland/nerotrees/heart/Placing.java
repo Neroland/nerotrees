@@ -29,8 +29,9 @@ public final class Placing {
         if (!part.wooden()) {
             return false;
         }
-        // Wood stands in water, and pushes through natural ground at its foot and below.
-        return state.canBeReplaced() && state.getFluidState().is(FluidTags.WATER)
+        // Wood stands in water, and pushes through natural ground at its foot and below. A pond in the ground stays: roots
+        // that filled it would leave the tree without its water.
+        return y >= 0 && state.canBeReplaced() && state.getFluidState().is(FluidTags.WATER)
                 || (part == Part.ROOT || y <= SLOPE) && state.is(ModTags.ROOTS_PASS);
     }
 }

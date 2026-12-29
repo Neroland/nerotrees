@@ -89,6 +89,13 @@ final class Field {
         tree.data().thought = level.getGameTime() - (long) (days * 24_000);
     }
 
+    void unshaded(String what) {
+        BlockPos top = tree().aboveCrown();
+        for (int y = 0; y < 40; y++) {
+            check(!(level.getBlockState(top.above(y)).getBlock() instanceof LivingBlock), what + " shades itself");
+        }
+    }
+
     /** Every block of the plan is in the world, and no block of a living tree that is not in the plan. */
     void whole(String what) {
         HeartBlockEntity tree = tree();
@@ -101,7 +108,8 @@ final class Field {
             BlockPos pos = tree.posOf(cell);
             BlockState wanted = tree.dress().state(plan, cell);
             BlockState now = level.getBlockState(pos);
-            boolean root = pos.getY() < heart.getY() && now.is(wanted.getBlock());
+            // Old roots stay in the ground, also those of the species it was before.
+            boolean root = pos.getY() < heart.getY() && now.getBlock() instanceof LivingBlock;
             if (now != wanted && !root && !now.is(Blocks.WATER)) {
                 missing++;
                 first = first.isEmpty() ? pos.subtract(heart) + " is " + now + ", not " + wanted : first;
