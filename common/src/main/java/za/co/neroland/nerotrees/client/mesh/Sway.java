@@ -8,7 +8,17 @@ public final class Sway {
         public static final Manner STILL = new Manner(0, 0, 0);
     }
 
+    private static final double QUARTER = Math.PI / 2;
+
     private Sway() {
+    }
+
+    /** Good to a five hundredth, which is far less than anybody sees on a leaf, and several times as fast. */
+    static double sin(double x) {
+        double turn = x / (2 * Math.PI);
+        double part = 2 * (turn - Math.floor(turn)) - 1;
+        double wave = -4 * part * (1 - Math.abs(part));
+        return wave * (0.775 + 0.225 * Math.abs(wave));
     }
 
     /**
@@ -22,12 +32,12 @@ public final class Sway {
             double z = wz + pivots[i + 2];
             // A gust comes and goes, and rolls over the land from the north-west.
             double run = ticks * 0.055 * manner.fast - (x + z) * 0.09;
-            double gust = 0.6 + 0.4 * Math.sin(run * 0.31);
-            double swing = Math.sin(run) * 0.6 + Math.sin(run * 2.3 + i) * 0.25;
-            double twist = Math.cos(run * 0.8 + i * 1.7) * 0.5;
+            double gust = 0.6 + 0.4 * sin(run * 0.31);
+            double swing = sin(run) * 0.6 + sin(run * 2.3 + i) * 0.25;
+            double twist = sin(run * 0.8 + i * 1.7 + QUARTER) * 0.5;
             float wide = manner.wide * 0.16F;
             out[i] = (float) ((0.35 + swing) * gust * wide);
-            out[i + 1] = (float) (Math.sin(run * 1.6 + i) * 0.25 * wide) - manner.droop;
+            out[i + 1] = (float) (sin(run * 1.6 + i) * 0.25 * wide) - manner.droop;
             out[i + 2] = (float) ((0.25 + twist) * gust * wide);
         }
     }

@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ import za.co.neroland.nerotrees.graft.Crossing;
 import za.co.neroland.nerotrees.graft.Grafting;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.job.Jobs;
+import za.co.neroland.nerotrees.knot.Whisper;
 import za.co.neroland.nerotrees.network.SpeciesSync;
 import za.co.neroland.nerotrees.network.TreeNetwork;
 import za.co.neroland.nerotrees.ore.OreRoots;
@@ -25,6 +27,7 @@ import za.co.neroland.nerotrees.registry.ModDataComponents;
 import za.co.neroland.nerotrees.registry.ModMenus;
 import za.co.neroland.nerotrees.registry.content.GiftContent;
 import za.co.neroland.nerotrees.registry.content.GroveContent;
+import za.co.neroland.nerotrees.registry.content.RingContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.registry.content.WildContent;
 import za.co.neroland.nerotrees.room.RoomKeeper;
@@ -65,12 +68,14 @@ public final class NeroTreesCommon {
         ModDataComponents.init();
         SpeciesContent.init();
         GiftContent.init();
+        RingContent.init();
         GroveContent.init();
         WildContent.init();
         ModMenus.init();
         ModCreativeTab.init();
         Groves.init();
         Groves.listen(new Gifts());
+        Whisper.ripe(tree -> tree.getLevel() instanceof ServerLevel level && Gifts.count(level, tree)[0] > 0);
         Groves.listen(new Grafting());
         Groves.listen(new Crossing());
         Groves.listen(new OreRoots());

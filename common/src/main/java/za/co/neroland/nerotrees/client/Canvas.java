@@ -95,6 +95,16 @@ public final class Canvas {
         }
 
         /**
+         * Instead of {@link #facing}: how bright the next quad is by day, from 0.4 to 1, whichever way it looks. The game
+         * lights from above, so this leans its normal that far up.
+         */
+        public Pen lit(float bright) {
+            float up = Math.max(0.2F, Math.min(1, (bright - 0.4F) / 0.6F));
+            normal.set((float) Math.sqrt(1 - up * up), up, 0);
+            return this;
+        }
+
+        /**
          * A box in blocks. Its picture is unfolded in the texture as usual for a model box, {@code w} by {@code h} by
          * {@code d} pixels, from {@code u}, {@code v}: the front, which looks to -z, below the top and between the sides.
          */
@@ -151,6 +161,7 @@ public final class Canvas {
     }
 
     private final List<Pen> pens = new ArrayList<>();
+    private final List<Canvas> others = new ArrayList<>();
 
     /**
      * @param texture the whole path, such as {@code nerotrees:textures/entity/face.png}
@@ -175,13 +186,26 @@ public final class Canvas {
         return found.colour(-1).light(light);
     }
 
+    /** Draws all of {@code other} as well this frame. For what is worked out less often than it is drawn. */
+    void also(Canvas other) {
+        others.add(other);
+    }
+
     void clear() {
+        others.clear();
         for (Pen pen : pens) {
             pen.count = 0;
         }
     }
 
-    List<Pen> pens() {
-        return pens;
+    void each(java.util.function.Consumer<Pen> what) {
+        for (Pen pen : pens) {
+            if (!pen.empty()) {
+                what.accept(pen);
+            }
+        }
+        for (Canvas other : others) {
+            other.each(what);
+        }
     }
 }

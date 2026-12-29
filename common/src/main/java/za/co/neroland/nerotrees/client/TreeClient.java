@@ -7,7 +7,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
@@ -17,28 +16,38 @@ import net.minecraft.world.inventory.MenuType;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.client.screen.HollowScreen;
+import za.co.neroland.nerotrees.client.screen.ReadingScreen;
+import za.co.neroland.nerotrees.client.screen.SettingsScreen;
 import za.co.neroland.nerotrees.client.screen.TenderScreen;
 import za.co.neroland.nerotrees.network.ClientSink;
 import za.co.neroland.nerotrees.network.SpeciesPayload;
 import za.co.neroland.nerotrees.registry.ModMenus;
+import za.co.neroland.nerotrees.rings.Reading;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /** Everything NeroTrees does on a client. Each loader's client setup calls this; only a physical client loads it. */
 public final class TreeClient {
 
-    private static final int[] DISTANCES = {0, 50, 75, 100, 150, 200};
-
     private TreeClient() {
     }
+
+    /** The settings screen opens at the next tick: the chat closes after its command, and would close it too. */
+    private static boolean opening;
 
     /** Once, while the client starts. Features add their {@link TreeLayer}s here. */
     public static void init() {
         TreeSettings.load();
         ClientTrees.layer(new OreSap());
+        ClientTrees.layer((tree, ticks, out) -> tree.face.draw(tree, ticks, out));
         ClientSink.Holder.install(new ClientSink() {
             @Override
             public void species(SpeciesPayload payload) {
                 SpeciesCatalog.setClient(payload.species());
+            }
+
+            @Override
+            public void reading(Reading reading, boolean standing) {
+                ReadingScreen.open(reading, standing);
             }
         });
     }
@@ -66,12 +75,16 @@ public final class TreeClient {
         if (!minecraft.isPaused()) {
             ClientTrees.tick(minecraft);
         }
+        if (opening) {
+            opening = false;
+            SettingsScreen.open();
+        }
     }
 
     /** The commands of this client alone. They never share the server's own root, which they would hide. */
     public static <S> void commands(CommandDispatcher<S> dispatcher) {
         LiteralArgumentBuilder<S> distance = TreeClient.<S>word("distance");
-        for (int percent : DISTANCES) {
+        for (int percent : TreeSettings.DISTANCES) {
             distance.then(set(Integer.toString(percent), settings -> settings.setDistance(percent)));
         }
         dispatcher.register(TreeClient.<S>word(NeroTreesCommon.MOD_ID + "-client")
@@ -88,6 +101,13 @@ public final class TreeClient {
                 .then(TreeClient.<S>word("faces")
                         .then(set("on", settings -> settings.setFaces(true)))
                         .then(set("off", settings -> settings.setFaces(false))))
+                .then(TreeClient.<S>word("leaves")
+                        .then(set("on", settings -> settings.setLeaves(true)))
+                        .then(set("off", settings -> settings.setLeaves(false))))
+                .then(TreeClient.<S>word("settings").executes(context -> {
+                    opening = true;
+                    return 1;
+                }))
                 .then(distance));
     }
 
@@ -98,11 +118,14 @@ public final class TreeClient {
     private static <S> LiteralArgumentBuilder<S> set(String word, Consumer<TreeSettings> change) {
         return TreeClient.<S>word(word).executes(context -> {
             TreeSettings.change(change);
-            say(Component.translatable("nerotrees.client.settings",
-                    Component.translatable(TreeSettings.reducedMotion() ? "nerotrees.client.on" : "nerotrees.client.off"),
-                    Component.translatable(TreeSettings.faces() ? "nerotrees.client.on" : "nerotrees.client.off"), TreeSettings.distance()));
+            say(Component.translatable("nerotrees.client.settings", on(TreeSettings.reducedMotion()),
+                    on(TreeSettings.leaves()), on(TreeSettings.faces()), TreeSettings.distance()));
             return 1;
         });
+    }
+
+    private static Component on(boolean now) {
+        return Component.translatable(now ? "nerotrees.client.on" : "nerotrees.client.off");
     }
 
     private static void say(Component text) {

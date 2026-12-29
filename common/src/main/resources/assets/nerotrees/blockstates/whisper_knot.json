@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "nerotrees:block/whisper_knot"
+    },
+    "facing=north,powered=true": {
+      "model": "nerotrees:block/whisper_knot_lit"
+    },
+    "facing=east,powered=false": {
+      "model": "nerotrees:block/whisper_knot",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "nerotrees:block/whisper_knot_lit",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "nerotrees:block/whisper_knot",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "nerotrees:block/whisper_knot_lit",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "nerotrees:block/whisper_knot",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "nerotrees:block/whisper_knot_lit",
+      "y": 270
+    },
+    "facing=up,powered=false": {
+      "model": "nerotrees:block/whisper_knot",
+      "x": 270
+    },
+    "facing=up,powered=true": {
+      "model": "nerotrees:block/whisper_knot_lit",
+      "x": 270
+    },
+    "facing=down,powered=false": {
+      "model": "nerotrees:block/whisper_knot",
+      "x": 90
+    },
+    "facing=down,powered=true": {
+      "model": "nerotrees:block/whisper_knot_lit",
+      "x": 90
+    }
+  }
+}

@@ -38,7 +38,7 @@ public final class SwayMesh {
 
     private final List<Picture> pictures = new ArrayList<>();
     private final float[] pivots;
-    /** Per quad: pivot, picture, the block it grows from. The first half is enough for a tree further away. */
+    /** Per quad: pivot, picture, the block it grows from. The first of them are enough for a tree further away, however many. */
     private final int[] pivot;
     private final int[] picture;
     private final int[] cell;
@@ -147,7 +147,7 @@ public final class SwayMesh {
                 free.add(new long[] {Cells.hash(seed, Cells.x(cell), Cells.y(cell), Cells.z(cell)) & 0xFFFFFFFFL, cell});
             }
         }
-        // By chance, but the same every time: the first half is spread as evenly as all of them.
+        // By chance, but the same every time: the first ones are spread as evenly as all of them.
         free.sort((a, b) -> Long.compare(a[0], b[0]));
         List<int[]> strands = new ArrayList<>();
         for (int i = 0; hangs && i < free.size() && strands.size() < MOST_STRANDS; i++) {

@@ -23,7 +23,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.Nullable;
 
-import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.grow.Body;
@@ -45,7 +44,7 @@ import za.co.neroland.nerotrees.species.SpeciesCatalog;
 public class HeartBlockEntity extends BlockEntity {
 
     /** The species of a tree whose species nobody knows any more. */
-    public static final Identifier UNKNOWN = Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "unknown");
+    public static final Identifier UNKNOWN = TreeData.UNKNOWN;
 
     private static final String TREE = "tree";
     private static final String STANDS = "stands";
@@ -54,9 +53,9 @@ public class HeartBlockEntity extends BlockEntity {
     private static final int LOOKS_OVER = 12_000;
     /** So long after a cut it starts to mend it, once it has healed. */
     private static final int MENDS_AFTER = 600;
-    /** A plan nobody asked for in this time is forgotten; it can always be made again. */
     /** How far its leaves may reach over the end of its trunk. */
     private static final int HIGHEST_CROWN = 16;
+    /** A plan nobody asked for in this time is forgotten; it can always be made again. */
     private static final int KEEPS_PLAN = 1_200;
     /** Water lasts two days, and wounds heal in one. */
     private static final float DRINKS = 50;
@@ -235,6 +234,7 @@ public class HeartBlockEntity extends BlockEntity {
         data.hurt = Math.min(100, data.hurt + amount);
         note(why, "");
         feel();
+        show(FEELS_HURT);
         Groves.tell("hurt", listener -> listener.hurt(this, why));
     }
 
@@ -257,6 +257,7 @@ public class HeartBlockEntity extends BlockEntity {
         data.water = Math.min(100, data.water + amount);
         note(Diary.Event.WATERED, "");
         feel();
+        show(FEELS_JOY);
         return true;
     }
 
@@ -269,6 +270,7 @@ public class HeartBlockEntity extends BlockEntity {
         data.age = fed;
         data.growth = Math.max(data.growth, Growth.at(data.age, data.stage));
         note(Diary.Event.FED, "");
+        show(FEELS_JOY);
         grow();
         return true;
     }
@@ -601,20 +603,33 @@ public class HeartBlockEntity extends BlockEntity {
         if (now == null || level == null || !data.stage.alive()) {
             return;
         }
-        int spread = now.species().shape().spread();
-        int free = 0;
-        for (byte room : data.site.room()) {
-            free += Math.min(room, spread);
-        }
         Mood before = data.mood;
-        Mood next = Mood.of(data.hurt, data.water, data.light, free * 10 >= spread * Site.WAYS * 6,
-                level.getSkyDarken() >= 8);
+        Mood next = Mood.of(data.hurt, data.water, data.light, roomy(), night());
         if (before != next) {
             data.mood = next;
             changed();
             tellClients();
             Groves.tell("mood", listener -> listener.mood(this, before, next));
         }
+    }
+
+    /** Whether its crown has most of the room it would like. */
+    public boolean roomy() {
+        Dress now = dress();
+        if (now == null) {
+            return true;
+        }
+        int spread = now.species().shape().spread();
+        int free = 0;
+        for (byte room : data.site.room()) {
+            free += Math.min(room, spread);
+        }
+        return free * 10 >= spread * Site.WAYS * 6;
+    }
+
+    /** Whether it is dark enough to sleep. */
+    public boolean night() {
+        return level != null && level.getSkyDarken() >= 8;
     }
 
     /** A player broke one of its blocks, and nobody else dealt with it. */
@@ -624,6 +639,55 @@ public class HeartBlockEntity extends BlockEntity {
         if (wood) {
             hurt(6, Diary.Event.CUT);
         }
+    }
+
+    // What its face shows for a moment. Only a client reads it, and nothing of it is saved.
+
+    public static final int FEELS_HURT = 1;
+    public static final int FEELS_ALARM = 2;
+    public static final int FEELS_JOY = 3;
+    private int feeling;
+    private int feelings;
+    private long alarmed = Long.MIN_VALUE / 2;
+
+    /** Shows everybody near what it feels right now: one of {@link #FEELS_HURT}, {@link #FEELS_ALARM}, {@link #FEELS_JOY}. */
+    public void show(int what) {
+        if (level instanceof ServerLevel server && !isRemoved() && !lifted) {
+            server.blockEvent(worldPosition, getBlockState().getBlock(), what, 0);
+        }
+    }
+
+    /** The ticks since a neighbour's trouble last alarmed it. */
+    public long sinceAlarm() {
+        long since = level == null ? Long.MAX_VALUE : level.getGameTime() - alarmed;
+        return since < 0 ? Long.MAX_VALUE : since;
+    }
+
+    /** Shows alarm, unless it did so in the last {@code pause} ticks. */
+    void alarm(int pause) {
+        if (level != null && (level.getGameTime() - alarmed >= pause || level.getGameTime() < alarmed)) {
+            alarmed = level.getGameTime();
+            show(FEELS_ALARM);
+        }
+    }
+
+    @Override
+    public boolean triggerEvent(int what, int more) {
+        if (what < FEELS_HURT || what > FEELS_JOY) {
+            return super.triggerEvent(what, more);
+        }
+        feeling = what;
+        feelings++;
+        return true;
+    }
+
+    /** The last thing it felt, and {@link #feelings()} how often it has felt something. */
+    public int feeling() {
+        return feeling;
+    }
+
+    public int feelings() {
+        return feelings;
     }
 
     // Block entity.

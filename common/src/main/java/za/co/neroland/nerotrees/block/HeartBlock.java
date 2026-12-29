@@ -67,6 +67,12 @@ public class HeartBlock extends LivingBlock implements EntityBlock {
         return new HeartBlockEntity(pos, state);
     }
 
+    @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int what, int more) {
+        BlockEntity heart = level.getBlockEntity(pos);
+        return heart != null && heart.triggerEvent(what, more);
+    }
+
     /** A seed comes out of the ground at a touch. */
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {

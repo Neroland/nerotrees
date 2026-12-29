@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -112,10 +113,36 @@ public final class SpeedClientGameTest implements FabricClientGameTest {
 
     /** What a frame costs before the graphics card gets it, looking all round. */
     private static void frames(Minecraft minecraft) {
+        blank();
+        frames(minecraft, false);
+        frames(minecraft, true);
+    }
+
+    /** What this machine takes for 40,000 corners alone: compare the other numbers with it, as it differs a lot. */
+    private static void blank() {
+        long[] took = new long[FRAMES];
+        try (ByteBufferBuilder memory = new ByteBufferBuilder(1 << 24)) {
+            for (int i = -FRAMES; i < FRAMES; i++) {
+                BufferBuilder out = new BufferBuilder(memory,
+                        RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS).primitiveTopology(),
+                        DefaultVertexFormat.ENTITY);
+                long from = System.nanoTime();
+                for (int j = 0; j < 40_000; j++) {
+                    Vertices.put(out, j, i, 1, -1, 0.5F, 0.5F, 0, 0, 0, 1, 0);
+                }
+                took[Math.max(0, i)] = System.nanoTime() - from;
+                out.buildOrThrow().close();
+            }
+        }
+        report("client, 40000 corners of nothing", took);
+    }
+
+    private static void frames(Minecraft minecraft, boolean faces) {
         HeartRenderer renderer = new HeartRenderer();
         long[] took = new long[FRAMES];
         Vec3 camera = minecraft.gameRenderer.mainCamera().position();
         Matrix4f pose = new Matrix4f();
+        Matrix3f turn = new Matrix3f();
         int corners = 0;
         int trees = 0;
         try (ByteBufferBuilder memory = new ByteBufferBuilder(1 << 24)) {
@@ -125,12 +152,19 @@ public final class SpeedClientGameTest implements FabricClientGameTest {
                         RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS).primitiveTopology(),
                         DefaultVertexFormat.ENTITY);
                 long from = System.nanoTime();
+                ClientTrees.frame();
                 for (HeartBlockEntity heart : HeartBlockEntity.seen()) {
                     if (renderer.shouldRender(heart, camera)) {
                         ClientTree tree = ClientTrees.get(heart);
                         if (tree.frame(camera, i, 1, false, false)) {
+                            ClientTrees.want(tree.wants());
                             tree.write(pose, 0, 1, 0, out);
                             trees++;
+                            if (faces) {
+                                tree.canvas.clear();
+                                tree.face.draw(tree, i, tree.canvas);
+                                tree.canvas.each(pen -> pen.write(pose, turn, out));
+                            }
                         }
                     }
                 }
@@ -140,8 +174,8 @@ public final class SpeedClientGameTest implements FabricClientGameTest {
                 }
             }
         }
-        say("client: %d trees with %d corners in sight", trees, corners);
-        report("client, a frame", took);
+        say("client%s: %d trees with %d corners in sight", faces ? " with faces" : "", trees, corners);
+        report(faces ? "client, a frame with faces" : "client, a frame", took);
     }
 
     private static void report(String what, long[] took) {

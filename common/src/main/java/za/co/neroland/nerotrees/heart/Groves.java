@@ -94,6 +94,8 @@ public final class Groves {
     /** Common init. */
     public static void init() {
         listen(new Care());
+        listen(new Moods());
+        ticker(Moods::tick);
     }
 
     // For features.
