@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "nerotrees:root_path_slab",
+              "condition": {
+                "block": "nerotrees:root_path_slab",
+                "properties": {
+                  "type": "double"
+                },
+                "type": "minecraft:block_state_property"
+              },
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": 2
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "nerotrees:root_path_slab"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "nerotrees:blocks/root_path_slab"
+}

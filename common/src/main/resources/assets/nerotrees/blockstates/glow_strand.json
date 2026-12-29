@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "end=false,tone=0": {
+      "model": "nerotrees:block/glow_strand_0"
+    },
+    "end=false,tone=1": {
+      "model": "nerotrees:block/glow_strand_1"
+    },
+    "end=false,tone=2": {
+      "model": "nerotrees:block/glow_strand_2"
+    },
+    "end=false,tone=3": {
+      "model": "nerotrees:block/glow_strand_3"
+    },
+    "end=false,tone=4": {
+      "model": "nerotrees:block/glow_strand_4"
+    },
+    "end=true,tone=0": {
+      "model": "nerotrees:block/glow_strand_0_end"
+    },
+    "end=true,tone=1": {
+      "model": "nerotrees:block/glow_strand_1_end"
+    },
+    "end=true,tone=2": {
+      "model": "nerotrees:block/glow_strand_2_end"
+    },
+    "end=true,tone=3": {
+      "model": "nerotrees:block/glow_strand_3_end"
+    },
+    "end=true,tone=4": {
+      "model": "nerotrees:block/glow_strand_4_end"
+    }
+  }
+}

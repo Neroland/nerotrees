@@ -35,6 +35,10 @@ final class GrowthPass {
             this.looks = looks;
         }
 
+        int left() {
+            return Math.max(0, blocks);
+        }
+
         boolean spent() {
             return blocks <= 0 || looks <= 0;
         }

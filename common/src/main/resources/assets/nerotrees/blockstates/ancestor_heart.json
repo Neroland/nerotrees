@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "awake=true": {
+      "model": "nerotrees:block/ancestor_heart"
+    },
+    "awake=false": {
+      "model": "nerotrees:block/ancestor_heart_asleep"
+    }
+  }
+}

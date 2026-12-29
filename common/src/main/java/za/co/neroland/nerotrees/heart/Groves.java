@@ -87,6 +87,8 @@ public final class Groves {
     private static final List<BreakRule> RULES = new CopyOnWriteArrayList<>();
     private static int busy;
     private static long lastTook;
+    private static int lent;
+    private static int spare;
 
     private Groves() {
     }
@@ -366,7 +368,9 @@ public final class Groves {
     /** Each loader calls this at the end of every server tick. */
     public static void tick(MinecraftServer server) {
         long start = System.nanoTime();
-        GrowthPass.Budget budget = new GrowthPass.Budget(NeroTreesConfig.growthBlocksPerTick(), LOOKS);
+        int share = Math.min(lent, NeroTreesConfig.growthBlocksPerTick());
+        lent = 0;
+        GrowthPass.Budget budget = new GrowthPass.Budget(NeroTreesConfig.growthBlocksPerTick() - share, LOOKS);
         for (ServerLevel level : server.getAllLevels()) {
             Grove grove = GROVES.get(level);
             if (grove != null) {
@@ -377,6 +381,7 @@ public final class Groves {
                 }
             }
         }
+        spare = budget.left() + share;
         lastTook = System.nanoTime() - start;
         for (Consumer<MinecraftServer> ticker : TICKERS) {
             try {
@@ -385,6 +390,18 @@ public final class Groves {
                 failed(e, "ticker");
             }
         }
+    }
+
+    /**
+     * For a {@link #ticker} that changes many blocks: how many the trees have left of this tick's share.
+     *
+     * @param next how many of the next tick's blocks the trees shall leave over in any case
+     */
+    public static int spare(int next) {
+        int out = spare;
+        spare = 0;
+        lent = Math.max(lent, next);
+        return out;
     }
 
     /** How many nanoseconds the trees took in the last tick, without the work of other features. */
@@ -449,6 +466,7 @@ public final class Groves {
         }
         GROVES.clear();
         busy = 0;
+        lent = 0;
         TreeTouch.forget();
         SpeciesCatalog.forget();
     }

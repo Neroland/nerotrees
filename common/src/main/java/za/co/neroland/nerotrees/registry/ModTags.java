@@ -19,6 +19,13 @@ public final class ModTags {
     /** Every block of every living tree. */
     public static final TagKey<Block> LIVING = block("living");
 
+    /** What the roots of an opening Ancestor go through: natural ground of every kind, deep down too. */
+    public static final TagKey<Block> ANCESTOR_PASSES = block("ancestor_passes");
+    /** Ores and other finds: they stay in the walls of an Ancestor, and are only taken where a room is. */
+    public static final TagKey<Block> ANCESTOR_KEEPS = block("ancestor_keeps");
+    /** What an Ancestor is made of. */
+    public static final TagKey<Block> ANCESTOR = block("ancestor");
+
     private ModTags() {
     }
 

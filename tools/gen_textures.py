@@ -741,6 +741,10 @@ from texture_sets import register  # noqa: E402
 
 register(sys.modules[__name__])
 
+from texture_ancestor import register as register_ancestor  # noqa: E402
+
+register_ancestor(sys.modules[__name__])
+
 
 # ---- writing --------------------------------------------------------------------------------------------------
 

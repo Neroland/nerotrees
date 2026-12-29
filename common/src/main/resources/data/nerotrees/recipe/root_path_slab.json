@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "nerotrees:root_path"
+  },
+  "result": {
+    "id": "nerotrees:root_path_slab",
+    "count": 6
+  }
+}

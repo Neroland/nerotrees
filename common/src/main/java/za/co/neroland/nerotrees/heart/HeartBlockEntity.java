@@ -168,7 +168,7 @@ public class HeartBlockEntity extends BlockEntity {
     /** What a seed of this tree inherits. */
     public SeedTraits traits() {
         boolean cross = !data.leaves.equals(data.species) || !data.gift.equals(data.species);
-        boolean same = data.shown == 0 && Tags.number(data.more, "same", 0) != 0 || data.stage == Stage.ANCESTOR;
+        boolean same = data.shown == 0 && Tags.number(data.more, "same", 0) != 0;
         return new SeedTraits(same ? Optional.of(data.seed) : Optional.empty(),
                 cross ? Optional.of(data.leaves) : Optional.empty(),
                 cross ? Optional.of(data.gift) : Optional.empty());
@@ -403,6 +403,10 @@ public class HeartBlockEntity extends BlockEntity {
     /** Starts to bring its blocks in line with its data, unless they are or it already does. */
     void grow() {
         if (pass != null || lifted || !(level instanceof ServerLevel) || !Groves.roomForMore()) {
+            return;
+        }
+        if (!data.stage.alive() && data.shown >= data.growth) {
+            // An Ancestor grows nothing back.
             return;
         }
         Dress to = dress();

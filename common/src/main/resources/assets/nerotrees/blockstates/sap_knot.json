@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=true": {
+      "model": "nerotrees:block/sap_knot"
+    },
+    "full=false": {
+      "model": "nerotrees:block/sap_knot_empty"
+    }
+  }
+}

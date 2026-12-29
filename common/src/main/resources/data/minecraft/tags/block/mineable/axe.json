@@ -1,6 +1,18 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:silver_bark",
+    "nerotrees:silver_wood",
+    "nerotrees:root_wood",
+    "nerotrees:root_rib",
+    "nerotrees:root_path",
+    "nerotrees:root_path_slab",
+    "nerotrees:cracked_wood",
+    "nerotrees:charred_wood",
+    "nerotrees:sap_vein",
+    "nerotrees:scar_vein",
+    "nerotrees:sap_door",
+    "nerotrees:sap_knot",
     "nerotrees:heartoak_log",
     "nerotrees:heartoak_wood",
     "nerotrees:veinroot_log",

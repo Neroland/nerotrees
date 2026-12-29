@@ -16,15 +16,22 @@ import za.co.neroland.nerotrees.registry.ModDataComponents;
  * @param seed   the body and face of the tree it comes from, for the seed of an Ancestor
  * @param leaves the species whose leaves it grows
  * @param gift   the species whose gift it bears
+ * @param species the species it grows into, for the seed of an Ancestor, which is one item for all of them
  */
-public record SeedTraits(Optional<Long> seed, Optional<Identifier> leaves, Optional<Identifier> gift) {
+public record SeedTraits(Optional<Long> seed, Optional<Identifier> leaves, Optional<Identifier> gift,
+        Optional<Identifier> species) {
 
     public static final SeedTraits PLAIN = new SeedTraits(Optional.empty(), Optional.empty(), Optional.empty());
 
     public static final Codec<SeedTraits> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("seed").forGetter(SeedTraits::seed),
             Identifier.CODEC.optionalFieldOf("leaves").forGetter(SeedTraits::leaves),
-            Identifier.CODEC.optionalFieldOf("gift").forGetter(SeedTraits::gift)).apply(i, SeedTraits::new));
+            Identifier.CODEC.optionalFieldOf("gift").forGetter(SeedTraits::gift),
+            Identifier.CODEC.optionalFieldOf("species").forGetter(SeedTraits::species)).apply(i, SeedTraits::new));
+
+    public SeedTraits(Optional<Long> seed, Optional<Identifier> leaves, Optional<Identifier> gift) {
+        this(seed, leaves, gift, Optional.empty());
+    }
 
     public static SeedTraits of(ItemStack stack) {
         return ModDataComponents.traits(stack);
