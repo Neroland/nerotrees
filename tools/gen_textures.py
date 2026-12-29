@@ -752,6 +752,10 @@ from texture_wild import register as register_wild  # noqa: E402
 
 register_wild(sys.modules[__name__])
 
+from texture_ties import register as register_ties  # noqa: E402
+
+register_ties(sys.modules[__name__])
+
 
 # ---- writing --------------------------------------------------------------------------------------------------
 

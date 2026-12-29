@@ -1,7 +1,24 @@
 {
   "replace": false,
   "values": [
-    "#c:glass_blocks",
-    "#c:glass_panes"
+    "minecraft:glass",
+    "minecraft:glass_pane",
+    "minecraft:tinted_glass",
+    {
+      "id": "#c:glass_blocks",
+      "required": false
+    },
+    {
+      "id": "#c:glass_panes",
+      "required": false
+    },
+    {
+      "id": "#forge:glass",
+      "required": false
+    },
+    {
+      "id": "#forge:glass_panes",
+      "required": false
+    }
   ]
 }

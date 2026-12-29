@@ -23,6 +23,9 @@ Rules of the tree code:
   from `tools/species.py`. The server sends its species to its clients.
 - **Features hook in through `heart/HeartListener`** (`Groves.listen`), `Groves.ticker` and `client/TreeLayer`
   (`ClientTrees.layer`); they never reach into the growth code. State of a feature goes into `TreeData.more` under its own key.
+- **Ties to other mods are data first** (`tools/content/ties.py`: tags, dishes, contracts, prices, stories). `OptionalDataTest` fails
+  on an entry that is neither ours, Core's nor Minecraft's and is not `"required": false`; `TieTests` runs with and without the
+  other mods (put their jars into the `mods` folder of the GameTest run).
 - **Enum orders are saved and sent.** `Stage`, `Mood` and `Diary.Event` are append only.
 
 ## Repository layout
@@ -54,6 +57,7 @@ Common packages so far:
 | `species` | `Species`, `SpeciesParser`, `SpeciesCatalog` (loaded from data packs, synced to clients), `TreeBlocks` (a species' block states) |
 | `heart` | `HeartBlockEntity`, `TreeData`, `Diary`, `Mood`, `Growth` (pure sums), `SiteScan` (water, walls, other trees), `GrowthPass` (puts blocks right a few at a time), `Groves` (every loaded tree; look up, place, clear, kill), `HeartListener`, `Dress` (which block belongs where), `Care` (bone meal and water) |
 | `block`, `item` | Logs, leaves with a tone, strands, the Heart; seeds |
+| `compat` | `Siblings` (what trees ask of Nerospace, NeroTech and NeroSecurity; off for the session after one failure), one `*Bridge` for each, the only class that names its types, `LeafFinishes` (Core's palette), and small stand-ins for vanilla helpers |
 | `command` | `/nerotrees grow`, `plant`, `info` (operators) |
 | `client` | Client only: `TreeClient` (start, tick, `/nerotrees-client`), `ClientTrees` (the nearest 24, timing), `ClientTree`, `HeartRenderer`, `TreeLayer` and `Canvas` (for features that draw on a tree), `TreeSettings` (`config/nerotrees-client.properties`, never sent); `client.mesh` (`SwayMesh`, `Sway`; pure), `client.compat` (render-state shims below 1.21.9) |
 | `registry` | `ModBlocks`, `ModItems`, `ModBlockEntities`, one holder a family in `registry/content/`, `ModCreativeTab` (id `nerotrees`, title `itemGroup.nerotrees`, through Core's `RegistrationProvider`) |

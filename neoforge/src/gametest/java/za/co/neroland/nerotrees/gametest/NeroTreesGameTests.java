@@ -45,6 +45,9 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("a_stone_keeps_strangers_out", () -> GroveTests::aStoneKeepsStrangersOut);
         FUNCTIONS.register("roots_touch", () -> GroveTests::rootsTouch);
         FUNCTIONS.register("leaves_give", () -> GroveTests::leavesGive);
+        FUNCTIONS.register("an_elder_helps_a_field", () -> TieTests::anElderHelpsAField);
+        FUNCTIONS.register("a_palm_gives_its_heat", () -> TieTests::aPalmGivesItsHeat);
+        FUNCTIONS.register("siblings_know_the_trees", () -> TieTests::siblingsKnowTheTrees);
     }
 
     public NeroTreesGameTests(IEventBus modEventBus) {

@@ -1,0 +1,256 @@
+{
+  "commodities": [
+    {
+      "item": "nerotrees:applebread",
+      "reference_price": 4,
+      "npc_daily_demand": 64,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:honeycomb_pod",
+      "reference_price": 5,
+      "npc_daily_demand": 48,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:sun_melon",
+      "reference_price": 4,
+      "npc_daily_demand": 48,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:night_plum",
+      "reference_price": 4,
+      "npc_daily_demand": 48,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:moon_cheese",
+      "reference_price": 9,
+      "npc_daily_demand": 32,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:lantern_bud",
+      "reference_price": 3,
+      "npc_daily_demand": 64,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:amber_bead",
+      "reference_price": 8,
+      "npc_daily_demand": 32,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:burr",
+      "reference_price": 3,
+      "npc_daily_demand": 64,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:thorn",
+      "reference_price": 3,
+      "npc_daily_demand": 64,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:air_pod",
+      "reference_price": 5,
+      "npc_daily_demand": 48,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:ember_nut",
+      "reference_price": 5,
+      "npc_daily_demand": 64,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:frost_cone",
+      "reference_price": 4,
+      "npc_daily_demand": 48,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:void_fruit",
+      "reference_price": 10,
+      "npc_daily_demand": 24,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:crystal_chime",
+      "reference_price": 9,
+      "npc_daily_demand": 24,
+      "class": "farmable",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:heartoak_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:veinroot_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:larder_tree_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:lantern_willow_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:strider_elm_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:hollowheart_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:thornguard_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:airbloom_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:emberpalm_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:frostspire_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:voidbloom_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:chimewood_seed",
+      "reference_price": 40,
+      "npc_daily_demand": 4,
+      "class": "rare",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:grove_platter",
+      "reference_price": 26,
+      "npc_daily_demand": 16,
+      "class": "crafted",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    },
+    {
+      "item": "nerotrees:plum_tart",
+      "reference_price": 14,
+      "npc_daily_demand": 24,
+      "class": "crafted",
+      "house": "growers",
+      "sector": "farming",
+      "required": false
+    }
+  ]
+}

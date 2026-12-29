@@ -30,6 +30,8 @@ from:
 |----------|----------|
 | `config.ConfigSchema` / `ConfigManager` / `ConfigValue` | `config/nerotrees.properties` |
 | `registry.RegistrationProvider` | Cross-loader registration of the creative tab |
+| `platform.EnergyLookup` | An Emberpalm fills the machines beside it |
+| `palette.PaletteRegistry` | The colours of the leaves |
 | `telemetry.RegistrationKnockOn` | Leaves out crash reports that another mod's failed registration started |
 
 NeroTrees adds nothing to Core's creative tab and nothing to Core's network channel: its payloads go on its own

@@ -12,19 +12,20 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 
+import za.co.neroland.nerotrees.registry.ModTags;
 import za.co.neroland.nerotrees.registry.content.GiftContent;
 
-/** The plain care every tree takes from a player's hand: bone meal, a bucket of water and a sun melon. */
+/** The plain care every tree takes from a player's hand: bone meal and other fertilisers, a bucket of water and a sun melon. */
 final class Care implements HeartListener {
 
-    /** How many days one bone meal makes up for. */
+    /** How many days one helping makes up for. */
     private static final float MEAL = 0.25F;
     /** How much water is in a sun melon, out of 100. */
     private static final float MELON = 50;
 
     @Override
     public boolean wants(ItemStack stack) {
-        return stack.is(Items.BONE_MEAL) || stack.is(Items.WATER_BUCKET) || melon(stack);
+        return stack.is(ModTags.FERTILISER) || stack.is(Items.WATER_BUCKET) || melon(stack);
     }
 
     private static boolean melon(ItemStack stack) {
@@ -34,7 +35,7 @@ final class Care implements HeartListener {
     @Override
     public InteractionResult use(HeartBlockEntity tree, BlockPos pos, BlockState state, ServerPlayer player,
             InteractionHand hand, ItemStack stack) {
-        if (stack.is(Items.BONE_MEAL) && tree.feed(MEAL)) {
+        if (stack.is(ModTags.FERTILISER) && tree.feed(MEAL)) {
             if (!player.hasInfiniteMaterials()) {
                 stack.shrink(1);
             }

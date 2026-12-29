@@ -29,3 +29,7 @@ They are kept in `config/nerotrees-client.properties` and never sent to a server
 | `growthSpeedPercent` | `100` | How fast living trees grow |
 | `growthBlocksPerTick` | `40` | The most blocks all living trees together change in one tick; lower it on a slow server |
 | `catchUpDays` | `7` | How many days a tree makes up for when its part of the world was not loaded |
+| `elderCropBoostPercent` | `50` | How much faster crops near an elder grow, 0 to 300. 0 turns it off |
+| `emberpalmEnergyPerTick` | `8` | Energy an Emberpalm by a fire gives a tick; an elder gives twice as much. 0 turns it off |
+| `airbloomScrubs` | `3` | With NeroTech: how much pollution an Airbloom takes away each time. 0 turns it off |
+| `airbloomTerraforms` | `true` | With Nerospace: whether an Airbloom changes the ground of an airless world |

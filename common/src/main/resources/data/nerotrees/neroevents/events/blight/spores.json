@@ -1,0 +1,39 @@
+{
+  "type": "neroevents:meteor_shower",
+  "category": "hazard",
+  "severity": "HAZARD",
+  "display": {
+    "title": "event.nerotrees.blight.spores.title",
+    "what_to_do": "event.nerotrees.blight.spores.what_to_do",
+    "announce": "event.nerotrees.blight.spores.announce"
+  },
+  "weight": 0,
+  "cooldown_ticks": 0,
+  "announce_ticks": 400,
+  "duration_ticks": 9600,
+  "location_public": true,
+  "bounds": {
+    "kind": "radius",
+    "radius": 96
+  },
+  "payload": {
+    "meteor_count": 14,
+    "soft_landing_only": true,
+    "fall_blocks_per_tick": 0.8,
+    "pocket_loot_table": "nerotrees:events/spores"
+  },
+  "rewards": {
+    "budget": 200,
+    "lines": [
+      {
+        "kind": "currency",
+        "amount": 100
+      },
+      {
+        "kind": "xp",
+        "amount": 100
+      }
+    ]
+  },
+  "destructive": true
+}

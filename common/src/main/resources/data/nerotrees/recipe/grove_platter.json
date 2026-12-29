@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nerotrees:applebread",
+    "nerotrees:moon_cheese",
+    "nerotrees:honeycomb_pod"
+  ],
+  "result": {
+    "id": "nerotrees:grove_platter",
+    "count": 1
+  }
+}

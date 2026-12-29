@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "nerotrees:heartoak_seed",
+    "nerotrees:veinroot_seed",
+    "nerotrees:hollowheart_seed",
+    "nerotrees:ancestor_seed"
+  ]
+}

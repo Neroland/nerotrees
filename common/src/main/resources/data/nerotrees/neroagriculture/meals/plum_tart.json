@@ -1,0 +1,19 @@
+{
+  "result": "nerotrees:plum_tart",
+  "serves": 3,
+  "time": 240,
+  "ingredients": [
+    {
+      "item": "nerotrees:night_plum",
+      "count": 2
+    },
+    {
+      "item": "minecraft:wheat",
+      "count": 2
+    },
+    {
+      "item": "minecraft:egg",
+      "count": 1
+    }
+  ]
+}

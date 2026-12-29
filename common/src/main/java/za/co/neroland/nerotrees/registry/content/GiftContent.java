@@ -35,7 +35,7 @@ import za.co.neroland.nerotrees.item.TreeBlockItem;
 import za.co.neroland.nerotrees.ore.VeinRootBlock;
 import za.co.neroland.nerotrees.registry.ModRegistries;
 
-/** What trees bear and what belongs to it. The same names as in {@code tools/content/food.py}. */
+/** What trees bear and what belongs to it. The same names as in {@code tools/content/food.py} and {@code ties.py}. */
 public final class GiftContent {
 
     /** A Larder Tree that stands on Luna is one of these. No seed gives it. */
@@ -75,6 +75,8 @@ public final class GiftContent {
         item("frost_cone", p -> p);
         item("void_fruit", p -> GiftItem.food(p, 2, 0.4F, MobEffects.SLOW_FALLING, 30));
         item("crystal_chime", p -> p);
+        item("grove_platter", p -> GiftItem.food(p, 11, 0.7F));
+        item("plum_tart", p -> GiftItem.food(p, 7, 0.6F, MobEffects.NIGHT_VISION, 60));
     }
 
     public static final RegistryEntry<BlockEntityType<GeodePodBlockEntity>> GEODE_POD =

@@ -1,0 +1,39 @@
+{
+  "type": "neroevents:supply_drop",
+  "category": "reward",
+  "severity": "REWARD",
+  "display": {
+    "title": "event.nerotrees.blight.cure.title",
+    "what_to_do": "event.nerotrees.blight.cure.what_to_do",
+    "announce": "event.nerotrees.blight.cure.announce"
+  },
+  "weight": 0,
+  "cooldown_ticks": 0,
+  "announce_ticks": 400,
+  "duration_ticks": 12000,
+  "location_public": true,
+  "bounds": {
+    "kind": "radius",
+    "radius": 48
+  },
+  "payload": {
+    "tier": 2,
+    "pod_drop_height": 80,
+    "loot_table": "nerotrees:events/cure",
+    "loot_rolls": 3,
+    "pod_loot_budget": 250
+  },
+  "rewards": {
+    "budget": 250,
+    "lines": [
+      {
+        "kind": "currency",
+        "amount": 100
+      },
+      {
+        "kind": "xp",
+        "amount": 150
+      }
+    ]
+  }
+}

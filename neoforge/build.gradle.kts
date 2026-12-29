@@ -7,6 +7,13 @@ plugins {
     id("za.co.neroland.neoforge")
 }
 
+// Nerospace, NeroTech and NeroSecurity, compileOnly against their public classes (compat/*Bridge); never shipped or required.
+dependencies {
+    for (sibling in listOf("nerospace", "nerotech", "nerosecurity")) {
+        nerolandNode.siblingCompileOnly(sibling, rootProject.property("${sibling}_version").toString())
+    }
+}
+
 // The shared unit tests also read fixtures from common/src/test/resources.
 sourceSets.test.get().resources.srcDir("${rootProject.projectDir}/common/src/test/resources")
 

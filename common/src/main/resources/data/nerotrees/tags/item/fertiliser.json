@@ -5,6 +5,10 @@
     {
       "id": "#c:fertilizers",
       "required": false
+    },
+    {
+      "id": "#neroagriculture:fertilisers",
+      "required": false
     }
   ]
 }
