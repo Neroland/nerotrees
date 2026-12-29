@@ -7,29 +7,46 @@ import it.unimi.dsi.fastutil.ints.Int2IntLinkedOpenHashMap;
 
 /**
  * Grows every tree, in the world and while a world is generated: gives a {@link Body} at an age its {@link Plan}. Pure
- * Java and the same everywhere. An older plan of the same body holds nearly all wood of a younger one, so a tree that
- * grows adds blocks and seldom takes any away.
+ * Java and the same everywhere, so all curves come from {@link StrictMath}. An older plan of the same body looks like a
+ * larger one of the same tree, so a tree that grows seldom takes away what it does not put back close by.
  */
 public final class Grower {
 
     private static final double GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    private static final double TURN = Math.PI * 2;
     /** Only the outside of a cloud of leaves is there; nobody sees the rest. */
     private static final float SKIN = 1.9F;
+    /** The most limbs, legs and roots may stick out: a little less than the leaves. */
+    private static final float WOOD_REACH = Shape.WIDEST - 1.5F;
 
     private final Body body;
     private final Shape shape;
     private final float grown;
     private final float high;
     private final long seed;
+    private final int way;
     private final Int2IntLinkedOpenHashMap wood = new Int2IntLinkedOpenHashMap();
     private final Int2IntLinkedOpenHashMap leaves = new Int2IntLinkedOpenHashMap();
     private final Int2IntLinkedOpenHashMap strands = new Int2IntLinkedOpenHashMap();
     private final List<Plan.Tip> tips = new ArrayList<>();
+    private final List<Cloud> clouds = new ArrayList<>();
+    private double[] ways = new double[0];
+
+    /** A cloud of leaves: {@code over} and {@code under} are how high it is above and below its middle, for each block of {@code r}. */
+    private record Cloud(float x, float y, float z, float r, float over, float under, int limb, int graft) {
+
+        /** 0 in the middle, 1 at the edge. */
+        float at(float px, float py, float pz) {
+            float dy = (py - y) / (py > y ? over : under);
+            return (float) Math.sqrt((px - x) * (px - x) + dy * dy + (pz - z) * (pz - z)) / r;
+        }
+    }
 
     private Grower(Body body, int growth) {
         this.body = body;
         this.shape = body.shape();
         this.seed = body.seed();
+        this.way = Cells.hash(seed, 7, 7, 7) & 3;
         this.grown = Math.max(0, Math.min(1, growth / (float) Stage.GROWN));
         this.high = Math.max(1, shape.height() * body.site().stunt() * (0.1F + 0.9F * grown));
     }
@@ -44,14 +61,20 @@ public final class Grower {
             if (growth < 60) {
                 stalk();
             } else {
+                aim();
                 trunk();
                 roots();
                 switch (shape.habit()) {
-                    case ROUND, TORCH, WEEPING, HOLLOW -> limbs();
+                    case ROUND, WEEPING, HOLLOW -> limbs();
+                    case TORCH -> torch();
                     case SPIRE -> spire();
                     case PALM -> palm();
                     case PLATES -> plates();
                     case INVERTED -> inverted();
+                }
+                clouds();
+                if (shape.habit() == Habit.WEEPING) {
+                    curtains();
                 }
             }
         }
@@ -61,16 +84,82 @@ public final class Grower {
         leaves.int2IntEntrySet().forEach(e -> all.putIfAbsent(e.getIntKey(), e.getIntValue()));
         strands.int2IntEntrySet().forEach(e -> all.putIfAbsent(e.getIntKey(), e.getIntValue()));
         all.trim();
-        float eyes = Math.min(high * 0.3F, 3 + shape.trunk() * 1.4F);
-        Plan.Face face = new Plan.Face(lineX(eyes), eyes, lineZ(eyes), radius(eyes), Cells.hash(seed, 7, 7, 7) & 3);
-        return new Plan(all, tips, face);
+        float eyes = eyes();
+        return new Plan(all, tips, new Plan.Face(lineX(eyes), eyes, lineZ(eyes), radius(eyes), way));
+    }
+
+    /** How high the eyes of an elder are. */
+    private float eyes() {
+        return switch (shape.habit()) {
+            // Above its legs, and above the bell of an upside-down tree.
+            case PLATES -> high * 0.36F;
+            case INVERTED -> high * 0.52F;
+            default -> Math.min(high * 0.3F, 3 + shape.trunk());
+        };
+    }
+
+    // ---- small helpers -----------------------------------------------------------------------------------------
+
+    private static float sin(double a) {
+        return (float) StrictMath.sin(a);
+    }
+
+    private static float cos(double a) {
+        return (float) StrictMath.cos(a);
+    }
+
+    private static float clamp(float v) {
+        return Math.max(0, Math.min(1, v));
+    }
+
+    private static float mix(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+
+    /** From 0 to 1 without a corner at either end. */
+    private static float smooth(float t) {
+        float c = clamp(t);
+        return c * c * (3 - 2 * c);
+    }
+
+    /** A value from 0 to 1 that changes slowly from block to block: the lumps of a crown and the patches of its shades. */
+    private float soft(float x, float y, float z, float size, int which) {
+        float fx = x / size;
+        float fy = y / size;
+        float fz = z / size;
+        int ix = (int) Math.floor(fx);
+        int iy = (int) Math.floor(fy);
+        int iz = (int) Math.floor(fz);
+        float tx = smooth(fx - ix);
+        float ty = smooth(fy - iy);
+        float tz = smooth(fz - iz);
+        float sum = 0;
+        for (int i = 0; i < 8; i++) {
+            float part = ((i & 1) == 0 ? 1 - tx : tx) * ((i & 2) == 0 ? 1 - ty : ty) * ((i & 4) == 0 ? 1 - tz : tz);
+            if (part > 0) {
+                sum += part * Cells.chance(seed + which, ix + (i & 1), iy + (i >> 1 & 1), iz + (i >> 2));
+            }
+        }
+        return sum;
+    }
+
+    /** How far from the trunk the middle of something this wide may be, at most {@code far}. */
+    private float room(double angle, float far, float size) {
+        return Math.max(1, Math.min(far, Math.min(body.site().reach(angle), Shape.WIDEST + 0.4F) - size));
+    }
+
+    /** The angle between a direction and the way the face looks, 0 to pi. */
+    private double fromFace(double angle) {
+        double off = StrictMath.abs(angle - way * Math.PI / 2) % TURN;
+        return off > Math.PI ? TURN - off : off;
     }
 
     // ---- the trunk ---------------------------------------------------------------------------------------------
 
     private void stalk() {
         put(wood, 0, 1, 0, Part.WOOD, Voxel.AXIS_Y, 0, 0, 0);
-        cloud(0, 2, 0, 1.2F, 1, 0, 0);
+        clouds.add(new Cloud(0, 2, 0, 1.2F, 1, 1, 0, 0));
+        clouds();
     }
 
     private float lineX(float y) {
@@ -83,149 +172,254 @@ public final class Grower {
 
     /** The bends of the trunk: none at the foot, so that the Heart is always inside. Measured on the full height. */
     private float curve(float y, int which) {
-        float t = y / shape.height();
+        float t = Math.max(0, y) / shape.height();
         float turn = Cells.chance(seed, which, 1, 0) * 6.28F;
-        float wide = shape.bend() * (1.2F + shape.height() * 0.07F);
-        return (float) (Math.sin(t * 5 + turn) - Math.sin(turn)) * wide * Math.min(1, t * 2.5F);
+        float wide = shape.bend() * (0.9F + shape.height() * 0.06F);
+        return (sin(t * 4.2 + turn) - sin(turn)) * wide * smooth(t * 2);
     }
 
     private float radius(float y) {
-        float t = Math.min(1, y / high);
-        float foot = shape.trunk() * (0.25F + 0.75F * grown);
-        float taper = shape.habit() == Habit.PALM ? 1 - 0.35F * t : 1 - 0.8F * t;
-        float flare = Math.max(0, 1 - y / (1.2F + shape.trunk())) * shape.trunk() * 0.55F * grown;
-        return Math.max(0.5F, foot * taper + flare);
+        float t = clamp(y / high);
+        float full = shape.trunk() * (0.2F + 0.8F * grown);
+        float r = switch (shape.habit()) {
+            case PALM -> full * (1 - 0.4F * smooth(t * 1.6F));
+            // As thick at the top as others are at the foot: that is where its roots are.
+            case INVERTED -> full * (0.8F + 0.55F * smooth((t - 0.6F) * 3));
+            case HOLLOW -> full * (1 - 0.18F * smooth(t * 2.2F) - 0.65F * smooth((t - 0.55F) * 2.4F));
+            case PLATES -> full * (1 - 0.6F * smooth((t - 0.5F) * 2));
+            default -> full * (1 - 0.3F * smooth((t - 0.2F) * 3) - 0.45F * smooth((t - 0.5F) * 2));
+        };
+        return Math.max(0.5F, r);
     }
 
     private void trunk() {
+        boolean legs = walks();
+        float hip = hip();
         for (int y = 0; y <= Math.round(high); y++) {
-            disc(lineX(y), y, lineZ(y), radius(y), Part.LOG, 0);
+            float r = radius(y);
+            if (legs && y < hip) {
+                // Between the legs only the stem that holds the Heart goes down.
+                r = y > hip - 2 ? r * 0.75F : Math.min(r, 0.95F);
+            }
+            disc(lineX(y), y, lineZ(y), r, legs && y < hip ? 0 : flare(y));
             if (y > 0) {
                 step(lineX(y - 1), y - 1, lineZ(y - 1), lineX(y), y, lineZ(y), 0);
             }
         }
-    }
-
-    private void disc(float cx, int y, float cz, float r, Part part, int limb) {
-        int reach = (int) Math.ceil(r);
-        int mx = Math.round(cx);
-        int mz = Math.round(cz);
-        put(wood, mx, y, mz, part, Voxel.AXIS_Y, 0, 0, limb);
-        if (r <= 0.6F) {
-            return;
-        }
-        for (int x = mx - reach; x <= mx + reach; x++) {
-            for (int z = mz - reach; z <= mz + reach; z++) {
-                float rough = 0.25F * Cells.chance(seed, x, 77, z);
-                if ((x - cx) * (x - cx) + (z - cz) * (z - cz) <= (r - rough) * (r - rough)) {
-                    put(wood, x, y, z, part, Voxel.AXIS_Y, 0, 0, limb);
+        // Into the ground, so that it still stands where the ground falls away.
+        for (int y = -1; y >= -2 && grown > 0.25F; y--) {
+            int r = Math.round(radius(0) * (y == -1 ? 0.9F : 0.5F));
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    if (x * x + z * z <= r * r + 1) {
+                        put(wood, x, y, z, Part.ROOT, Voxel.AXIS_Y, 0, 0, 0);
+                    }
                 }
             }
         }
     }
 
+    /** How far the foot swells out towards its roots at this height. */
+    private float flare(float y) {
+        float up = clamp(1 - y / (1.5F + shape.trunk() * 1.1F));
+        return up * up * (0.6F + shape.trunk() * 0.5F) * grown;
+    }
+
+    /** One slice of the trunk; it swells only towards its roots, so its foot has folds. */
+    private void disc(float cx, int y, float cz, float r, float flare) {
+        int mx = Math.round(cx);
+        int mz = Math.round(cz);
+        put(wood, mx, y, mz, Part.LOG, Voxel.AXIS_Y, 0, 0, 0);
+        int reach = (int) Math.ceil(r + flare);
+        if (r <= 0.6F) {
+            return;
+        }
+        for (int x = mx - reach; x <= mx + reach; x++) {
+            for (int z = mz - reach; z <= mz + reach; z++) {
+                float d = (float) Math.sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                float edge = r - 0.35F * soft(x, y * 0.4F, z, 2.5F, 77);
+                if (flare > 0 && d > edge) {
+                    edge += flare * fold(StrictMath.atan2(x - cx, cz - z));
+                }
+                if (d <= edge) {
+                    put(wood, x, y, z, Part.LOG, Voxel.AXIS_Y, 0, 0, 0);
+                }
+            }
+        }
+    }
+
+    /** 1 in the direction of a root, less beside it. */
+    private float fold(double angle) {
+        float most = 0;
+        for (double root : ways) {
+            most = Math.max(most, cos(angle - root));
+        }
+        return smooth((most - 0.55F) * 2.4F);
+    }
+
     // ---- roots ------------------------------------------------------------------------------------------------
 
+    /** Where the legs of a walker leave the trunk. */
+    private float hip() {
+        return high * 0.24F;
+    }
+
+    private boolean walks() {
+        return shape.habit() == Habit.PLATES && grown > 0.3F;
+    }
+
+    /** Which way the roots go; the foot of the trunk swells towards them. */
+    private void aim() {
+        if (walks()) {
+            return;
+        }
+        ways = new double[Math.round(shape.roots() * clamp(0.25F + grown * 0.85F))];
+        double first = Cells.chance(seed, 1, 2, 9) * TURN;
+        for (int i = 0; i < ways.length; i++) {
+            ways[i] = first + (i + (Cells.chance(seed, i, 2, 9) - 0.5) * 0.6) * TURN / ways.length;
+        }
+    }
+
     private void roots() {
-        int count = Math.round(shape.roots() * Math.min(1, grown * 1.4F));
-        for (int i = 0; i < count; i++) {
-            double angle = GOLDEN * i + Cells.chance(seed, i, 2, 9) * 0.8;
-            float far = (2 + shape.trunk() * 1.8F) * grown * (0.7F + 0.6F * Cells.chance(seed, i, 3, 9)) + shape.trunk();
+        if (walks()) {
+            legs();
+            return;
+        }
+        for (int i = 0; i < ways.length; i++) {
+            double angle = ways[i];
+            float r = radius(0);
+            float far = r + 1 + (2.2F + shape.trunk() * 1.5F) * grown * (0.7F + 0.75F * Cells.chance(seed, i, 3, 9));
             int water = body.site().water();
             if (water >= 0) {
-                double off = Math.cos(angle - water * Math.PI / 4);
-                far *= (float) (1 + 0.6 * Math.max(0, off));
+                far *= 1 + 0.6F * Math.max(0, cos(angle - water * Math.PI / 4));
             }
-            float top = Math.min(2, shape.trunk() * 0.8F) * grown;
-            limb(0, top, 0, (float) Math.sin(angle) * far, -1.5F - 2.5F * grown, (float) -Math.cos(angle) * far, 0,
-                    true, 0);
+            root(i, angle, Math.min(far, WOOD_REACH), (1 + shape.trunk() * 0.75F) * grown, r);
         }
     }
 
-    // ---- limbs ------------------------------------------------------------------------------------------------
-
-    /** Which graft a limb is, 0 for none: every graft takes one of the lowest limbs, the first ones to be there. */
-    private int graft(int limb) {
-        return limb >= 1 && limb <= body.grafts().size() ? limb : 0;
+    /**
+     * A root as an arm on the ground: it leaves the trunk high, falls quickly, then winds out over the ground, thinner and
+     * thinner, forks once and dives.
+     */
+    private void root(int i, double angle, float far, float top, float from) {
+        float bow = (Cells.chance(seed, i, 12, 9) - 0.5F) * (0.6F + shape.bend());
+        float px = 0;
+        float py = top;
+        float pz = 0;
+        int steps = Math.max(2, Math.round(far * 1.5F));
+        for (int k = 1; k <= steps; k++) {
+            float t = k / (float) steps;
+            double a = angle + bow * t * t + 0.16 * sin(t * 7 + i) * t;
+            float d = far * t;
+            float x = sin(a) * d;
+            float z = -cos(a) * d;
+            float out = clamp((d - from * 0.6F) / Math.max(1, far - from * 0.6F));
+            float y = top * (1 - out) * (1 - out) * (1 - out);
+            if (t > 0.88F) {
+                y = -1 - Math.round((t - 0.88F) * 12 * grown);
+            }
+            step(px, py, pz, x, y, z, 0);
+            if (out < 0.55F && grown > 0.55F && y >= 0) {
+                // Twice as wide where it is thick, and always down to the ground.
+                int side = Math.abs(cos(a)) > 0.7F ? 1 : 0;
+                int way = Cells.chance(seed, i, 13, 9) < 0.5F ? 1 : -1;
+                for (int h = Math.round(y); h >= 0; h--) {
+                    put(wood, Math.round(x), h, Math.round(z), Part.WOOD, Voxel.AXIS_Y, 0, 0, 0);
+                    if (h < y || out < 0.3F) {
+                        put(wood, Math.round(x) + side * way, h, Math.round(z) + (1 - side) * way, Part.WOOD, Voxel.AXIS_Y, 0, 0, 0);
+                    }
+                }
+            }
+            if (y > -0.5F && d > from) {
+                put(wood, Math.round(x), -1, Math.round(z), Part.ROOT, Voxel.AXIS_Y, 0, 0, 0);
+            }
+            if (k == Math.round(steps * 0.55F) && grown > 0.6F && Cells.chance(seed, i, 14, 9) < 0.6F) {
+                double b = a + (bow > 0 ? -0.75 : 0.75);
+                float on = far * 0.33F;
+                step(x, 0, z, x + sin(b) * on * 0.6F, 0, z - cos(b) * on * 0.6F, 0);
+                step(x + sin(b) * on * 0.6F, 0, z - cos(b) * on * 0.6F, x + sin(b) * on, -1, z - cos(b) * on, 0);
+            }
+            px = x;
+            py = y;
+            pz = z;
+        }
     }
 
-    private Shape dress(int graft) {
-        return graft == 0 ? body.leaves() : body.grafts().get(graft - 1);
-    }
-
-    /** How much of limb {@code i} is there, from 0 to 1: the lowest come first. */
-    private float born(int i, int of) {
-        float from = 0.05F + 0.45F * i / of;
-        return Math.max(0, Math.min(1, (grown - from) / (1 - from) * 1.15F));
-    }
-
-    private void limbs() {
-        int count = shape.limbs();
-        float cloud = shape.cloud() * (0.35F + 0.65F * grown);
+    /** The legs of a walker: out from the hip, over a knee and down to a foot with toes. */
+    private void legs() {
+        int count = Math.max(4, Math.min(6, shape.roots()));
+        float hip = hip();
+        float wide = (2.2F + shape.trunk() * 1.3F) * grown;
+        // The first gap is in front, so that the face looks out between two legs.
         for (int i = 0; i < count; i++) {
-            float there = born(i, count);
-            if (there <= 0) {
-                continue;
+            double angle = way * Math.PI / 2 + (i + 0.5 + (Cells.chance(seed, i, 2, 9) - 0.5) * 0.25) * TURN / count;
+            float sx = sin(angle);
+            float sz = -cos(angle);
+            float knee = hip * (0.85F + 0.2F * Cells.chance(seed, i, 3, 9));
+            float far = wide * (0.95F + 0.2F * Cells.chance(seed, i, 4, 9));
+            float thick = Math.max(0.6F, shape.trunk() * 0.5F * grown);
+            float x = lineX(hip);
+            float z = lineZ(hip);
+            thick(x, hip + 1, z, sx * far * 0.8F, knee, sz * far * 0.8F, thick * 1.15F, thick, 0);
+            thick(sx * far * 0.8F, knee, sz * far * 0.8F, sx * far * 1.1F, 0, sz * far * 1.1F, thick, thick * 0.85F, 0);
+            for (int toe = -1; toe <= 1; toe++) {
+                double a = angle + toe * 0.7;
+                float tx = sx * far * 1.1F + sin(a) * (1.4F + thick);
+                float tz = sz * far * 1.1F - cos(a) * (1.4F + thick);
+                step(sx * far * 1.1F, 0, sz * far * 1.1F, tx, 0, tz, 0);
+                step(tx, 0, tz, tx + sin(a) * 0.8F, -1, tz - cos(a) * 0.8F, 0);
             }
-            float t = shape.bare() + (0.96F - shape.bare()) * (i + 0.5F) / count;
-            double angle = GOLDEN * i + Cells.chance(seed, i, 4, 1) * 0.9;
-            // The lower half reaches furthest, the top closes the crown.
-            float profile = shape.habit() == Habit.TORCH ? 0.55F + 0.3F * (1 - t) : (float) Math.sqrt(Math.max(0.08, 1.15 - t));
-            float far = Math.min(shape.spread() * profile * (0.25F + 0.75F * there), body.site().reach(angle)) - cloud * 0.6F;
-            far = Math.max(1, far * (0.85F + 0.3F * Cells.chance(seed, i, 5, 1)));
-            float rise = switch (shape.habit()) {
-                case TORCH -> far * 1.5F;
-                case WEEPING -> far * 0.35F;
-                case HOLLOW -> far * 0.3F;
-                default -> far * (0.35F + 0.35F * t);
-            };
-            float y = t * high;
-            limbWithLeaves(i + 1, y, angle, far, rise, cloud * (0.8F + 0.4F * Cells.chance(seed, i, 6, 1)));
         }
-        cloud(lineX(high), high, lineZ(high), cloud * (shape.habit() == Habit.TORCH ? 0.8F : 1.05F), 0.8F, 0, 0);
-        tip(0, lineX(high), high, lineZ(high), cloud);
     }
 
-    private void limbWithLeaves(int number, float y, double angle, float far, float rise, float cloud) {
-        float x0 = lineX(y);
-        float z0 = lineZ(y);
-        float x = x0 + (float) Math.sin(angle) * far;
-        float z = z0 - (float) Math.cos(angle) * far;
-        float top = y + rise;
-        limb(x0, y, z0, x, top, z, number, false, 0);
-        int graft = graft(number);
-        float flat = shape.habit() == Habit.TORCH ? 1.3F : shape.habit() == Habit.HOLLOW ? 0.6F : 0.75F;
-        cloud(x, top, z, cloud, flat, number, graft);
-        if (far > cloud * 1.6F) {
-            cloud(x0 + (x - x0) * 0.55F, y + rise * 0.55F + 0.5F, z0 + (z - z0) * 0.55F, cloud * 0.7F, flat, number, graft);
-        }
-        tip(number, x, top, z, cloud);
-        if (shape.habit() == Habit.WEEPING) {
-            curtain(x, top, z, cloud, number, graft);
-        }
-    }
+    // ---- wood --------------------------------------------------------------------------------------------------
 
     /** A branch as a line of wood, a little crooked. */
-    private void limb(float x0, float y0, float z0, float x1, float y1, float z1, int number, boolean root, int depth) {
+    private void limb(float x0, float y0, float z0, float x1, float y1, float z1, int number, int depth, float lift) {
         float length = (float) Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
         int steps = Math.max(1, Math.round(length));
-        float sway = shape.bend() * length * 0.12F;
+        float sway = shape.bend() * length * 0.1F * (Cells.chance(seed, number, 8, depth) * 2 - 1);
+        float heavy = shape.trunk() * 0.36F * grown;
         float px = x0;
         float py = y0;
         float pz = z0;
         for (int i = 1; i <= steps; i++) {
             float t = i / (float) steps;
-            float off = (float) Math.sin(t * Math.PI) * sway * (Cells.chance(seed, number, 8, depth) * 2 - 1);
-            float x = x0 + (x1 - x0) * t + off;
-            // A root runs out along the ground first and dives at its end.
-            float y = root ? y0 + (y1 - y0) * t * t : y0 + (y1 - y0) * t;
-            float z = z0 + (z1 - z0) * t - off;
+            float off = sin(t * Math.PI) * sway;
+            float x = mix(x0, x1, t) + off;
+            // Out first and then up, or the other way round.
+            float y = mix(y0, y1, t) - sin(t * Math.PI) * lift * length;
+            float z = mix(z0, z1, t) - off;
             step(px, py, pz, x, y, z, number);
+            float r = heavy * (1 - t * 1.3F);
+            if (r > 0.45F) {
+                ball(x, y, z, Math.max(0.9F, r), number);
+            }
             px = x;
             py = y;
             pz = z;
-            if (!root && shape.trunk() > 2 && t < 0.35F && grown > 0.7F) {
-                put(wood, Math.round(x), Math.round(y) - 1, Math.round(z), Part.WOOD, Voxel.AXIS_Y, 0, 0, number);
+        }
+    }
+
+    private void thick(float x0, float y0, float z0, float x1, float y1, float z1, float r0, float r1, int number) {
+        float length = (float) Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0));
+        int steps = Math.max(1, Math.round(length * 1.5F));
+        step(x0, y0, z0, x1, y1, z1, number);
+        for (int i = 0; i <= steps; i++) {
+            float t = i / (float) steps;
+            ball(mix(x0, x1, t), mix(y0, y1, t), mix(z0, z1, t), mix(r0, r1, t), number);
+        }
+    }
+
+    private void ball(float cx, float cy, float cz, float r, int number) {
+        int reach = (int) Math.ceil(r);
+        for (int x = Math.round(cx) - reach; x <= Math.round(cx) + reach; x++) {
+            for (int y = Math.max(0, Math.round(cy) - reach); y <= Math.round(cy) + reach; y++) {
+                for (int z = Math.round(cz) - reach; z <= Math.round(cz) + reach; z++) {
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) + (z - cz) * (z - cz) <= r * r) {
+                        put(wood, x, y, z, Part.WOOD, Voxel.AXIS_Y, 0, 0, number);
+                    }
+                }
             }
         }
     }
@@ -256,63 +450,225 @@ public final class Grower {
         }
     }
 
+    // ---- limbs ------------------------------------------------------------------------------------------------
+
+    /** Which graft a limb is, 0 for none: every graft takes one of the lowest limbs, the first ones to be there. */
+    private int graft(int limb) {
+        return limb >= 1 && limb <= body.grafts().size() ? limb : 0;
+    }
+
+    private Shape dress(int graft) {
+        return graft == 0 ? body.leaves() : body.grafts().get(graft - 1);
+    }
+
+    /** How much of limb {@code i} is there, from 0 to 1: the lowest come first. */
+    private float born(int i, int of) {
+        float from = 0.05F + 0.45F * i / of;
+        return clamp((grown - from) / (1 - from) * 1.15F);
+    }
+
     private void tip(int number, float x, float y, float z, float size) {
         tips.add(new Plan.Tip(number, graft(number), x, y, z, size));
     }
 
-    // ---- leaves -----------------------------------------------------------------------------------------------
+    /**
+     * A dome: the lowest limbs reach out furthest and end at nearly the same height, all round, so that no cloud of leaves
+     * hangs alone below the others. Every limb leaves the trunk below its leaves and climbs to them.
+     */
+    private void limbs() {
+        int count = shape.limbs();
+        float size = shape.cloud() * (0.38F + 0.62F * grown);
+        float bottom = high * shape.bare();
+        boolean flat = shape.habit() == Habit.WEEPING;
+        double first = Cells.chance(seed, 4, 4, 4) * TURN;
+        // One ring of the widest limbs, spread evenly, then the rest in a spiral above it.
+        int ring = Math.min(count, Math.max(4, Math.round(count * 0.45F)));
+        for (int i = 0; i < count; i++) {
+            float there = born(i, count);
+            if (there <= 0) {
+                continue;
+            }
+            boolean low = i < ring;
+            // The ring is grown in this order, so that a young tree is not lopsided: 0, 2, 4, 1, 3.
+            int place = low ? i * 2 % ring + (ring % 2 == 0 && i * 2 >= ring ? 1 : 0) : 0;
+            double angle = low ? first + (place + (Cells.chance(seed, i, 4, 1) - 0.5) * 0.35) * TURN / ring
+                    : first + GOLDEN * i + Cells.chance(seed, i, 4, 1) * 0.5;
+            float t = low ? 0.1F * Cells.chance(seed, i, 9, 1) : 0.22F + 0.6F * (i - ring + 0.5F) / Math.max(1, count - ring);
+            float cloud = size * (low ? 0.92F + 0.2F * Cells.chance(seed, i, 6, 1) : 1.02F - 0.2F * t);
+            float dome = (float) Math.sqrt(1 - t * t * 0.92F) * (low ? 1 : 0.8F);
+            float far = shape.spread() * dome * (0.3F + 0.7F * grown) * (0.3F + 0.7F * there) * (0.9F + 0.15F * Cells.chance(seed, i, 5, 1));
+            far = room(angle, far - cloud * 0.55F, cloud);
+            float y = bottom + (high - bottom) * (flat ? 0.45F + 0.5F * t : 0.12F + 0.8F * t) + cloud * 0.25F;
+            float from = Math.max(Math.min(bottom, y - 1) * 0.92F, y - far * (flat ? 0.85F : 0.75F) - 1);
+            float x = lineX(y) + sin(angle) * far;
+            float z = lineZ(y) - cos(angle) * far;
+            int number = i + 1;
+            limb(lineX(from), from, lineZ(from), x, y, z, number, 0, flat ? -0.12F : 0.06F);
+            clouds.add(new Cloud(x, y, z, cloud, flat ? 0.6F : 0.78F, flat ? 0.4F : 0.5F, number, graft(number)));
+            tip(number, x, y, z, cloud);
+        }
+        if (shape.paint() != Paint.LIMBS && !flat) {
+            // Leaves round the trunk too, or it would show bare between the limbs.
+            for (int i = 1; i <= 2; i++) {
+                float y = mix(bottom, high, 0.1F + 0.27F * i);
+                float r = size * (1.12F - 0.1F * i) * smooth(grown * 1.4F);
+                double angle = GOLDEN * i + first;
+                clouds.add(new Cloud(lineX(y) + sin(angle) * r * 0.2F, y, lineZ(y) - cos(angle) * r * 0.2F, r, 0.95F, 0.6F, 0, 0));
+            }
+        }
+        float top = size * (flat ? 1.15F : 1.05F);
+        clouds.add(new Cloud(lineX(high), high - top * 0.3F, lineZ(high), top, 0.8F, 0.5F, 0, 0));
+        tip(0, lineX(high), high, lineZ(high), top);
+    }
 
-    private void cloud(float cx, float cy, float cz, float r, float flat, int number, int graft) {
-        int reach = (int) Math.ceil(r);
-        for (int y = -reach; y <= reach; y++) {
+    /** Dark, bare forks, each with a flame of leaves at its end, and thorns all the way up. */
+    private void torch() {
+        int count = shape.limbs();
+        float bottom = high * shape.bare();
+        for (int i = 0; i < count; i++) {
+            float there = born(i, count);
+            if (there <= 0) {
+                continue;
+            }
+            float t = (i + 0.5F) / count;
+            double angle = GOLDEN * i + Cells.chance(seed, i, 4, 1) * 0.5;
+            float r = shape.cloud() * (0.4F + 0.6F * grown) * (0.8F + 0.4F * Cells.chance(seed, i, 6, 1));
+            float far = room(angle, shape.spread() * (1.1F - 0.7F * t) * (0.3F + 0.7F * grown) * (0.35F + 0.65F * there), r + 0.5F);
+            float from = bottom + (high * 0.8F - bottom) * t * 0.8F;
+            float y = from + far * 0.75F + 1.5F * grown;
+            float x = lineX(from) + sin(angle) * far;
+            float z = lineZ(from) - cos(angle) * far;
+            int number = i + 1;
+            limb(lineX(from), from, lineZ(from), x, y, z, number, 0, 0.16F);
+            flame(x, y, z, r, r * (2.1F + 1.0F * Cells.chance(seed, i, 10, 1)), angle, number);
+            tip(number, x, y + r, z, r);
+        }
+        float r = shape.cloud() * (0.45F + 0.6F * grown);
+        flame(lineX(high), high * 0.86F, lineZ(high), r, r * 3.0F, seed & 7, 0);
+        tip(0, lineX(high), high, lineZ(high), r);
+        int thorns = Math.round(10 * grown);
+        for (int i = 0; i < thorns && grown > 0.5F; i++) {
+            float y = high * 0.16F + (bottom + high * 0.12F) * i / thorns;
+            double angle = GOLDEN * i + 1;
+            if (fromFace(angle) < 0.9 && y < eyes() + 3) {
+                continue;
+            }
+            float d = radius(y) + 1.6F;
+            float x = lineX(y) + sin(angle) * d;
+            float z = lineZ(y) - cos(angle) * d;
+            step(lineX(y), y, lineZ(y), x, y, z, 0);
+            step(x, y, z, x, y + 1, z, 0);
+        }
+    }
+
+    /** A tongue of leaves: round below, a point above, and it licks to one side. */
+    private void flame(float cx, float cy, float cz, float r, float tall, double angle, int number) {
+        int graft = graft(number);
+        int from = Math.round(cy - r * 0.6F);
+        int to = Math.round(cy + tall);
+        float curl = 0.5F + 0.6F * Cells.chance(seed, number, 15, 2);
+        for (int y = from; y <= to; y++) {
+            float u = (y - from) / (float) Math.max(1, to - from);
+            float wide = r * (u < 0.28F ? 0.55F + 0.45F * smooth(u / 0.28F) : (float) StrictMath.pow(1 - (u - 0.28F) / 0.72F, 0.85));
+            float lean = curl * r * u * u;
+            float turn = sin(u * 4 + number) * r * 0.22F;
+            float x0 = cx + sin(angle) * lean + cos(angle) * turn;
+            float z0 = cz - cos(angle) * lean + sin(angle) * turn;
+            int reach = (int) Math.ceil(wide);
             for (int x = -reach; x <= reach; x++) {
                 for (int z = -reach; z <= reach; z++) {
-                    int bx = Math.round(cx) + x;
-                    int by = Math.round(cy) + y;
-                    int bz = Math.round(cz) + z;
-                    float dy = (by - cy) / flat;
-                    float d = (float) Math.sqrt((bx - cx) * (bx - cx) + dy * dy + (bz - cz) * (bz - cz));
-                    float edge = r - 0.55F * Cells.chance(seed, bx, by, bz);
-                    if (d <= edge && d > r - SKIN - 0.3F && by > 0) {
-                        leaf(leaves, Part.LEAF, bx, by, bz, number, graft);
+                    int bx = Math.round(x0) + x;
+                    int bz = Math.round(z0) + z;
+                    float d = (float) Math.sqrt((bx - x0) * (bx - x0) + (bz - z0) * (bz - z0));
+                    if (d <= Math.max(0.78F, wide) && y > 0) {
+                        leaf(leaves, Part.LEAF, bx, y, bz, number, graft, 0.25F * (cy / high) + 0.8F * u);
                     }
                 }
             }
         }
     }
 
-    private void leaf(Int2IntLinkedOpenHashMap into, Part part, int x, int y, int z, int number, int graft) {
+    // ---- leaves -----------------------------------------------------------------------------------------------
+
+    /** All clouds at once: where two of them meet, only their common outside is there. */
+    private void clouds() {
+        for (Cloud cloud : clouds) {
+            int reach = (int) Math.ceil(cloud.r());
+            int mx = Math.round(cloud.x());
+            int my = Math.round(cloud.y());
+            int mz = Math.round(cloud.z());
+            for (int y = my - reach; y <= my + reach; y++) {
+                for (int x = mx - reach; x <= mx + reach; x++) {
+                    for (int z = mz - reach; z <= mz + reach; z++) {
+                        float d = cloud.at(x, y, z) * cloud.r();
+                        float lump = Math.min(1.3F, cloud.r() * 0.35F) * soft(x, y, z, 2.6F, 31);
+                        if (y > 0 && d <= cloud.r() - lump + 0.15F && d > cloud.r() - SKIN - 1 && !inside(cloud, x, y, z)) {
+                            // Light above, darker below, in patches.
+                            float high = (y - cloud.y()) / (cloud.r() * 1.6F) + 0.5F;
+                            leaf(leaves, Part.LEAF, x, y, z, cloud.limb(), cloud.graft(), 0.6F * high + 0.4F * soft(x, y, z, 1.7F, 57));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean inside(Cloud own, int x, int y, int z) {
+        for (Cloud other : clouds) {
+            if (other != own && other.at(x, y, z) * other.r() < other.r() - SKIN - 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void leaf(Int2IntLinkedOpenHashMap into, Part part, int x, int y, int z, int number, int graft, float speck) {
         if (Math.abs(x) > Shape.WIDEST || Math.abs(z) > Shape.WIDEST) {
             return;
         }
         Shape dress = dress(graft);
-        float bottom = Math.max(1, high * shape.bare() * 0.8F);
-        float up = Math.max(0, Math.min(1, (y - bottom) / Math.max(1, high + 2 - bottom)));
-        float round = (float) (Math.atan2(x + 0.01, -z) / (2 * Math.PI) + 1) % 1;
+        float bottom = Math.max(1, high * shape.bare());
+        float up = shape.habit() == Habit.TORCH ? clamp(speck) : clamp((y - bottom) / Math.max(1, high + 2 - bottom));
+        double turn = StrictMath.atan2(x + 0.01, -z) / TURN + 1;
+        float round = (float) (turn - Math.floor(turn));
         float out = Math.min(1, (float) Math.sqrt(x * x + z * z) / shape.spread());
-        int tone = dress.paint().tone(dress.tones(), up, round, out, number, Cells.chance(seed, x, y + 900, z));
+        int tone = dress.paint().tone(dress.tones(), up, round, out, number, Math.max(0, Math.min(0.999F, speck)));
         put(into, x, y, z, part, Voxel.AXIS_Y, tone, graft, number);
     }
 
-    /** Strands below the edge of a cloud, down to a little above the ground. */
-    private void curtain(float cx, float cy, float cz, float r, int number, int graft) {
-        int reach = (int) Math.ceil(r);
-        for (int x = -reach; x <= reach; x++) {
-            for (int z = -reach; z <= reach; z++) {
-                float d = (float) Math.sqrt(x * x + z * z);
-                int bx = Math.round(cx) + x;
-                int bz = Math.round(cz) + z;
-                if (d > r || d < r - 1.8F || Cells.chance(seed, bx, 31, bz) > 0.55F) {
-                    continue;
-                }
-                int top = Math.round(cy);
-                while (top > 1 && !leaves.containsKey(Cells.at(bx, top, bz)) && top > cy - r) {
-                    top--;
-                }
-                int length = Math.round((cy - 2) * (0.35F + 0.6F * Cells.chance(seed, bx, 32, bz)) * (0.3F + 0.7F * grown));
-                for (int k = 1; k <= length && top - k > 1; k++) {
-                    if (!leaves.containsKey(Cells.at(bx, top - k, bz))) {
-                        leaf(strands, Part.STRAND, bx, top - k, bz, number, graft);
+    /**
+     * Strands below the edge of the roof. They hang in waves, longest between two limbs, and part before the face like the
+     * two halves of a curtain.
+     */
+    private void curtains() {
+        float ground = 2 + 1.5F * grown;
+        for (Cloud cloud : clouds) {
+            int reach = (int) Math.ceil(cloud.r());
+            for (int x = -reach; x <= reach; x++) {
+                for (int z = -reach; z <= reach; z++) {
+                    int bx = Math.round(cloud.x()) + x;
+                    int bz = Math.round(cloud.z()) + z;
+                    float d = (float) Math.sqrt(x * x + z * z);
+                    float out = (float) Math.sqrt(bx * bx + bz * bz);
+                    if (d > cloud.r() || out < shape.spread() * 0.45F * grown || Cells.chance(seed, bx, 31, bz) > 0.35F) {
+                        continue;
+                    }
+                    int top = Math.round(cloud.y());
+                    int least = top - reach;
+                    while (top > least && !(leaves.containsKey(Cells.at(bx, top, bz)) && !leaves.containsKey(Cells.at(bx, top - 1, bz)))) {
+                        top--;
+                    }
+                    if (top <= least) {
+                        continue;
+                    }
+                    double angle = StrictMath.atan2(bx, -bz);
+                    float wave = 0.5F + 0.5F * sin(angle * 5 + (seed & 7)) * 0.6F;
+                    float share = 0.3F + 0.4F * wave + 0.3F * Cells.chance(seed, bx, 32, bz);
+                    // A window before the face.
+                    float open = smooth((float) (fromFace(angle) - 0.35) * 2.2F);
+                    int length = Math.round((top - ground) * share * (0.22F + 0.78F * open) * (0.35F + 0.65F * grown));
+                    for (int k = 1; k <= length && top - k > 1; k++) {
+                        leaf(strands, Part.STRAND, bx, top - k, bz, cloud.limb(), cloud.graft(), 0.5F);
                     }
                 }
             }
@@ -321,151 +677,216 @@ public final class Grower {
 
     // ---- the other habits ----------------------------------------------------------------------------------------
 
+    /** Roofs of leaves one above the other, with a gap between them, and ice at their edges. */
     private void spire() {
         int rings = Math.max(2, Math.round(shape.limbs() * (0.35F + 0.65F * grown)));
-        float bottom = shape.bare() * high;
+        float bottom = high * shape.bare();
         for (int ring = 0; ring < rings; ring++) {
             float t = ring / (float) rings;
-            float y = bottom + (high - bottom) * t;
-            float r = Math.max(1.2F, (shape.spread() * (0.25F + 0.75F * grown)) * (1 - t) * (0.9F + 0.2F * Cells.chance(seed, ring, 9, 1)));
-            int arms = 5;
-            for (int arm = 0; arm < arms; arm++) {
-                double angle = GOLDEN * ring + arm * 2 * Math.PI / arms;
-                float far = Math.min(r, body.site().reach(angle));
-                limb(lineX(y), y, lineZ(y), lineX(y) + (float) Math.sin(angle) * (far - 1), y - far * 0.25F,
-                        lineZ(y) - (float) Math.cos(angle) * (far - 1), ring % 200 + 1, false, arm);
-            }
-            skirt(lineX(y), y + 0.6F, lineZ(y), r, 0.28F, ring + 1, graft(ring + 1));
-            if (ring % 2 == 0) {
-                double angle = GOLDEN * ring;
-                tip(ring + 1, lineX(y) + (float) Math.sin(angle) * r * 0.7F, y, lineZ(y) - (float) Math.cos(angle) * r * 0.7F, r * 0.6F);
-            }
-        }
-        cloud(lineX(high), high + 1, lineZ(high), 1.3F, 1.8F, 0, 0);
-        tip(0, lineX(high), high + 1, lineZ(high), 1.3F);
-    }
-
-    /** A thin cone of leaves, open below. */
-    private void skirt(float cx, float cy, float cz, float r, float drop, int number, int graft) {
-        int reach = (int) Math.ceil(r);
-        for (int x = -reach; x <= reach; x++) {
-            for (int z = -reach; z <= reach; z++) {
-                float d = (float) Math.sqrt(x * x + z * z);
-                double angle = Math.atan2(x, -z);
-                float most = Math.min(r, body.site().reach(angle));
-                int bx = Math.round(cx) + x;
-                int bz = Math.round(cz) + z;
-                // Points like those of a star keep the rings from looking turned on a lathe.
-                float edge = most * (0.86F + 0.14F * (float) Math.cos(angle * 5 + number)) - 0.5F * Cells.chance(seed, bx, number, bz);
-                if (d > edge || d < most - 4.5F) {
-                    continue;
-                }
-                int by = Math.round(cy - d * drop);
-                if (by > 0) {
-                    leaf(leaves, Part.LEAF, bx, by, bz, number, graft);
-                    if (d > edge - 1.4F && by > 1) {
-                        leaf(leaves, Part.LEAF, bx, by - 1, bz, number, graft);
-                    }
+            // Closer together towards the top.
+            float y = bottom + (high - bottom) * (1 - (1 - t) * (1 - t * 0.15F));
+            float r = Math.max(1.6F, shape.spread() * (0.25F + 0.75F * grown) * (1 - 0.86F * t));
+            float deep = Math.max(1.6F, (high - bottom) / rings * 0.5F);
+            int number = ring + 1;
+            int points = Math.max(4, 7 - ring / 2);
+            double first = GOLDEN * ring + Cells.chance(seed, ring, 9, 1);
+            tier(lineX(y), y, lineZ(y), r, deep, points, first, number);
+            for (int arm = 0; arm < points && r > 4.5F; arm++) {
+                double angle = first + arm * TURN / points;
+                float far = Math.min(r * 0.72F, body.site().reach(angle));
+                limb(lineX(y), y, lineZ(y), lineX(y) + sin(angle) * far, y - deep * 0.7F - 0.5F, lineZ(y) - cos(angle) * far, number, arm, 0);
+                if (arm % 3 == ring % 3) {
+                    tip(number, lineX(y) + sin(angle) * r * 0.7F, y, lineZ(y) - cos(angle) * r * 0.7F, r * 0.5F);
                 }
             }
         }
-    }
-
-    private void palm() {
-        int fronds = Math.max(4, Math.round(shape.limbs() * (0.5F + 0.5F * grown)));
-        float x0 = lineX(high);
-        float z0 = lineZ(high);
-        float long0 = shape.spread() * (0.3F + 0.7F * grown);
-        for (int i = 0; i < fronds; i++) {
-            double angle = GOLDEN * i;
-            float far = Math.min(long0 * (0.8F + 0.3F * Cells.chance(seed, i, 11, 1)), body.site().reach(angle));
-            boolean upper = i % 3 == 0;
-            int number = i + 1;
-            float lift = upper ? 0.9F : 0.45F;
-            float ex = x0;
-            float ey = high;
-            float ez = z0;
-            for (float d = 0.5F; d <= far; d += 0.5F) {
-                float t = d / far;
-                ex = x0 + (float) Math.sin(angle) * d;
-                ez = z0 - (float) Math.cos(angle) * d;
-                ey = high + 1 + (float) (Math.sin(t * Math.PI * 0.8) * far * lift * 0.55 - t * t * far * 0.5);
-                int side = t > 0.2F && t < 0.8F ? 1 : 0;
-                for (int w = -side; w <= side; w++) {
-                    leaf(leaves, Part.LEAF, Math.round(ex + (float) Math.cos(angle) * w), Math.round(ey - Math.abs(w) * 0.5F),
-                            Math.round(ez + (float) Math.sin(angle) * w), number, graft(number));
-                }
-            }
-            tip(number, x0 + (ex - x0) * 0.7F, high + 1 + (ey - high - 1) * 0.5F, z0 + (ez - z0) * 0.7F, 1.6F);
+        for (int k = 0; k < 4; k++) {
+            leaf(leaves, Part.LEAF, Math.round(lineX(high)), Math.round(high) + 1 + k, Math.round(lineZ(high)), 0, 0, 0.6F);
         }
-        cloud(x0, high + 1, z0, 1.6F, 0.7F, 0, 0);
+        clouds.add(new Cloud(lineX(high), high, lineZ(high), 1.6F, 1.2F, 1, 0, 0));
+        tip(0, lineX(high), high + 1, lineZ(high), 1.6F);
     }
 
-    private void plates() {
-        int count = Math.max(2, Math.round(shape.limbs() * (0.35F + 0.65F * grown)));
-        for (int i = 0; i < count; i++) {
-            float t = shape.bare() + (1 - shape.bare()) * (i + 0.6F) / count;
-            double angle = GOLDEN * i + Cells.chance(seed, i, 4, 1);
-            float cloud = shape.cloud() * (0.45F + 0.55F * grown) * (1.25F - 0.45F * t);
-            float far = Math.min(shape.spread() * (1.1F - 0.7F * t) * (0.3F + 0.7F * grown), body.site().reach(angle)) - cloud * 0.7F;
-            far = Math.max(1, far);
-            float y = t * high;
-            float x = lineX(y) + (float) Math.sin(angle) * far;
-            float z = lineZ(y) - (float) Math.cos(angle) * far;
-            limb(lineX(y), y - far * 0.2F, lineZ(y), x, y + 1, z, i + 1, false, 0);
-            plate(x, y + 2, z, cloud, i + 1);
-            tip(i + 1, x, y + 2, z, cloud);
-        }
-        plate(lineX(high), high + 1, lineZ(high), shape.cloud() * (0.45F + 0.55F * grown), 0);
-        tip(0, lineX(high), high + 1, lineZ(high), shape.cloud());
-    }
-
-    private void plate(float cx, float cy, float cz, float r, int number) {
+    /** One roof: a drooping star, thick at the trunk and thin at its points. */
+    private void tier(float cx, float cy, float cz, float r, float deep, int points, double first, int number) {
         int graft = graft(number);
         int reach = (int) Math.ceil(r);
         for (int x = -reach; x <= reach; x++) {
             for (int z = -reach; z <= reach; z++) {
                 int bx = Math.round(cx) + x;
                 int bz = Math.round(cz) + z;
-                float d = (float) Math.sqrt(x * x + z * z) + 0.7F * Cells.chance(seed, bx, number, bz);
-                if (d <= r) {
-                    leaf(leaves, Part.LEAF, bx, Math.round(cy), bz, number, graft);
-                    if (d <= r * 0.55F) {
-                        leaf(leaves, Part.LEAF, bx, Math.round(cy) + 1, bz, number, graft);
+                float d = (float) Math.sqrt((bx - cx) * (bx - cx) + (bz - cz) * (bz - cz));
+                double angle = StrictMath.atan2(bx - cx, cz - bz);
+                float star = 0.5F + 0.5F * cos((angle - first) * points);
+                float edge = Math.min(r, body.site().reach(angle)) * (0.76F + 0.24F * star);
+                if (d > edge) {
+                    continue;
+                }
+                float u = d / Math.max(1, edge);
+                boolean front = fromFace(angle) < 0.6;
+                float upper = cy + 1 - (u * u * 0.9F + u * 0.25F) * deep;
+                int top = Math.round(upper);
+                int low = Math.round(upper - mix(1.6F, 0.6F, u));
+                for (int y = top; y >= low; y--) {
+                    if (y > 1) {
+                        leaf(leaves, Part.LEAF, bx, y, bz, number, graft, 0.5F + 0.5F * (soft(bx, y, bz, 2, 57) - 0.5F));
+                    }
+                }
+                if (u > 0.8F && grown > 0.4F && !(front && number == 1) && Cells.chance(seed, bx, number, bz) < 0.34F) {
+                    int length = 1 + Math.round(Cells.chance(seed, bx, number + 50, bz) * 1.9F);
+                    for (int k = 1; k <= length && low - k > 1; k++) {
+                        leaf(strands, Part.STRAND, bx, low - k, bz, number, graft, 0.5F);
                     }
                 }
             }
         }
     }
 
-    /** Roots in the sky, and below them a hanging bell of leaves. */
-    private void inverted() {
-        int count = Math.max(3, Math.round(shape.limbs() * (0.4F + 0.6F * grown)));
+    /** Two rings of broad fronds: the upper one arches up, the lower one falls like water. */
+    private void palm() {
+        int fronds = Math.max(5, Math.round(shape.limbs() * (0.5F + 0.5F * grown)));
+        int upper = fronds * 2 / 5;
         float x0 = lineX(high);
         float z0 = lineZ(high);
-        for (int i = 0; i < count; i++) {
-            double angle = GOLDEN * i + Cells.chance(seed, i, 4, 1) * 0.5;
-            float far = Math.min(shape.spread() * (0.3F + 0.7F * grown) * (0.6F + 0.4F * Cells.chance(seed, i, 5, 1)), body.site().reach(angle));
-            float x = x0 + (float) Math.sin(angle) * far;
-            float z = z0 - (float) Math.cos(angle) * far;
-            float from = high * (0.72F + 0.25F * i / count);
-            // Out, then up into a point.
-            limb(lineX(from), from, lineZ(from), x0 + (x - x0) * 0.65F, high + far * 0.15F, z0 + (z - z0) * 0.65F, i + 1, false, 0);
-            limb(x0 + (x - x0) * 0.65F, high + far * 0.15F, z0 + (z - z0) * 0.65F, x, high + far * 0.75F, z, i + 1, false, 1);
-        }
-        float bell = shape.cloud() * (0.4F + 0.6F * grown);
-        int bells = Math.max(3, count / 2);
-        for (int i = 0; i < bells; i++) {
-            double angle = GOLDEN * i + 1;
-            float far = Math.min(shape.spread() * 0.6F * (0.3F + 0.7F * grown), body.site().reach(angle));
-            float y = high * (0.62F + 0.12F * (i % 3));
-            float x = lineX(y) + (float) Math.sin(angle) * far;
-            float z = lineZ(y) - (float) Math.cos(angle) * far;
+        float most = shape.spread() * (0.32F + 0.68F * grown);
+        double first = Cells.chance(seed, 4, 4, 4) * TURN;
+        for (int i = 0; i < fronds; i++) {
+            boolean up = i < upper;
+            int of = up ? upper : fronds - upper;
+            double angle = first + ((up ? i : i - upper) + (up ? 0.5 : 0) + (Cells.chance(seed, i, 11, 3) - 0.5) * 0.3) * TURN / of;
+            float far = room(angle, most * (up ? 0.78F : 1) * (0.9F + 0.2F * Cells.chance(seed, i, 11, 1)), 0.5F);
+            float lift = far * (up ? 0.5F : 0.26F);
+            float fall = far * (up ? 0.42F : 0.72F);
             int number = i + 1;
-            limb(lineX(y), y + far * 0.3F, lineZ(y), x, y, z, number, false, 2);
-            cloud(x, y - bell * 0.5F, z, bell, 1.1F, number, graft(number));
-            curtain(x, y - bell * 0.5F, z, bell, number, graft(number));
-            tip(number, x, y - bell, z, bell);
+            float sx = sin(angle);
+            float sz = -cos(angle);
+            for (float d = 0.5F; d <= far; d += 0.4F) {
+                float t = d / far;
+                float y = high + 1 + sin(t * Math.PI * 0.75) * lift * 1.2F - t * t * t * fall;
+                float wide = (0.6F + most * 0.13F) * sin(Math.min(1, 0.18 + t * 0.95) * Math.PI);
+                for (float w = -wide; w <= wide; w += 0.5F) {
+                    float x = x0 + sx * d - sz * w;
+                    float z = z0 + sz * d + sx * w;
+                    // The leaflets hang from the middle like a saddle roof.
+                    int by = Math.round(y - Math.abs(w) * 0.55F);
+                    leaf(leaves, Part.LEAF, Math.round(x), by, Math.round(z), number, graft(number), soft(x, y, z, 2, 57));
+                }
+                if (t > 0.72F) {
+                    leaf(leaves, Part.LEAF, Math.round(x0 + sx * d), Math.round(y) - 1, Math.round(z0 + sz * d), number, graft(number), 0.8F);
+                }
+            }
+            float ty = high + 1 + sin(0.7 * Math.PI * 0.75) * lift * 1.2F - 0.34F * fall;
+            tip(number, x0 + sx * far * 0.7F, ty, z0 + sz * far * 0.7F, 2);
+        }
+        clouds.add(new Cloud(x0, high + 0.5F, z0, 1 + 1.3F * grown, 0.9F, 0.7F, 0, 0));
+    }
+
+    /** Broad shelves of leaves at several heights, each a little smaller than the one below. */
+    private void plates() {
+        int count = Math.max(2, Math.round(shape.limbs() * (0.35F + 0.65F * grown)));
+        double first = Cells.chance(seed, 4, 4, 4) * TURN;
+        for (int i = 0; i < count; i++) {
+            float t = (i + 0.3F) / count;
+            double angle = first + GOLDEN * i + Cells.chance(seed, i, 4, 1) * 0.4;
+            float cloud = shape.cloud() * (0.4F + 0.6F * grown) * (1.1F - 0.35F * t);
+            float far = room(angle, shape.spread() * (1.05F - 0.65F * t) * (0.3F + 0.7F * grown) - cloud * 0.55F, cloud);
+            float y = high * (shape.bare() + (1 - shape.bare()) * t);
+            float x = lineX(y) + sin(angle) * far;
+            float z = lineZ(y) - cos(angle) * far;
+            float from = Math.max(high * shape.bare() * 0.85F, y - far * 0.6F);
+            limb(lineX(from), from, lineZ(from), x, y, z, i + 1, 0, 0.1F);
+            clouds.add(new Cloud(x, y, z, cloud, 0.42F, 0.24F, i + 1, graft(i + 1)));
+            tip(i + 1, x, y + 1, z, cloud);
+        }
+        float top = shape.cloud() * (0.4F + 0.45F * grown);
+        clouds.add(new Cloud(lineX(high), high, lineZ(high), top, 0.5F, 0.3F, 0, 0));
+        tip(0, lineX(high), high + 1, lineZ(high), top);
+        if (grown > 0.75F) {
+            // Two bare arms beside the face.
+            for (int s = -1; s <= 1; s += 2) {
+                double angle = way * Math.PI / 2 + s * 1.75;
+                float y = eyes() + 1;
+                float far = radius(y) + 3;
+                float ex = lineX(y) + sin(angle) * far;
+                float ez = lineZ(y) - cos(angle) * far;
+                float ey = y + (s < 0 ? 2 : -0.5F);
+                limb(lineX(y), y, lineZ(y), ex, ey, ez, 0, 40 + s, 0);
+                step(ex, ey, ez, ex + sin(angle) * 1.6F, ey + (s < 0 ? 2.4F : -2.4F), ez - cos(angle) * 1.6F, 0);
+            }
+        }
+    }
+
+    /** Upside down: a bell of petals round the foot, a bare trunk with the face, and roots that spread into the sky. */
+    private void inverted() {
+        float x0 = lineX(high * 0.86F);
+        float z0 = lineZ(high * 0.86F);
+        int count = Math.max(4, Math.round(shape.limbs() * (0.4F + 0.6F * grown)));
+        float base = high * 0.7F;
+        for (int i = 0; i < count; i++) {
+            double angle = GOLDEN * i + Cells.chance(seed, i, 4, 1) * 0.4;
+            boolean outer = i < (count + 1) / 2;
+            float far = room(angle, shape.spread() * (0.3F + 0.7F * grown) * (outer ? 0.95F : 0.5F) * (0.85F + 0.2F * Cells.chance(seed, i, 5, 1)), 1);
+            float from = base + high * 0.12F * i / count;
+            float knee = from + far * (outer ? 0.28F : 0.6F);
+            float end = high * (outer ? 1.0F : 1.12F) + 3 * Cells.chance(seed, i, 6, 1) * grown;
+            float sx = sin(angle);
+            float sz = -cos(angle);
+            int number = i + 1;
+            // Out, up, and the last end curls back in.
+            limb(lineX(from), from, lineZ(from), x0 + sx * far * 0.75F, knee, z0 + sz * far * 0.75F, number, 0, 0.1F);
+            limb(x0 + sx * far * 0.75F, knee, z0 + sz * far * 0.75F, x0 + sx * far, mix(knee, end, 0.6F), z0 + sz * far, number, 1, 0);
+            limb(x0 + sx * far, mix(knee, end, 0.6F), z0 + sz * far, x0 + sx * far * 0.86F, end, z0 + sz * far * 0.86F, number, 2, 0);
+            if (outer && grown > 0.6F) {
+                double fork = angle + (Cells.chance(seed, i, 7, 1) < 0.5F ? 0.5 : -0.5);
+                float out = room(fork, far * 0.95F, 1);
+                limb(x0 + sx * far * 0.75F, knee, z0 + sz * far * 0.75F, x0 + sin(fork) * out, mix(knee, end, 0.5F),
+                        z0 - cos(fork) * out, number, 3, 0);
+            }
+            tip(number, x0 + sx * far, mix(knee, end, 0.6F), z0 + sz * far, 1.5F);
+        }
+        bell();
+    }
+
+    /** A flower that hangs open to the ground: petals that overlap, ruffled at the hem, with strands below. */
+    private void bell() {
+        float top = high * shape.bare() * 0.9F;
+        float most = shape.cloud() * 2.1F * (0.3F + 0.7F * grown);
+        int petals = 8;
+        double first = Cells.chance(seed, 4, 4, 4) * TURN;
+        int reach = Math.min(Shape.WIDEST, (int) Math.ceil(most * 1.2F));
+        float lowest = 1.4F + 1.6F * grown;
+        for (int x = -reach; x <= reach; x++) {
+            for (int z = -reach; z <= reach; z++) {
+                double angle = StrictMath.atan2(x, -z);
+                double turn = (angle - first) / TURN + 1;
+                float at = (float) (turn - Math.floor(turn)) * petals;
+                int petal = (int) at % petals;
+                float middle = 1 - Math.abs(at - (int) at - 0.5F) * 2;
+                float edge = Math.min(most * (0.84F + 0.22F * (float) Math.sqrt(middle)), body.site().reach(angle));
+                float d = (float) Math.sqrt(x * x + z * z);
+                if (d > edge) {
+                    continue;
+                }
+                float u = d / edge;
+                // Steep at the neck, wide in the middle, turned up a little at the hem.
+                float y = mix(top, lowest, (float) StrictMath.pow(u, 1.55)) + (u > 0.86F ? 1 : 0) + middle * 0.8F;
+                float next = mix(top, lowest, (float) StrictMath.pow(Math.min(1, u + 1.2F / edge), 1.55)) + middle * 0.8F;
+                int from = Math.round(y);
+                int to = Math.min(from - 1, Math.round(next));
+                int number = petal + 1;
+                for (int k = from; k >= to && k > 1; k--) {
+                    leaf(leaves, Part.LEAF, x, k, z, number, graft(number), (petal * 5 % 8 + 0.5F) / 8 + 0.06F * soft(x, k, z, 2, 57));
+                }
+                if (u > 0.72F && grown > 0.4F && Cells.chance(seed, x, 33, z) < 0.45F) {
+                    for (int k = to - 1; k > 0 && k > to - 4; k--) {
+                        leaf(strands, Part.STRAND, x, k, z, number, graft(number), (petal * 5 % 8 + 0.5F) / 8);
+                    }
+                }
+            }
+        }
+        for (int petal = 0; petal < petals; petal += 2) {
+            double angle = first + (petal + 0.5) * TURN / petals;
+            tip(petal + 1, sin(angle) * most * 0.9F, lowest + 1, -cos(angle) * most * 0.9F, most * 0.35F);
         }
     }
 
