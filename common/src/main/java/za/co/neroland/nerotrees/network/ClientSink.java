@@ -8,6 +8,10 @@ public interface ClientSink {
 
     ClientSink NONE = new ClientSink() { };
 
+    /** Every species of this server. */
+    default void species(SpeciesPayload payload) {
+    }
+
     /** The installed sink. */
     final class Holder {
         private static volatile ClientSink sink = NONE;

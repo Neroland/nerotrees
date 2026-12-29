@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
@@ -36,6 +37,18 @@ public final class TreeNetwork {
 
     private TreeNetwork() {
     }
+
+    //? if >=1.20.5 {
+    static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String path) {
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, path));
+    }
+    //?} else {
+    /*// Before 1.20.5 a payload type also names its class (a rename adds it at each TYPE).
+    static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> payloadType(String path, Class<T> payloadClass) {
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, path),
+                payloadClass);
+    }
+    *///?}
 
     private static <T extends CustomPacketPayload> void clientbound(CustomPacketPayload.Type<T> type,
             StreamCodec<? super FriendlyByteBuf, T> codec, Consumer<T> handler) {
@@ -64,7 +77,7 @@ public final class TreeNetwork {
         if (!DECLARED.compareAndSet(false, true)) {
             return;
         }
-        // No payload yet: the payloads of the living trees are declared here with the first tree.
+        clientbound(SpeciesPayload.TYPE, SpeciesPayload.CODEC, payload -> ClientSink.Holder.get().species(payload));
     }
 
     /** Client only: sends to the server. Nothing is sent when the server has no matching channel. Never throws. */
