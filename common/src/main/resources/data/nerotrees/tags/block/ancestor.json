@@ -20,6 +20,8 @@
     "nerotrees:crystal_cluster",
     "nerotrees:glow_strand",
     "nerotrees:glow_cap",
+    "nerotrees:glow_fern",
+    "nerotrees:glow_moss",
     "nerotrees:ancestor_heart"
   ]
 }

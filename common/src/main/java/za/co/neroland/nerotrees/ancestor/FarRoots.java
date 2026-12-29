@@ -23,7 +23,7 @@ final class FarRoots {
     /** So many squares of the grid it can feel in every direction. */
     private static final int SQUARES = 4;
     private static final int HERE = 130;
-    private static final String[] WAYS = {"north", "north_east", "east", "south_east", "south", "south_west", "west",
+    static final String[] WAYS = {"north", "north_east", "east", "south_east", "south", "south_west", "west",
         "north_west"};
     /** Who waits for an answer. Only in memory, and only until it is there. */
     private static final Set<UUID> WAITING = new HashSet<>();

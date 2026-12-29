@@ -15,15 +15,15 @@ def register(g):
     Tex, steps, mix, keys, WHITE = g.Tex, g.steps, g.mix, g.keys, g.WHITE
     SAP, AMBER, SILVER = g.SAP, g.AMBER, g.SILVER
     block, item = g.BLOCK, g.ITEM
-    ROOT = steps("#8E4F2B", "#C67F48", "#F0B878")
+    ROOT = steps("#A8683A", "#DB9C60", "#FBD3A0")
     RIB = steps("#7E6458", "#B3978A", "#E2CDBE")
     PATH = steps("#A8743F", "#D9A968", "#F7D89C")
-    DRY = steps("#B08A5A", "#DDBD88", "#F8E6BE")
+    DRY = steps("#C79A55", "#F2D08A", "#FFF3C8")
     CHAR = steps("#4B4152", "#75687C", "#A89BB0")
     SPARK = steps("#2E8BE0", "#7CCBFF", "#E8FAFF")
     ROCK = steps("#7A6C8C", "#A99BB9", "#D6CCE0")
 
-    def fibres(r, seed, bend=1.6, thick=4):
+    def fibres(r, seed, bend=0.9, thick=4):
         """Long strands lying side by side that wind a little; joins itself on every side."""
         t = Tex(wrap=True)
         for x in range(16):
@@ -33,8 +33,8 @@ def register(g):
                 v = (y + push) % 16
                 row = int(v // thick)
                 in_row = (v % thick) / thick
-                level = 4 if in_row < 0.3 else 3 if in_row < 0.62 else 2 if in_row < 0.85 else 0
-                if g.dice(x // 3, row, seed + 5) > 0.8 and 0.2 < in_row < 0.7:
+                level = 4 if in_row < 0.3 else 3 if in_row < 0.75 else 1
+                if g.dice(x // 4, row, seed + 5) > 0.82 and 0.2 < in_row < 0.7:
                     level += 1 if g.dice(row, x // 3, seed) > 0.5 else -1
                 t.set(x, y, r[max(0, min(5, level + (1 if row % 2 else 0)))])
         return t
@@ -63,7 +63,7 @@ def register(g):
               (3, 14), (3, 15), (8, 6), (9, 7), (10, 7), (11, 8), (11, 9), (12, 10), (12, 11), (13, 12), (12, 2), (11, 3), (10, 4), (13, 1))
 
     def cracked():
-        t = fibres(DRY, 8, 0.7, 4)
+        t = fibres(DRY, 8, 0.6, 4)
         for x, y in CRACKS:
             t.set(x + 1, y, DRY[5])
             t.set(x, y, mix(DRY[0], (110, 62, 40), 0.6))
@@ -101,17 +101,30 @@ def register(g):
         return t
 
     def crystal(metal):
+        """Five pointed shards that lean apart: a light face, a dark face and a bright ridge between them."""
         r = steps(*METALS[metal])
         t = Tex()
-        for x, top, wide in ((2, 9, 2), (4, 4, 3), (7, 1, 3), (10, 6, 3), (13, 10, 2)):
-            for y in range(top, 16):
-                for i in range(wide):
-                    if y == top and i != wide // 2 or y == top + 1 and wide == 3 and i == 2 and top % 2:
+        # Foot, tip, half its width, from the back to the front.
+        for (fx, fy), (tx, ty), half in (((4.5, 16), (1.5, 6.5), 1.6), ((11.5, 16), (14.6, 5.5), 1.7), ((9.5, 16), (11.2, 2.5), 2.0),
+                                         ((6.5, 16), (5.8, 0.4), 2.3), ((8.6, 17), (9.0, 8.4), 1.8)):
+            for y in range(int(ty), 16):
+                u = (y + 0.5 - ty) / (fy - ty)
+                if u < 0:
+                    continue
+                mid = tx + (fx - tx) * u
+                wide = half * min(1, u * 3.2 + 0.18)
+                for x in range(16):
+                    d = (x + 0.5 - mid) / wide
+                    if abs(d) > 1:
                         continue
-                    t.set(x + i, y, r[5 if i == 0 else 3 if i == 1 and wide == 3 else 1])
-            t.set(x + wide // 2, top, WHITE)
-            t.set(x + 0, top + 3, WHITE)
+                    level = 4 if d < -0.25 else 5 if d < 0.2 else 2 if d < 0.65 else 1
+                    c = r[level]
+                    if 0 <= d - 0.2 and u > 0.75:
+                        c = r[1]
+                    t.set(x, y, mix(c, WHITE, 0.55) if u < 0.16 or level == 5 and y % 5 < 2 else c)
         t.rim(r[0])
+        for x, y in ((3, 1), (13, 3), (1, 11)):
+            t.set(x, y, WHITE)
         return t
 
     def strand(tone, end):
@@ -142,6 +155,29 @@ def register(g):
         t.draw(10, 9, [".554.", "54433", "32221"], keys(r))
         for x, y in ((6, 4), (9, 5), (5, 6), (2, 11), (12, 10)):
             t.set(x, y, WHITE)
+        return t
+
+    def fern(tone):
+        """Five fronds that curl outward, with a light at each tip."""
+        r, tip = steps("#2F9A5A", "#5FDB74", "#D2FFA0"), steps(*TONES[tone])
+        t = Tex()
+        t.draw(0, 1, [".......*........",
+                      ".*.....5....*...",
+                      "..5...454..45...",
+                      "..44...4..344...",
+                      ".434..353..43...",
+                      "...44..4..34.4..",
+                      "..3.4.343.43....",
+                      "*....4.4.43.....",
+                      ".54.3.4343.3..5*",
+                      "..344..4....445.",
+                      ".3.244.4.4443...",
+                      "....23444433.3..",
+                      "...3..24432.....",
+                      ".......432......",
+                      ".......32......."], dict(keys(r), **{"*": tip[5]}))
+        for x, y in ((7, 2), (2, 3), (11, 3), (1, 9), (14, 9)):
+            t.set(x, y, tip[3])
         return t
 
     LEAF = steps("#3F8F3A", "#6CC24E", "#B9F07F")
@@ -191,6 +227,82 @@ def register(g):
         t.draw(6, 5, ["**5", "*5.", "5.."], keys(SAP))
         return t
 
+    def flow(x, y):
+        """How far the sap is from here: a stream across, and thin branches that leave it up and down like twigs."""
+        turn, x, y = 2 * math.pi / 16, x + 0.5, y + 0.5
+        best = abs(y - 8.6 - 1.5 * math.sin(x * turn) - 0.5 * math.sin(x * 2 * turn + 1))
+        if y < 9:
+            best = min(best, abs(x - 5 - 6 * (y / 9) ** 1.6) + 0.55)
+        else:
+            best = min(best, abs(x - 5 + 2.4 * math.sin((16 - y) / 7 * math.pi)) + 0.55)
+        if y < 8 and x > 9:
+            best = min(best, abs((x - 9.5) * 0.75 - (7 - y)) + 0.85 + max(0, x - 13))
+        return best
+
+    GOLD = steps("#F08A12", "#FFC63A", "#FFF7C4")
+
+    def sap_vein(shine):
+        t = Tex(wrap=True)
+        if not shine:
+            t.px.update(fibres(ROOT, 11).px)
+        for y in range(16):
+            for x in range(16):
+                d = flow(x, y)
+                if d < 0.55:
+                    t.set(x, y, mix(GOLD[5], WHITE, 0.5))
+                elif d < 1.2:
+                    t.set(x, y, GOLD[4])
+                elif d < 1.8:
+                    t.set(x, y, GOLD[2])
+                elif d < 2.5 and not shine:
+                    t.set(x, y, mix(ROOT[1], GOLD[0], 0.5))
+        for x, y in ((10, 2), (13, 14), (14, 3)):
+            t.set(x, y, GOLD[4])
+        return t
+
+    ROSE = steps("#FF6F61", "#FFB04A", "#FFF3B0")
+
+    def great_heart(shine):
+        """Warm light under a thin skin: rose at the seams, gold inside, white where it beats."""
+        t = Tex(wrap=True)
+        for y in range(16):
+            for x in range(16):
+                turn = 2 * math.pi / 16
+                w = math.sin((x + 2 * math.sin(y * turn)) * turn) * math.sin((y + 2 * math.sin(x * turn + 1)) * turn)
+                level = 5 if abs(w) > 0.55 else 4 if abs(w) > 0.3 else 3 if abs(w) > 0.12 else 1 if abs(w) > 0.035 else 0
+                c = ROSE[level] if level else (255, 122, 140)
+                if level == 5:
+                    c = mix(c, WHITE, 0.6)
+                if not shine or level != 1:
+                    t.set(x, y, c)
+        return t
+
+    def silver_top():
+        """The cut end of silver wood: calm pale rings, no sap left in it."""
+        t = g.plates(SILVER, (3, 2, 0.42, 0.9), 17)
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.4, y - 7.8) + 0.5 * math.sin(math.atan2(y - 7.8, x - 7.4) * 3)
+                if d < 6.4:
+                    t.set(x, y, SILVER[2 if d > 5.6 else 5 if int(d) % 2 else 4])
+        return t
+
+    MOSS = steps("#3FA64A", "#7DDB5A", "#D8FF9A")
+
+    def glow_moss(shine):
+        t = Tex(wrap=True)
+        if not shine:
+            for y in range(16):
+                for x in range(16):
+                    n = 0.6 * g.dice(x // 2, y // 2, 71) + 0.4 * g.dice(x, y, 72)
+                    t.set(x, y, MOSS[1 if n < 0.26 else 2 if n < 0.5 else 3 if n < 0.76 else 4])
+        for x, y, big in ((2, 3, 0), (9, 1, 0), (13, 6, 1), (6, 8, 0), (3, 12, 0), (10, 13, 0), (14, 14, 0), (7, 5, 0)):
+            t.set(x, y, (236, 255, 190))
+            if big:
+                for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                    t.set(x + a, y + b, MOSS[5] if not shine else (164, 240, 120))
+        return t
+
     def gift_door():
         """The knot of a door that waits for a gift: a small fruit with a leaf."""
         t = Tex()
@@ -200,6 +312,13 @@ def register(g):
         t.set(7, 6, WHITE)
         return t
 
+    block["sap_vein"] = lambda: sap_vein(False)
+    block["sap_vein_glow"] = lambda: sap_vein(True)
+    block["ancestor_heart"] = lambda: great_heart(False)
+    block["ancestor_heart_glow"] = lambda: great_heart(True)
+    block["silver_bark_top"] = silver_top
+    block["glow_moss"] = lambda: glow_moss(False)
+    block["glow_moss_glow"] = lambda: glow_moss(True)
     block["root_wood"] = lambda: fibres(ROOT, 11)
     block["root_rib"] = root_rib
     block["root_path"] = root_path
@@ -214,6 +333,7 @@ def register(g):
     for tone in range(len(TONES)):
         block["glow_strand_%d" % tone] = lambda tone=tone: strand(tone, False)
         block["glow_strand_%d_end" % tone] = lambda tone=tone: strand(tone, True)
+        block["glow_fern_%d" % tone] = lambda tone=tone: fern(tone)
         block["glow_cap_%d" % tone] = lambda tone=tone: cap(tone)
     for n in range(len(SCENES)):
         block["amber_scene_%d" % n] = lambda n=n: scene(n)

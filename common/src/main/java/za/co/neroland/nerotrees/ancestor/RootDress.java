@@ -76,7 +76,7 @@ final class RootDress {
             case VEIN -> AncestorContent.SAP_VEIN.get().defaultBlockState();
             case MOUND -> AncestorContent.SILVER_BARK.get().defaultBlockState();
             case SILVER_WOOD -> AncestorContent.SILVER_WOOD.get().defaultBlockState();
-            case MOSS -> Blocks.MOSS_BLOCK.defaultBlockState();
+            case MOSS -> AncestorContent.GLOW_MOSS.get().defaultBlockState();
             case CRACKED -> AncestorContent.CRACKED_WOOD.get().defaultBlockState();
             case CHARRED -> AncestorContent.CHARRED_WOOD.get().defaultBlockState();
             case SCAR -> AncestorContent.SCAR_VEIN.get().defaultBlockState();
@@ -96,8 +96,12 @@ final class RootDress {
                     .setValue(RootDecorBlock.TONE, which % RootDecorBlock.TONES);
             case CAP -> AncestorContent.GLOW_CAP.get().defaultBlockState()
                     .setValue(RootDecorBlock.TONE, which % RootDecorBlock.TONES);
-            case FERN -> Blocks.FERN.defaultBlockState();
-            case CARPET -> Blocks.MOSS_CARPET.defaultBlockState();
+            case FERN -> AncestorContent.GLOW_FERN.get().defaultBlockState()
+                    .setValue(RootDecorBlock.TONE, which % RootDecorBlock.TONES);
+            // Low green between the caps: a fern here and there, and the moss itself.
+            case CARPET -> (Cells.hash(story.seed(), Cells.x(cell), Cells.y(cell), Cells.z(cell)) & 3) != 0
+                    ? Blocks.AIR.defaultBlockState() : AncestorContent.GLOW_FERN.get().defaultBlockState()
+                            .setValue(RootDecorBlock.TONE, which % RootDecorBlock.TONES);
             case PULSE_DOOR -> door(0, packed);
             case GIFT_DOOR -> door(story.loves().isEmpty() ? 0 : story.loves().get(which % story.loves().size()), packed);
             case KNOT -> AncestorContent.SAP_KNOT.get().defaultBlockState()

@@ -745,6 +745,10 @@ from texture_ancestor import register as register_ancestor  # noqa: E402
 
 register_ancestor(sys.modules[__name__])
 
+from texture_wild import register as register_wild  # noqa: E402
+
+register_wild(sys.modules[__name__])
+
 
 # ---- writing --------------------------------------------------------------------------------------------------
 

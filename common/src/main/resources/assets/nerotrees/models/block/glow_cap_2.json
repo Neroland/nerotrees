@@ -47,7 +47,8 @@
           ],
           "texture": "#cross"
         }
-      }
+      },
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -91,7 +92,8 @@
           ],
           "texture": "#cross"
         }
-      }
+      },
+      "shade_direction_override": "up"
     }
   ]
 }

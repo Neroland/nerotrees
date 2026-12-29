@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "nerotrees:glow_moss",
     "nerotrees:heartoak_leaves",
     "nerotrees:veinroot_leaves",
     "nerotrees:larder_tree_leaves",

@@ -13,9 +13,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 *///?}
 
+import za.co.neroland.nerotrees.block.RootDecorBlock;
 import za.co.neroland.nerotrees.block.SapDoorBlock;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
@@ -34,6 +37,7 @@ import za.co.neroland.nerotrees.grow.Voxel;
 import za.co.neroland.nerotrees.heart.Dress;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.registry.ModTags;
 import za.co.neroland.nerotrees.registry.content.AncestorContent;
 import za.co.neroland.nerotrees.roots.Bit;
 import za.co.neroland.nerotrees.roots.Roots;
@@ -74,6 +78,9 @@ public final class WildAncestorFeature implements Feature {
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final Direction[] AROUND = Direction.values();
 
+    /** How far the free ground round the tree goes, in blocks. */
+    private static final double GLADE = 26;
+
     /** What it has cost: chunks and nanoseconds, all of them and only those with roots. */
     private static final LongAdder CHUNKS = new LongAdder();
     private static final LongAdder TOOK = new LongAdder();
@@ -97,6 +104,7 @@ public final class WildAncestorFeature implements Feature {
         if (site != null) {
             MinecraftServer server = world.getServer();
             any = slice(level, server, site, chunkX, chunkZ);
+            glade(level, site, chunkX, chunkZ);
         }
         long took = System.nanoTime() - start;
         CHUNKS.increment();
@@ -126,7 +134,7 @@ public final class WildAncestorFeature implements Feature {
         for (int i = 0; i < slice.shell().length; i++) {
             int cell = slice.shell()[i];
             BlockPos pos = at(heart, cell);
-            if (!level.isOutsideBuildHeight(pos.getY()) && RootGround.passes(level.getBlockState(pos), false)) {
+            if (!level.isOutsideBuildHeight(pos.getY()) && clear(level.getBlockState(pos), false)) {
                 level.setBlock(pos, dress.state(cell, slice.shellBits()[i]), QUIET);
             }
         }
@@ -137,7 +145,7 @@ public final class WildAncestorFeature implements Feature {
                 continue;
             }
             BlockState now = level.getBlockState(pos);
-            if (!RootGround.passes(now, true) && !now.is(AncestorContent.SILVER_BARK.get())) {
+            if (!clear(now, true) && !now.is(AncestorContent.SILVER_BARK.get())) {
                 continue;
             }
             BlockState to = Bit.bit(slice.hollowBits()[i]) != Bit.WATER && leaks(level, pos, cell, rooms)
@@ -148,6 +156,65 @@ public final class WildAncestorFeature implements Feature {
             }
         }
         return true;
+    }
+
+    /** What makes way here: what does so for any roots, and the glade a neighbouring chunk was given first. */
+    private static boolean clear(BlockState state, boolean room) {
+        return RootGround.passes(state, room) || state.is(Blocks.MOSS_CARPET) || state.is(AncestorContent.GLOW_CAP.get())
+                || state.is(AncestorContent.GLOW_FERN.get()) || state.is(AncestorContent.GLOW_MOSS.get());
+    }
+
+    /**
+     * Soft, glowing ground round the tree, bright near the trunk and thinner further out. No other tree grows on it, so
+     * the old one stands free. It is laid before the plants of the chunk come.
+     */
+    private static void glade(WorldGenLevel level, WildAncestors.Site site, int chunkX, int chunkZ) {
+        BlockPos heart = site.heart;
+        if (Math.abs((heart.getX() >> 4) - chunkX) > 2 || Math.abs((heart.getZ() >> 4) - chunkZ) > 2) {
+            return;
+        }
+        long seed = site.story.seed();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 256; i++) {
+            int x = (chunkX << 4) + (i & 15);
+            int z = (chunkZ << 4) + (i >> 4);
+            double away = Math.hypot(x - heart.getX(), z - heart.getZ());
+            double turn = Math.atan2(z - heart.getZ(), x - heart.getX());
+            double edge = GLADE + 2.4 * Math.sin(turn * 3 + (seed & 7)) + 1.5 * Math.sin(turn * 7 + (seed >> 3 & 7));
+            if (away > edge) {
+                continue;
+            }
+            for (int y = heart.getY() + 14; y > heart.getY() - 16; y--) {
+                BlockState ground = level.getBlockState(pos.set(x, y, z));
+                if (!ground.getFluidState().isEmpty() || ground.is(ModTags.ANCESTOR) && !ground.is(AncestorContent.SILVER_BARK.get())) {
+                    break;
+                }
+                if (!ground.isSolid() || ground.is(ModTags.ANCESTOR) || ground.is(BlockTags.LEAVES) || ground.is(BlockTags.LOGS)) {
+                    continue;
+                }
+                BlockState above = level.getBlockState(pos.set(x, y + 1, z));
+                if (RootGround.passes(ground, false) && (above.isAir() || above.canBeReplaced()) && above.getFluidState().isEmpty()) {
+                    int luck = Cells.hash(seed, x, 3, z) & 1023;
+                    boolean bright = luck < 1000 * (1.6 - away / edge);
+                    level.setBlock(pos, plant(bright, luck), QUIET);
+                    if (bright) {
+                        level.setBlock(pos.set(x, y, z), AncestorContent.GLOW_MOSS.get().defaultBlockState(), QUIET);
+                    }
+                }
+                break;
+            }
+        }
+    }
+
+    /** Glowing moss carries no trees, so there it may stay open to the sky. */
+    private static BlockState plant(boolean bright, int luck) {
+        if (!bright) {
+            return Blocks.MOSS_CARPET.defaultBlockState();
+        }
+        int which = luck % 11;
+        return which == 0 ? AncestorContent.GLOW_CAP.get().defaultBlockState().setValue(RootDecorBlock.TONE, luck % RootDecorBlock.TONES)
+                : which < 4 ? AncestorContent.GLOW_FERN.get().defaultBlockState().setValue(RootDecorBlock.TONE, luck % RootDecorBlock.TONES)
+                : Blocks.AIR.defaultBlockState();
     }
 
     private static BlockPos at(BlockPos heart, int cell) {
@@ -174,7 +241,7 @@ public final class WildAncestorFeature implements Feature {
             level.scheduleTick(pos, to.getBlock(), 1);
         } else if (to.is(AncestorContent.ANCESTOR_HEART.get())
                 && level.getBlockEntity(pos) instanceof AncestorHeartEntity great) {
-            great.belongs(site.story, site.heart);
+            great.belongs(site.story, site.roots(), site.heart);
         }
     }
 
@@ -209,7 +276,7 @@ public final class WildAncestorFeature implements Feature {
                     || old == null || !dress.isWood(old) || level.isOutsideBuildHeight(pos.getY())
                     || Math.abs((pos.getX() >> 4) - (heart.getX() >> 4)) > 1
                     || Math.abs((pos.getZ() >> 4) - (heart.getZ() >> 4)) > 1
-                    || !RootGround.passes(level.getBlockState(pos), false)) {
+                    || !clear(level.getBlockState(pos), false)) {
                 continue;
             }
             BlockState silver = AncestorContent.SILVER_BARK.get().defaultBlockState();

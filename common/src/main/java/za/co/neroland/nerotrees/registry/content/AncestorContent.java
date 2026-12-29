@@ -59,18 +59,21 @@ public final class AncestorContent {
             RegistrationProvider.get(Registries.FEATURE, NeroTreesCommon.MOD_ID);
     *///?}
 
-    private enum Feel { WOOD, STONE, GLASS, SOFT, GREEN }
+    private enum Feel { WOOD, STONE, GLASS, SOFT, GREEN, MOSS }
 
     public static final RegistryEntry<Block> SILVER_BARK = wood("silver_bark", p -> new RotatedPillarBlock(p), 0);
     public static final RegistryEntry<Block> SILVER_WOOD = wood("silver_wood", p -> new Block(p), 0);
     public static final RegistryEntry<Block> ROOT_WOOD = wood("root_wood", p -> new Block(p), 0);
     public static final RegistryEntry<Block> ROOT_RIB = wood("root_rib", p -> new Block(p), 0);
-    public static final RegistryEntry<Block> ROOT_PATH = wood("root_path", p -> new Block(p), 0);
+    public static final RegistryEntry<Block> ROOT_PATH = wood("root_path", p -> new Block(p), 5);
     public static final RegistryEntry<Block> ROOT_PATH_SLAB = wood("root_path_slab", p -> new SlabBlock(p), 0);
-    public static final RegistryEntry<Block> CRACKED_WOOD = wood("cracked_wood", p -> new RootThings.Singing(p), 0);
-    public static final RegistryEntry<Block> CHARRED_WOOD = wood("charred_wood", p -> new Block(p), 0);
+    public static final RegistryEntry<Block> CRACKED_WOOD = wood("cracked_wood", p -> new RootThings.Singing(p), 6);
+    public static final RegistryEntry<Block> CHARRED_WOOD = wood("charred_wood", p -> new Block(p), 4);
+    /** Bright moss with small lights in it. */
+    public static final RegistryEntry<Block> GLOW_MOSS = block("glow_moss", Feel.MOSS,
+            p -> new Block(p.strength(0.2F).lightLevel(state -> 9)));
     public static final RegistryEntry<Block> SAP_VEIN = block("sap_vein", Feel.WOOD, p -> new SapVeinBlock(
-            p.strength(1.5F).lightLevel(state -> state.getValue(SapVeinBlock.BRIGHT) ? 15 : 13), ParticleTypes.WAX_ON, 12));
+            p.strength(1.5F).lightLevel(state -> state.getValue(SapVeinBlock.BRIGHT) ? 15 : 14), ParticleTypes.WAX_ON, 12));
     public static final RegistryEntry<Block> SCAR_VEIN = block("scar_vein", Feel.WOOD, p -> new SapVeinBlock(
             p.strength(1.5F).lightLevel(state -> state.getValue(SapVeinBlock.BRIGHT) ? 15 : 12),
             ParticleTypes.ELECTRIC_SPARK, 5));
@@ -94,6 +97,8 @@ public final class AncestorContent {
                     .noOcclusion().noCollision().pushReaction(PushReaction.POPPED)));
     public static final RegistryEntry<Block> GLOW_CAP = block("glow_cap", Feel.SOFT, p -> new RootDecorBlock.Cap(
             p.strength(0.1F).lightLevel(state -> 10).noOcclusion().noCollision().pushReaction(PushReaction.POPPED)));
+    public static final RegistryEntry<Block> GLOW_FERN = block("glow_fern", Feel.MOSS, p -> new RootDecorBlock.Cap(
+            p.strength(0.1F).lightLevel(state -> 7).noOcclusion().noCollision().pushReaction(PushReaction.POPPED)));
     public static final RegistryEntry<Block> SAP_KNOT = block("sap_knot", Feel.WOOD, p -> new RootThings.Knot(
             p.strength(2.5F).lightLevel(state -> state.getValue(RootThings.Knot.FULL) ? 12 : 0)
                     .pushReaction(PushReaction.IMMOVEABLE)));
@@ -111,8 +116,8 @@ public final class AncestorContent {
 
     static {
         for (RegistryEntry<Block> block : List.of(SILVER_BARK, SILVER_WOOD, ROOT_WOOD, ROOT_RIB, ROOT_PATH, ROOT_PATH_SLAB,
-                CRACKED_WOOD, CHARRED_WOOD, SAP_VEIN, SCAR_VEIN, AMBER, AMBER_LAMP, AMBER_SCENE, GEODE_STONE,
-                CRYSTAL_CLUSTER, GLOW_STRAND, GLOW_CAP, SAP_KNOT, SAP_DOOR, ANCESTOR_HEART)) {
+                CRACKED_WOOD, CHARRED_WOOD, GLOW_MOSS, SAP_VEIN, SCAR_VEIN, AMBER, AMBER_LAMP, AMBER_SCENE, GEODE_STONE,
+                CRYSTAL_CLUSTER, GLOW_STRAND, GLOW_CAP, GLOW_FERN, SAP_KNOT, SAP_DOOR, ANCESTOR_HEART)) {
             ModRegistries.blockItem(block.id().getPath(), block::get);
         }
     }
@@ -145,6 +150,7 @@ public final class AncestorContent {
                 case GLASS -> BlockSoundSets.AMETHYST_CLUSTER;
                 case SOFT -> BlockSoundSets.SHROOMLIGHT;
                 case GREEN -> BlockSoundSets.CAVE_VINES;
+                case MOSS -> BlockSoundSets.MOSS;
             });
             //?} else {
             /*properties.sound(switch (feel) {
@@ -153,6 +159,7 @@ public final class AncestorContent {
                 case GLASS -> SoundType.AMETHYST_CLUSTER;
                 case SOFT -> SoundType.SHROOMLIGHT;
                 case GREEN -> SoundType.CAVE_VINES;
+                case MOSS -> SoundType.MOSS;
             });
             *///?}
             return make.apply(properties.mapColor(feel == Feel.WOOD ? MapColor.WOOD : MapColor.COLOR_ORANGE));

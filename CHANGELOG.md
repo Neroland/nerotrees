@@ -13,6 +13,22 @@ All notable changes to NeroTrees are documented here. The format follows
   Frostspire, Voidbloom and Chimewood.
 - Trees need light and water, have a mood, and make up for the days they were not loaded.
 - The leaves of the trees around you sway in the wind. `/nerotrees-client` sets reduced motion and the distance.
+- Living trees grow wild in new chunks, from saplings to rare elders, each species in its own biomes. The setting
+  `wildTreeOneInChunks` makes them rarer or turns them off.
+- Heartsap wakes an ordinary tree: use it on the trunk, and a living tree grows in its place.
+- The leaves of ordinary trees have small gifts, one for each kind. The setting `ordinaryLeafGifts` turns them off.
+- Rootweb: trees whose roots touch share water, help the young and the hurt, and warn each other with a flash of sap.
+- Grove Tender: a machine that waters, feeds and mends every living tree within 16 blocks, and in timber mode fells grown
+  trees and plants the next. It runs on Neroland energy or Heartsap.
+- Grovekeeper's Stone: the trees around it are yours, and strangers cannot cut them. It stores your player id; see
+  `PRIVACY.md`. The setting `groveRetentionDays` says how long for owners who do not come back.
+- Grove Ribbon: tie it to a tree, and no Grove Tender fells it.
+- The Ancestor Tree: an elder that has lived 100 days as one lets go when you agree (sneak and touch it twice with an empty
+  hand). Its bark turns silver, and over a Minecraft day its roots open into tunnels and rooms that tell its life: a geode
+  hall, a larder, a pool hall, a scar gallery, a dry hall, a moss garden and an amber hall. The lowest room holds the Heart,
+  which gives an Ancestor Seed.
+- Wild Ancestors stand in new parts of the world, very rarely. Sneak and touch an elder with an empty hand, and it points
+  to the nearest. The setting `wildAncestorChunks` says how far apart they stand, or turns them off.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
 
 ## [1.0.0-alpha.1] - 2026-12-29

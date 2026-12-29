@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dark_oak_logs",
+    {
+      "id": "#minecraft:pale_oak_logs",
+      "required": false
+    }
+  ]
+}

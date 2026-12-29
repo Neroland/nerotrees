@@ -493,7 +493,7 @@ final class Opening {
             level.setBlock(pos.above(), RootDress.further(to), QUIET);
         } else if (to.is(AncestorContent.ANCESTOR_HEART.get())
                 && level.getBlockEntity(pos) instanceof AncestorHeartEntity great) {
-            great.belongs(story, heart);
+            great.belongs(story, made.join().roots(), heart);
         } else if (level.getRandom().nextInt(24) == 0 && to.isAir()) {
             level.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.3, 0.3, 0.3,
                     0.02);

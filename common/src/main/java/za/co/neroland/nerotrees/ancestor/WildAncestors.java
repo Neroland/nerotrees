@@ -101,6 +101,13 @@ public final class WildAncestors {
                 && Math.abs((site.heart.getZ() >> 4) - chunkZ) <= REACH ? site : null;
     }
 
+    /** Whether one stands within two chunks: other living trees leave it that room. */
+    public static boolean standsBy(ServerLevel level, int chunkX, int chunkZ) {
+        Site site = near(level, chunkX, chunkZ);
+        return site != null && Math.abs((site.heart.getX() >> 4) - chunkX) <= 2
+                && Math.abs((site.heart.getZ() >> 4) - chunkZ) <= 2;
+    }
+
     /** The nearest one within {@code squares} squares, or null. It works out a good deal of ground: not for the server thread. */
     public static @Nullable BlockPos nearest(ServerLevel level, BlockPos from, int squares) {
         int side = side();

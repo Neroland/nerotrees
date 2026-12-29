@@ -10,6 +10,7 @@
     "nerotrees:charred_wood",
     "nerotrees:sap_vein",
     "nerotrees:scar_vein",
+    "nerotrees:glow_moss",
     "nerotrees:root_path_slab",
     "nerotrees:sap_door",
     "nerotrees:sap_knot",
@@ -19,6 +20,7 @@
     "nerotrees:geode_stone",
     "nerotrees:crystal_cluster",
     "nerotrees:glow_strand",
+    "nerotrees:glow_fern",
     "nerotrees:glow_cap",
     "nerotrees:ancestor_heart",
     "nerotrees:heartoak_log",
@@ -80,6 +82,7 @@
     "nerotrees:chimewood_wood",
     "nerotrees:chimewood_leaves",
     "nerotrees:chimewood_strand",
-    "nerotrees:chimewood_seed"
+    "nerotrees:chimewood_seed",
+    "nerotrees:paper_bark"
   ]
 }

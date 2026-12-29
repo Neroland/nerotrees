@@ -119,6 +119,7 @@ TAGS.update({
     "nerotrees:block/living": WOODS + HEARTS + LEAVES + STRANDS,
     "nerotrees:block/living_logs": WOODS + HEARTS,
     "nerotrees:item/living_logs": WOODS,
+    "neroland:item/living_logs": WOODS,
     "nerotrees:item/seeds": [n + "_seed" for n in NAMES],
     "nerotrees:block/grows_on": ["#minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:mycelium",
                                  "minecraft:farmland", "#minecraft:sand", "minecraft:gravel", "minecraft:snow_block",

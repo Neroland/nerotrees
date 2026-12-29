@@ -52,6 +52,14 @@ public final class Tags {
         *///?}
     }
 
+    public static int[] numbers(CompoundTag tag, String key) {
+        //? if >=1.21.5 {
+        return tag.getIntArray(key).orElseGet(() -> new int[0]);
+        //?} else {
+        /*return tag.getIntArray(key);
+        *///?}
+    }
+
     /** Never null; a copy only when there is none. */
     public static CompoundTag part(CompoundTag tag, String key) {
         //? if >=1.21.5 {

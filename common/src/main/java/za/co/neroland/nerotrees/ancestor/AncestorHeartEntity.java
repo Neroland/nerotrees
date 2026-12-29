@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 //? if >=1.21.6 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -27,8 +28,10 @@ import za.co.neroland.nerotrees.block.AncestorHeartBlock;
 import za.co.neroland.nerotrees.block.SapDoorBlock;
 import za.co.neroland.nerotrees.block.SapVeinBlock;
 import za.co.neroland.nerotrees.compat.Tags;
+import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.item.SeedTraits;
 import za.co.neroland.nerotrees.registry.content.AncestorContent;
+import za.co.neroland.nerotrees.roots.Hall;
 import za.co.neroland.nerotrees.roots.Roots;
 
 /**
@@ -43,6 +46,8 @@ public class AncestorHeartEntity extends BlockEntity {
     /** The light passes one stop of the way in so many ticks. */
     private static final int EVERY = 2;
     private static final int SHINES = 3;
+    private static final int RIPENS = 200;
+    private static final int LOOKS = 60;
 
     private CompoundTag story = new CompoundTag();
     /** From this block to the Heart of the tree. */
@@ -50,6 +55,8 @@ public class AncestorHeartEntity extends BlockEntity {
     private int dy;
     private int dz;
     private boolean taken;
+    /** Where the larders are, as cells from the Heart of the tree: their fruit ripens again. */
+    private int[] larders = new int[0];
     /** The light on its way up; only in memory. */
     private @Nullable List<Roots.Stop> way;
     private int at;
@@ -59,7 +66,8 @@ public class AncestorHeartEntity extends BlockEntity {
     }
 
     /** @param tree where the Heart of the tree is */
-    void belongs(AncestorStory to, BlockPos tree) {
+    void belongs(AncestorStory to, Roots roots, BlockPos tree) {
+        larders = roots.rooms(Hall.LARDER).stream().mapToInt(Integer::intValue).toArray();
         story = to.save();
         dx = tree.getX() - worldPosition.getX();
         dy = tree.getY() - worldPosition.getY();
@@ -72,6 +80,9 @@ public class AncestorHeartEntity extends BlockEntity {
     }
 
     public void tick(ServerLevel level) {
+        if (level.getGameTime() % RIPENS == 0) {
+            ripen(level);
+        }
         List<Roots.Stop> now = way;
         if (now != null) {
             if (level.getGameTime() % EVERY == 0) {
@@ -91,6 +102,26 @@ public class AncestorHeartEntity extends BlockEntity {
             if (!taken) {
                 level.sendParticles(ParticleTypes.WAX_ON, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5,
                         worldPosition.getZ() + 0.5, 30, 2.6, 2.6, 2.6, 0.1);
+            }
+        }
+    }
+
+    /** Now and then a fruit in a larder is ripe again. */
+    private void ripen(ServerLevel level) {
+        for (int cell : larders) {
+            BlockPos middle = worldPosition.offset(dx, dy, dz).offset(Cells.x(cell), Cells.y(cell) + 4, Cells.z(cell));
+            for (int i = 0; i < LOOKS; i++) {
+                BlockPos pos = middle.offset(level.getRandom().nextInt(17) - 8, level.getRandom().nextInt(9) - 3,
+                        level.getRandom().nextInt(17) - 8);
+                if (!level.isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock().getStateDefinition().getProperty("ripe") instanceof BooleanProperty ripe
+                        && !state.getValue(ripe)) {
+                    level.setBlock(pos, state.setValue(ripe, true), Block.UPDATE_CLIENTS);
+                    break;
+                }
             }
         }
     }
@@ -165,6 +196,7 @@ public class AncestorHeartEntity extends BlockEntity {
         dx = Tags.number(tag, "x", 0);
         dy = Tags.number(tag, "y", 0);
         dz = Tags.number(tag, "z", 0);
+        larders = Tags.numbers(tag, "larders");
         taken = Tags.number(tag, "taken", 0) != 0;
     }
 
@@ -174,6 +206,7 @@ public class AncestorHeartEntity extends BlockEntity {
         tag.putInt("x", dx);
         tag.putInt("y", dy);
         tag.putInt("z", dz);
+        tag.putIntArray("larders", larders);
         tag.putInt("taken", taken ? 1 : 0);
         return tag;
     }

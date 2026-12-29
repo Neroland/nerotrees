@@ -77,6 +77,7 @@ simple("cracked_wood", "Singing Wood")
 simple("charred_wood", "Charred Wood")
 simple("sap_vein", "Sap Vein", glowing("sap_vein"))
 simple("scar_vein", "Scar Vein", glowing("scar_vein"))
+simple("glow_moss", "Glowing Moss", glowing("glow_moss"))
 
 for half in ("bottom", "top"):
     MODELS["block/root_path_slab" + ("" if half == "bottom" else "_top")] = {
@@ -183,10 +184,13 @@ for tone in range(TONES):
     MODELS["block/glow_strand_%d" % tone] = lit_cross(kit.block("glow_strand_%d" % tone))
     MODELS["block/glow_strand_%d_end" % tone] = lit_cross(kit.block("glow_strand_%d_end" % tone), 15)
     MODELS["block/glow_cap_%d" % tone] = lit_cross(kit.block("glow_cap_%d" % tone), 13)
+    MODELS["block/glow_fern_%d" % tone] = lit_cross(kit.block("glow_fern_%d" % tone), 9)
+BLOCKSTATES["glow_fern"] = {"variants": {"tone=%d" % t: {"model": kit.block("glow_fern_%d" % t)} for t in range(TONES)}}
 BLOCKSTATES["glow_strand"] = {"variants": {"end=%s,tone=%d" % (str(end).lower(), t): {
     "model": kit.block("glow_strand_%d%s" % (t, "_end" if end else ""))} for end in (False, True) for t in range(TONES)}}
 BLOCKSTATES["glow_cap"] = {"variants": {"tone=%d" % t: {"model": kit.block("glow_cap_%d" % t)} for t in range(TONES)}}
 named("glow_strand", "Glowing Strand", None, picture("glow_strand", "glow_strand_0_end"))
+named("glow_fern", "Glowing Fern", None, picture("glow_fern", "glow_fern_0"))
 named("glow_cap", "Glowing Cap", None, picture("glow_cap", "glow_cap_1"))
 
 # ---- the Heart and its seed -----------------------------------------------------------------------------------
@@ -238,10 +242,12 @@ for name, pools in FINDS.items():
 
 WOOD = ["silver_bark", "silver_wood", "root_wood", "root_rib", "root_path", "root_path_slab", "cracked_wood", "charred_wood",
         "sap_vein", "scar_vein", "sap_door", "sap_knot"]
-OTHER = ["amber", "amber_lamp", "amber_scene", "geode_stone", "crystal_cluster", "glow_strand", "glow_cap", "ancestor_heart"]
+OTHER = ["amber", "amber_lamp", "amber_scene", "geode_stone", "crystal_cluster", "glow_strand", "glow_cap", "glow_fern",
+         "glow_moss", "ancestor_heart"]
 TAGS.update({
     "minecraft:block/mineable/axe": WOOD,
     "minecraft:block/mineable/pickaxe": ["amber", "amber_lamp", "amber_scene", "geode_stone", "crystal_cluster"],
+    "minecraft:block/mineable/hoe": ["glow_moss"],
     "minecraft:block/slabs": ["root_path_slab"],
     "minecraft:item/slabs": ["root_path_slab"],
     "minecraft:block/climbable": ["glow_strand"],

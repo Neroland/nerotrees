@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "nerotrees:ancestor_seed"
+    "nerotrees:ancestor_seed",
+    "nerotrees:grove_ribbon"
   ]
 }
