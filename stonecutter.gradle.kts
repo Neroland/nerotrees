@@ -2,6 +2,8 @@
 // The shared node configuration (Java release per line, repositories, common/ processing and renames, resource
 // overlays, legacy datapack rewrites, Eclipse projects) is za.co.neroland.controller; this file holds what
 // NeroTrees does differently.
+import za.co.neroland.gradle.jsonMap
+
 plugins {
     id("za.co.neroland.controller")
 }
@@ -26,6 +28,17 @@ neroland {
     // No syncModels / genAssets helpers.
     syncModels = false
     genAssetsScripts = emptyList()
+    // NeroTech's process recipes hold their ingredients in items[].ingredient.
+    legacyRecipes {
+        transform { json, toLegacy ->
+            val items = json["items"]
+            if (items is List<*>) {
+                json["items"] = items.map { e ->
+                    if (e is Map<*, *> && e["ingredient"] != null) LinkedHashMap(jsonMap(e)).apply { put("ingredient", toLegacy(e["ingredient"])) } else e
+                }
+            }
+        }
+    }
 
     // Mechanical renames for older Minecraft lines, applied after Neroland Core's baseline to the shared common/
     // source (and Stonecutter's generated loader source) of every node below `below`. Structural differences are
