@@ -15,6 +15,12 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
+import za.co.neroland.nerotrees.grow.Stage;
+import za.co.neroland.nerotrees.heart.Diary;
+import za.co.neroland.nerotrees.heart.Mood;
+import za.co.neroland.nerotrees.heart.Why;
+import za.co.neroland.nerotrees.knot.Whisper;
+
 /** Every complete lang key written in the sources is in {@code en_us.json}. */
 class LangKeysTest {
 
@@ -60,5 +66,31 @@ class LangKeysTest {
             }
         }
         assertTrue(missing.isEmpty(), "missing lang keys: " + missing);
+    }
+
+    /** Keys that are put together from a name. */
+    @Test
+    void everyNameHasItsWords() throws IOException {
+        Set<String> wanted = new TreeSet<>();
+        for (Why why : Why.values()) {
+            wanted.add(why.key());
+            if (why.good() < 0) {
+                wanted.add(why.need());
+            }
+        }
+        for (Diary.Event event : Diary.Event.values()) {
+            wanted.add("nerotrees.event." + event.id());
+        }
+        for (Whisper whisper : Whisper.values()) {
+            wanted.add("nerotrees.whisper." + whisper.getSerializedName());
+        }
+        for (Mood mood : Mood.values()) {
+            wanted.add("nerotrees.mood." + mood.id());
+        }
+        for (Stage stage : Stage.values()) {
+            wanted.add("nerotrees.stage." + stage.id());
+        }
+        wanted.removeAll(langKeys(root()));
+        assertTrue(wanted.isEmpty(), "missing lang keys: " + wanted);
     }
 }

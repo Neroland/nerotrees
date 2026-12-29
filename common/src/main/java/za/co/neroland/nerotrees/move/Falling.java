@@ -29,6 +29,7 @@ import za.co.neroland.nerotrees.grove.GroveGuard;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.HeartListener;
+import za.co.neroland.nerotrees.rings.Slices;
 
 /** Lets a tree without a face fall as one when a player cuts through its trunk. An elder never falls. */
 final class Falling implements HeartListener {
@@ -83,6 +84,10 @@ final class Falling implements HeartListener {
         if (fall == null) {
             return false;
         }
+        if (!player.hasInfiniteMaterials()) {
+            Slices.leave(level, cut.pos(), tree);
+        }
+        Groves.felled(tree);
         tree.lift();
         Moves.add(fall);
         return true;

@@ -47,8 +47,13 @@ public final class ModRegistries {
 
     /** The item of a block, with the block's name and a tooltip, in the creative tab. */
     public static RegistryEntry<Item> blockItem(String id, Supplier<? extends Block> block) {
-        RegistryEntry<Item> entry = ITEMS.register(id,
-                key -> new TreeBlockItem(block.get(), PropertiesCompat.item(key).useBlockDescriptionPrefix()));
+        return blockItem(id, block, "");
+    }
+
+    /** @param tooltip the key of its grey line, or empty for none */
+    public static RegistryEntry<Item> blockItem(String id, Supplier<? extends Block> block, String tooltip) {
+        RegistryEntry<Item> entry = ITEMS.register(id, key -> new TreeBlockItem(block.get(),
+                PropertiesCompat.item(key).useBlockDescriptionPrefix(), tooltip));
         ModCreativeTab.add(entry::get);
         return entry;
     }

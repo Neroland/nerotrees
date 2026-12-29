@@ -572,10 +572,10 @@ def register(g):
 
     def knot(lit):
         t = Tex()
-        t.orb(8, 8, 7.8, 7.8, OAK, square=3)
-        r = SAP if lit else OAK
+        t.orb(8, 8, 7.8, 7.8, PALE, square=3)
+        r = SAP if lit else PALE
         t.draw(2, 2, SWIRL, {"2": OAK[0], "3": OAK[2], "4": r[3], "5": r[4 if lit else 5], "*": r[5]})
-        t.set(8, 8, WHITE if lit else PALE[5])
+        t.set(8, 8, WHITE if lit else OAK[1])
         return t
 
     def knot_glow():
@@ -586,7 +586,7 @@ def register(g):
     block["whisper_knot"] = lambda: knot(False)
     block["whisper_knot_lit"] = lambda: knot(True)
     block["whisper_knot_glow"] = knot_glow
-    block["whisper_knot_side"] = lambda: wood_side(OAK, 21)
+    block["whisper_knot_side"] = lambda: wood_side(PALE, 21)
 
     def post():
         t = wood_side(PALE, 13)
@@ -880,12 +880,14 @@ def register(g):
                 if 1 < edge and x % 4 == 1 + (y > 8):
                     level = max(2, level - 1)
                 t.set(32 + x, y, GREY[level])
-        t.draw(48, 0, ["................", "......1111......", ".....111111.....", ".....111111..**.", ".....111111..**.", ".....111111.....", ".....111111.....",
-                       ".....111111.....", ".....111111.....", ".....111111.....", ".....111111.....", "..22.111111.....", "..22.111111.....", ".....111111.....",
-                       "......1111......", "................"], {"1": (34, 22, 34), "*": WHITE, "2": (255, 240, 214)})
-        grain(t, 0, 16, 32, 16)
-        t.rect(0, 29, 31, 31, GREY[1])
-        t.rect(0, 28, 31, 28, GREY[2])
+        t.draw(48, 0, ["................", ".....111111.....", "....11111111....", "...1111111***...", "...1111111***...", "...1111111***...", "...1111111111...",
+                       "...1111111111...", "...1111111111...", "...1111111111...", "...1221111111...", "...1221111111...", "...1111111111...", "....11111111....",
+                       ".....111111.....", "................"], {"1": (40, 24, 44), "*": WHITE, "2": (255, 226, 200)})
+        # Lids: smooth folds of bark, one below the other.
+        for y in range(16):
+            for x in range(32):
+                fold = (y + (x // 8) % 2) % 5
+                t.set(x, 16 + y, GREY[5 if fold == 0 else 3 if fold == 4 else 4])
         grain(t, 32, 16, 32, 16, 3)
         t.rect(32, 16, 63, 17, GREY[5])
         grain(t, 0, 32, 32, 16)
@@ -893,21 +895,23 @@ def register(g):
             t.set(x, 32, GREY[3])
             t.set(x + 1, 47, GREY[0])
         grain(t, 32, 32, 32, 16, 3)
-        t.rect(46, 33, 48, 44, GREY[5])
-        t.rect(49, 34, 51, 45, GREY[4])
-        t.rect(52, 36, 53, 46, GREY[1])
+        # Leaves for brows and beards: little overlapping scales with light on their tips.
+        for y in range(16):
+            for x in range(16):
+                row = y // 3
+                along = (x + row % 2 * 2) % 4
+                level = 5 if y % 3 == 0 and along in (1, 2) else 2 if y % 3 == 2 and along in (0, 3) else 4 if along < 3 else 3
+                t.set(x, 48 + y, GREY[level])
+        # Plain, a little darker along the lower edge.
+        t.rect(16, 48, 31, 63, WHITE)
+        t.rect(16, 61, 31, 63, GREY[5])
+        # The inside of a mouth.
         inside = steps("#3A1F2C", "#5E3140", "#9A5560")
-        for x in range(32):
-            for bottom, x0 in ((True, 0), (False, 32)):
-                u = (x - 15.5) / 15.5
-                bend = u * u * 7
-                middle = 57 - bend if bottom else 53 + bend
-                thick = 2.6 - abs(u) * 1.4 if abs(u) < 0.97 else 0
-                for y in range(48, 64):
-                    d = y + 0.5 - middle
-                    if abs(d) <= thick:
-                        t.set(x0 + x, y, inside[0 if d < 0.6 else 1])
-                    elif 0 < d - thick <= 1 and thick:
-                        t.set(x0 + x, y, inside[4])
+        t.rect(32, 48, 47, 63, inside[0])
+        t.rect(32, 58, 47, 63, inside[1])
+        t.draw(48, 48, ["................", ".....2222.......", "....222212......", "....221122......", ".222.21122222...", "22222.11.222222.",
+                        "221112**1112222.", "222111**111122..", ".2221.**.11222..", "..22.1111.222...", "...22211122.....", "..222211122.....",
+                        "..222112222.....", "..22222.2222....", "...222...22.....", "................"],
+               {"1": GREY[4], "2": WHITE, "*": (255, 208, 84)})
         return t
     entity["face"] = face

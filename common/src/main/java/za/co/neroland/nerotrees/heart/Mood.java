@@ -48,6 +48,6 @@ public enum Mood {
         if (night) {
             return DREAMING;
         }
-        return light && roomy && water >= 40 ? THRIVING : CONTENT;
+        return light && roomy && water >= Why.ENOUGH ? THRIVING : CONTENT;
     }
 }

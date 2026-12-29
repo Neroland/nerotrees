@@ -30,6 +30,14 @@ All notable changes to NeroTrees are documented here. The format follows
   `PRIVACY.md`. The setting `groveRetentionDays` says how long for owners who do not come back.
 - Grove Ribbon: tie it to a tree, and no Grove Tender fells it.
 - `/nerotrees plant`, `grow` and `info` for operators, and settings for how fast trees grow.
+- Elders have a face of their own: twelve characters that open their eyes when you come near, look at you, blink and
+  show how the tree feels. Leaves, sounds and small particles follow the mood of every tree.
+- Ring Slice: fell a living tree, cut its trunk with an axe and keep a slice with the rings of its life. It shows what happened
+  to the tree, never who did it.
+- Ring Lens: read the rings, the mood and the needs of a living tree without hurting it.
+- Whisper Knot: hangs on a living tree and gives a redstone signal for the one thing you choose.
+- A settings screen, from the mod list or with `/nerotrees-client settings`: reduced motion, moving leaves, faces and
+  distance.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 

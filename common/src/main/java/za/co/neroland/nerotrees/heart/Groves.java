@@ -94,6 +94,8 @@ public final class Groves {
     /** Common init. */
     public static void init() {
         listen(new Care());
+        listen(new Moods());
+        ticker(Moods::tick);
     }
 
     // For features.
@@ -345,6 +347,11 @@ public final class Groves {
             }
         }
         return false;
+    }
+
+    /** A whole tree is about to come down: the others hear of it as of any wound. */
+    public static void felled(HeartBlockEntity tree) {
+        tell("hurt", listener -> listener.hurt(tree, Diary.Event.CUT));
     }
 
     static void tell(String what, Consumer<HeartListener> call) {

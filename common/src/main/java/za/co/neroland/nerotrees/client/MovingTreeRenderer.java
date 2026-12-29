@@ -145,6 +145,10 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
     private static void sway(MovingLook look, State state, Vec3 near, float partial, boolean still, boolean rain) {
         ClientTree sway = look.sway;
         double now = ClientTrees.now(partial);
+        if (sway != null) {
+            BlockPos from = look.from();
+            sway.moved(new Vec3(state.x - from.getX() - 0.5, state.y - from.getY(), state.z - from.getZ() - 0.5));
+        }
         state.sways = sway != null && state.broken <= 0 && sway.frame(near, now, ClientTrees.reach(), still, rain);
         if (!state.sways || sway == null) {
             return;
@@ -207,11 +211,12 @@ public final class MovingTreeRenderer extends EntityRenderer<MovingTree, MovingT
                     ClientTrees.spent(start, 0, 0);
                 });
             }
-            for (Canvas.Pen pen : sway.canvas.pens()) {
-                if (!pen.empty()) {
-                    collector.submitCustomGeometry(pose, pen.type(), (at, out) -> pen.write(at.pose(), at.normal(), out));
-                }
-            }
+            sway.canvas.each(pen -> collector.submitCustomGeometry(pose, pen.type(), (at, out) -> {
+                long start = System.nanoTime();
+                pen.write(at.pose(), at.normal(), out);
+                nanos += System.nanoTime() - start;
+                ClientTrees.spent(start, 0, 0);
+            }));
         }
         pose.popPose();
     }

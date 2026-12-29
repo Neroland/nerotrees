@@ -21,6 +21,7 @@ import za.co.neroland.nerotrees.registry.ModDataComponents;
 import za.co.neroland.nerotrees.registry.ModMenus;
 import za.co.neroland.nerotrees.registry.content.GroveContent;
 import za.co.neroland.nerotrees.registry.content.MoveContent;
+import za.co.neroland.nerotrees.registry.content.RingContent;
 import za.co.neroland.nerotrees.registry.content.SpeciesContent;
 import za.co.neroland.nerotrees.registry.content.WildContent;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
@@ -60,6 +61,7 @@ public final class NeroTreesCommon {
         ModDataComponents.init();
         SpeciesContent.init();
         MoveContent.init();
+        RingContent.init();
         GroveContent.init();
         WildContent.init();
         ModMenus.init();

@@ -12,19 +12,24 @@ import za.co.neroland.nerotrees.platform.Services;
 
 /**
  * How this player likes to see trees: only for their own screen, kept in {@code config/nerotrees-client.properties} and
- * never sent anywhere. Changed with {@code /nerotrees-client}.
+ * never sent anywhere. Changed with its screen or {@code /nerotrees-client}.
  */
 public final class TreeSettings {
 
     public static final String FILE_NAME = "nerotrees-client.properties";
     private static final String MOTION = "reduced_motion";
     private static final String FACES = "faces";
+    private static final String LEAVES = "leaves";
     private static final String DISTANCE = "distance_percent";
+
+    /** What a player can choose from, in percent. */
+    static final int[] DISTANCES = {0, 50, 75, 100, 150, 200};
 
     private static TreeSettings mine = new TreeSettings();
 
     private boolean reducedMotion;
     private boolean faces = true;
+    private boolean leaves = true;
     private int distance = 100;
 
     TreeSettings() {
@@ -39,12 +44,18 @@ public final class TreeSettings {
         return mine.faces;
     }
 
+    /** Whether trees have the leaves that move at all, besides their blocks. */
+    public static boolean leaves() {
+        return mine.leaves;
+    }
+
     /** How far away trees still have moving leaves, in percent of the usual; 0 for none at all. */
     public static int distance() {
         return mine.distance;
     }
 
-    static void change(java.util.function.Consumer<TreeSettings> change) {
+    /** Changes them and writes them down. */
+    public static void change(java.util.function.Consumer<TreeSettings> change) {
         change.accept(mine);
         try {
             mine.write(file());
@@ -65,15 +76,30 @@ public final class TreeSettings {
         return Services.PLATFORM.getConfigDir().resolve(FILE_NAME);
     }
 
-    void setReducedMotion(boolean now) {
+    public void setReducedMotion(boolean now) {
         reducedMotion = now;
     }
 
-    void setFaces(boolean now) {
+    public void setFaces(boolean now) {
         faces = now;
     }
 
-    void setDistance(int percent) {
+    public void setLeaves(boolean now) {
+        leaves = now;
+    }
+
+    /** The next of {@link #DISTANCES}, and round again. */
+    public void nextDistance() {
+        for (int percent : DISTANCES) {
+            if (percent > distance) {
+                distance = percent;
+                return;
+            }
+        }
+        distance = DISTANCES[0];
+    }
+
+    public void setDistance(int percent) {
         distance = Math.max(0, Math.min(200, percent));
     }
 
@@ -89,6 +115,7 @@ public final class TreeSettings {
         }
         out.reducedMotion = "true".equalsIgnoreCase(lines.getProperty(MOTION, "").trim());
         out.faces = !"false".equalsIgnoreCase(lines.getProperty(FACES, "").trim());
+        out.leaves = !"false".equalsIgnoreCase(lines.getProperty(LEAVES, "").trim());
         try {
             out.setDistance(Integer.parseInt(lines.getProperty(DISTANCE, "").trim()));
         } catch (NumberFormatException e) {
@@ -101,6 +128,7 @@ public final class TreeSettings {
         Properties lines = new Properties();
         lines.setProperty(MOTION, Boolean.toString(reducedMotion));
         lines.setProperty(FACES, Boolean.toString(faces));
+        lines.setProperty(LEAVES, Boolean.toString(leaves));
         lines.setProperty(DISTANCE, Integer.toString(distance));
         Files.createDirectories(file.toAbsolutePath().getParent());
         try (OutputStream out = Files.newOutputStream(file)) {

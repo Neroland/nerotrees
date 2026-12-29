@@ -17,8 +17,11 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import net.minecraft.nbt.NbtOps;
 *///?}
 
+import org.jetbrains.annotations.Nullable;
+
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.item.SeedTraits;
+import za.co.neroland.nerotrees.rings.Reading;
 
 /** The data NeroTrees keeps on items. Before Minecraft 1.20.5 it lies in the item's tag under the same id. */
 public final class ModDataComponents {
@@ -37,9 +40,17 @@ public final class ModDataComponents {
     private static final RegistryEntry<DataComponentType<GlobalPos>> POST =
             COMPONENTS.register("post", key -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC)
                     .networkSynchronized(GlobalPos.STREAM_CODEC).build());
+
+    /** {@code nerotrees:reading}, what a Ring Slice remembers. */
+    private static final RegistryEntry<DataComponentType<Reading>> READING =
+            COMPONENTS.register("reading", key -> DataComponentType.<Reading>builder()
+                    .persistent(Reading.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(Reading.CODEC))
+                    .build());
     //?} else {
     /*private static final String TRAITS = NeroTreesCommon.MOD_ID + ":traits";
     private static final String POST = NeroTreesCommon.MOD_ID + ":post";
+    private static final String READING = NeroTreesCommon.MOD_ID + ":reading";
     *///?}
 
     private ModDataComponents() {
@@ -81,6 +92,26 @@ public final class ModDataComponents {
         /*bell.removeTagKey(POST);
         post.flatMap(at -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, at).result())
                 .ifPresent(tag -> bell.getOrCreateTag().put(POST, tag));
+        *///?}
+    }
+
+    /** What a Ring Slice remembers; null when it has never been part of a tree. */
+    public static @Nullable Reading reading(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.get(READING.get());
+        //?} else {
+        /*CompoundTag tag = stack.getTag();
+        return tag == null || !tag.contains(READING) ? null
+                : Reading.CODEC.parse(NbtOps.INSTANCE, tag.get(READING)).result().orElse(null);
+        *///?}
+    }
+
+    public static void setReading(ItemStack stack, Reading reading) {
+        //? if >=1.20.5 {
+        stack.set(READING.get(), reading);
+        //?} else {
+        /*Reading.CODEC.encodeStart(NbtOps.INSTANCE, reading).result()
+                .ifPresent(tag -> stack.getOrCreateTag().put(READING, tag));
         *///?}
     }
 
