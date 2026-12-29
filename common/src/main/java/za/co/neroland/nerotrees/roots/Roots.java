@@ -49,6 +49,8 @@ public final class Roots {
     private final int bottom;
     private final int high;
     private final List<List<float[]>> cages = new ArrayList<>();
+    /** What stands in the hollows by plan. Only read once it is made, so pieces on other threads may share it. */
+    private final Int2IntOpenHashMap things = new Int2IntOpenHashMap();
 
     public Roots(RootPlan plan) {
         this.plan = plan;
@@ -56,6 +58,9 @@ public final class Roots {
         this.seed = plan.seed() ^ 0x5EEDL;
         this.bottom = -plan.depth() - 1;
         this.high = TOP - bottom + 1;
+        for (Layout.Thing thing : layout.things) {
+            things.put(thing.cell(), thing.bit());
+        }
         cage();
     }
 
@@ -268,15 +273,14 @@ public final class Roots {
         @SuppressWarnings("unchecked")
         private final List<Lane>[] lanes = new List[SPAN * SPAN];
         private final List<Layout.Room> halls = new ArrayList<>();
-        private final Int2IntOpenHashMap things = new Int2IntOpenHashMap();
+        /** One bit for each place of a column, two numbers a column: what is hollow, and what touches it. */
+        private final long[] openBits = new long[2 * SPAN * SPAN];
+        private final long[] wallBits = new long[2 * SPAN * SPAN];
 
         private Piece(int x0, int z0) {
             this.x0 = x0;
             this.z0 = z0;
             java.util.Arrays.fill(bits, NONE);
-            for (Layout.Thing thing : layout.things) {
-                things.put(thing.cell(), thing.bit());
-            }
         }
 
         private int at(int x, int y, int z) {
@@ -288,8 +292,39 @@ public final class Roots {
         }
 
         private boolean open(int x, int y, int z) {
-            int bit = get(x, y, z);
-            return bit != NONE && !Bit.bit(bit).shell();
+            return y >= bottom && y <= TOP && has(openBits, (x - x0 + PAD) * SPAN + z - z0 + PAD, y - bottom);
+        }
+
+        private static boolean has(long[] all, int column, int up) {
+            return (all[2 * column + (up >> 6)] >>> up & 1) != 0;
+        }
+
+        /** Notes which places are hollow, and which touch one, corners included. */
+        private void outline() {
+            for (int column = 0; column < SPAN * SPAN; column++) {
+                for (int up = 0; up < high; up++) {
+                    int bit = bits[column * high + up];
+                    if (bit != NONE && !Bit.bit(bit).shell()) {
+                        openBits[2 * column + (up >> 6)] |= 1L << up;
+                    }
+                }
+            }
+            for (int x = 1; x < SPAN - 1; x++) {
+                for (int z = 1; z < SPAN - 1; z++) {
+                    long low = 0;
+                    long top = 0;
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            int column = (x + dx) * SPAN + z + dz;
+                            low |= openBits[2 * column];
+                            top |= openBits[2 * column + 1];
+                        }
+                    }
+                    int column = x * SPAN + z;
+                    wallBits[2 * column] = low | low << 1 | low >>> 1 | top << 63;
+                    wallBits[2 * column + 1] = top | top << 1 | top >>> 1 | low >>> 63;
+                }
+            }
         }
 
         private void set(int x, int y, int z, int bit) {
@@ -314,6 +349,7 @@ public final class Roots {
                     hollow(x, z);
                 }
             }
+            outline();
             IntArrayList shell = new IntArrayList();
             IntArrayList shellBits = new IntArrayList();
             IntArrayList inside = new IntArrayList();
@@ -475,18 +511,10 @@ public final class Roots {
 
         private int wood(int x, int y, int z) {
             int mound = mound(x, y, z);
-            boolean wall = false;
-            for (int dx = -1; dx <= 1 && !wall; dx++) {
-                for (int dy = -1; dy <= 1 && !wall; dy++) {
-                    for (int dz = -1; dz <= 1 && !wall; dz++) {
-                        wall = open(x + dx, y + dy, z + dz);
-                    }
-                }
-            }
             if (y >= 0) {
                 return mound;
             }
-            if (!wall) {
+            if (!walled(x, y, z)) {
                 if (mound != NONE) {
                     return mound;
                 }
@@ -505,16 +533,7 @@ public final class Roots {
         }
 
         private boolean walled(int x, int y, int z) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dy = -1; dy <= 1; dy++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (open(x + dx, y + dy, z + dz)) {
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
+            return y >= bottom && y <= TOP && has(wallBits, (x - x0 + PAD) * SPAN + z - z0 + PAD, y - bottom);
         }
 
         /** The swollen foot of the tree over the hall behind the door, and the great roots that run out from it. */

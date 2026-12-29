@@ -32,6 +32,7 @@ import za.co.neroland.nerotrees.grow.Grower;
 import za.co.neroland.nerotrees.roots.Hall;
 import za.co.neroland.nerotrees.roots.RootPlan;
 import za.co.neroland.nerotrees.roots.Roots;
+import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
 /**
  * Where the wild Ancestors of a world stand. It follows from the seed of the world and its shape alone, so every chunk finds
@@ -58,6 +59,8 @@ public final class WildAncestors {
         final BlockPos heart;
         final AncestorStory story;
         private @Nullable Roots roots;
+        private @Nullable RootDress dress;
+        private @Nullable SpeciesCatalog dressed;
 
         Site(BlockPos heart, AncestorStory story) {
             this.heart = heart;
@@ -69,6 +72,17 @@ public final class WildAncestors {
             if (now == null) {
                 now = new Roots(story.plan());
                 roots = now;
+            }
+            return now;
+        }
+
+        /** The blocks of its roots, the same for every chunk until the species change. */
+        synchronized RootDress dress(SpeciesCatalog catalog) {
+            RootDress now = dress;
+            if (now == null || dressed != catalog) {
+                now = new RootDress(story, roots().heart(), catalog);
+                dress = now;
+                dressed = catalog;
             }
             return now;
         }

@@ -31,6 +31,10 @@ public interface HeartListener {
     default void joined(HeartBlockEntity tree) {
     }
 
+    /** It is not loaded any more, or gone. Nothing in here may touch the world: chunks unload around it. */
+    default void left(HeartBlockEntity tree) {
+    }
+
     /**
      * About every five seconds.
      *
