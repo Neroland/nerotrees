@@ -38,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import za.co.neroland.nerotrees.block.LivingBlock;
+import za.co.neroland.nerotrees.block.StrandBlock;
 import za.co.neroland.nerotrees.client.mesh.BlockMesh;
 import za.co.neroland.nerotrees.client.mesh.Veil;
 import za.co.neroland.nerotrees.compat.Tags;
@@ -227,8 +228,14 @@ final class MovingLook {
             BlockMesh.Follows follows = hips > 0 ? (cx, cy, cz) -> (float) Gait.strides(cy, hips)
                     : (cx, cy, cz) -> (float) Gait.follows(Math.hypot(cx, cz), stiff, ends[leg]);
             boolean solid = ModelBlockRenderer.forceOpaque(leaves, state);
+            // In the middle of a curtain one of its two crossed pictures is enough, the same one all the way down.
+            int only = curtain(blocks, pos, state) ? Math.floorMod((x + z) >> 1, 2) : -1;
+            int[] count = {0};
             renderer.tesselateBlock((qx, qy, qz, quad, instance) -> {
                 boolean inner = false;
+                if (only >= 0 && count[0]++ / 2 % 2 != only) {
+                    return;
+                }
                 if (leaf) {
                     // Between leaves only what can be seen through the outermost ones.
                     BlockPos beside = pos.relative(quad.direction());
@@ -254,6 +261,19 @@ final class MovingLook {
 
     private static boolean leaf(BlockState state) {
         return state.is(BlockTags.LEAVES) && !LivingBlock.woody(state);
+    }
+
+    /** Whether it is a strand with others, or leaves, on two sides at least. */
+    private static boolean curtain(Long2ObjectOpenHashMap<BlockState> blocks, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof StrandBlock)) {
+            return false;
+        }
+        int sides = 0;
+        for (Direction way : Direction.Plane.HORIZONTAL) {
+            BlockState beside = blocks.get(pos.relative(way).asLong());
+            sides += beside != null && (leaf(beside) || beside.getBlock() instanceof StrandBlock) ? 1 : 0;
+        }
+        return sides >= 2;
     }
 
     /** Whether something can be seen of a block from outside. */

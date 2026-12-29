@@ -15,9 +15,13 @@ import net.neoforged.fml.ModList;
 import za.co.neroland.nerolandcore.energy.NeroEnergyStorage;
 import za.co.neroland.nerolandcore.platform.EnergyLookup;
 import za.co.neroland.nerotrees.compat.Siblings;
+import za.co.neroland.nerotrees.grow.Boughs;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Groves;
+import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
+import za.co.neroland.nerotrees.move.Refusal;
+import za.co.neroland.nerotrees.move.Walking;
 
 /** What trees do for fields and machines, with and without the other Neroland mods. */
 final class TieTests {
@@ -103,8 +107,42 @@ final class TieTests {
             Siblings.barren(field.level, tree);
             field.check(Siblings.scrub(field.level, field.heart, 5) >= 0, "less than nothing was scrubbed");
             field.check(Siblings.mayOpen(field.player, field.level, field.heart), "a door of nobody is shut");
+            Siblings.goodDay(field.level, field.heart, 1);
+            Siblings.offerBough(field.level, field.heart);
             field.check(Siblings.failed().isEmpty(), "these answer differently: " + Siblings.failed());
         }).start();
+    }
+
+    /** A nest on a bough: the tree leaves it alone when it mends itself, and does not walk off with it. */
+    static void aNestStays(GameTestHelper helper) {
+        Field field = Field.alone(helper);
+        Identifier id = Identifier.fromNamespaceAndPath("nerocreatures", "wild_nest");
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) {
+            field.check(!ModList.get().isLoaded("nerocreatures"), "there is no " + id);
+            helper.succeed();
+            return;
+        }
+        BlockState nest = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
+        BlockPos[] at = new BlockPos[1];
+        Refusal[] why = new Refusal[1];
+        field.steps().now(() -> {
+            place(field, "strider_elm");
+            HeartBlockEntity tree = field.tree();
+            int[] boughs = Boughs.of(tree.plan());
+            field.check(boughs.length > 0, "no bough is free");
+            at[0] = tree.posOf(boughs[boughs.length / 2]);
+            field.level.setBlockAndUpdate(at[0], nest);
+            field.sleep(3);
+        }).then(() -> field.tree().data().thought > field.level.getGameTime() - 200).then(() -> !field.tree().growing())
+                .now(() -> {
+                    field.check(field.level.getBlockState(at[0]).is(nest.getBlock()), "the tree grew over the nest");
+                    new Walking.Call(field.level, field.tree(), field.heart.offset(10, 0, 0), pos -> true)
+                            .refuses(refusal -> why[0] = refusal).go();
+                }).then(() -> why[0] != null).now(() -> {
+                    field.check(why[0] == Refusal.NEST, "it stays because of " + why[0]);
+                    field.level.setBlockAndUpdate(at[0], Blocks.AIR.defaultBlockState());
+                    Groves.clear(field.level, field.tree());
+                }).start();
     }
 
     private static boolean tagged(ItemStack stack, String mod, String tag) {

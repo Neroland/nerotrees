@@ -17,6 +17,7 @@ public final class Siblings {
     static final Sibling NEROSPACE = new Sibling("nerospace");
     static final Sibling NEROTECH = new Sibling("nerotech");
     static final Sibling NEROSECURITY = new Sibling("nerosecurity");
+    static final Sibling NEROCREATURES = new Sibling("nerocreatures");
 
     private Siblings() {
     }
@@ -26,6 +27,7 @@ public final class Siblings {
         NEROSPACE.init();
         NEROTECH.init();
         NEROSECURITY.init();
+        NEROCREATURES.init();
     }
 
     /** Nerospace: makes the ground round {@code center} friendlier, up to {@code stage} (1 to 3). */
@@ -48,8 +50,26 @@ public final class Siblings {
         return NEROSECURITY.ask(true, () -> NeroSecurityBridge.mayOpen(player, level, pos));
     }
 
+    /** NeroCreatures: a grove has had a day of this {@code health} (0 to 1), which is good for the wild round it. */
+    public static void goodDay(ServerLevel level, BlockPos grove, double health) {
+        NEROCREATURES.ask(false, () -> {
+            NeroCreaturesBridge.goodDay(level, grove, health);
+            return true;
+        });
+    }
+
+    /** NeroCreatures: offers the air on top of a bough to whatever nests in the wild. Whether something moved in. */
+    public static boolean offerBough(ServerLevel level, BlockPos site) {
+        return NEROCREATURES.ask(false, () -> NeroCreaturesBridge.offerBough(level, site));
+    }
+
+    /** Whether anybody would hear of the two above. */
+    public static boolean wild() {
+        return NEROCREATURES.ask(false, () -> true);
+    }
+
     /** The installed mods that NeroTrees goes on without, because a call to them failed. */
     public static List<String> failed() {
-        return Stream.of(NEROSPACE, NEROTECH, NEROSECURITY).filter(Sibling::failed).map(Sibling::toString).toList();
+        return Stream.of(NEROSPACE, NEROTECH, NEROSECURITY, NEROCREATURES).filter(Sibling::failed).map(Sibling::toString).toList();
     }
 }

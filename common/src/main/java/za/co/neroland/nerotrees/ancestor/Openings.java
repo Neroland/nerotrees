@@ -58,6 +58,9 @@ public final class Openings {
     private static final Map<UUID, Asked> ASKED = new HashMap<>();
     private static final Map<BlockPos, Long> SAID = new HashMap<>();
     private static long lastTook;
+    /** A server that has just started begins slowly, and works at full speed after so many ticks of this. */
+    private static final int WARM = 300;
+    private static int worked;
 
     private Openings() {
     }
@@ -159,7 +162,7 @@ public final class Openings {
             if (left <= 0) {
                 break;
             }
-            left -= opening.work(left);
+            left -= opening.work(left, Math.min(1, ++worked / (float) WARM));
             // Whoever had a turn goes to the end.
             RUNNING.remove(opening.tree);
             RUNNING.put(opening.tree, opening);
@@ -175,9 +178,16 @@ public final class Openings {
         }
     }
 
+    /** What a player said or asked in the last seconds. */
+    public static void forget(UUID player) {
+        ASKED.remove(player);
+        FarRoots.forget(player);
+    }
+
     /** Everything is saved with the trees. */
     public static void stop() {
         RUNNING.clear();
+        worked = 0;
         ASKED.clear();
         SAID.clear();
         WildAncestors.forget();

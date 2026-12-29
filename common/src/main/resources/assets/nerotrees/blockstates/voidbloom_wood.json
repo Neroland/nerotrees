@@ -1,16 +1,49 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "nerotrees:block/voidbloom_wood",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "nerotrees:block/voidbloom_wood"
-    },
-    "axis=z": {
-      "model": "nerotrees:block/voidbloom_wood",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "nerotrees:block/voidbloom_wood",
+        "x": 90,
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "nerotrees:block/voidbloom_wood_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "nerotrees:block/voidbloom_wood_2",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "nerotrees:block/voidbloom_wood",
+        "weight": 2
+      },
+      {
+        "model": "nerotrees:block/voidbloom_wood_1"
+      },
+      {
+        "model": "nerotrees:block/voidbloom_wood_2"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "nerotrees:block/voidbloom_wood",
+        "x": 90,
+        "weight": 2
+      },
+      {
+        "model": "nerotrees:block/voidbloom_wood_1",
+        "x": 90
+      },
+      {
+        "model": "nerotrees:block/voidbloom_wood_2",
+        "x": 90
+      }
+    ]
   }
 }

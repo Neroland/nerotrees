@@ -40,6 +40,8 @@ public final class ModTags {
     public static final TagKey<Block> ANCESTOR = block("ancestor");
     /** What grows on a tree and goes with it when it walks: fruit, nests, gifts. Never what a player builds. */
     public static final TagKey<Block> GOES_ALONG = block("goes_along");
+    /** A tree with such a block on it does not walk: something lives there. */
+    public static final TagKey<Block> HOLDS_STILL = block("holds_still");
 
     /** Ore a wild tree stands over. */
     public static final TagKey<Block> SHOWS_ORE = block("shows_ore");

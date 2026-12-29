@@ -51,6 +51,43 @@ public final class RoomKeeper implements HeartListener {
         }
     }
 
+    /** The trunk grows thicker and the room in it wider: its doors go outwards with the wall they stand in. */
+    @Override
+    public void grew(HeartBlockEntity tree, int from, int to) {
+        Dress dress = tree.dress();
+        if (dress == null || dress.room().openings().length == 0 || !(tree.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        Plan plan = tree.plan();
+        Room room = dress.room();
+        for (int i = 0; plan != null && i < room.openings().length / 3; i++) {
+            int cell = room.openings()[i * 3];
+            BlockPos at = tree.posOf(cell);
+            BlockState low = level.getBlockState(at);
+            BlockState high = level.getBlockState(at.above());
+            int above = room.opening(Cells.move(cell, 0, 1, 0));
+            if (!(low.getBlock() instanceof DoorBlock) || low.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER
+                    || !high.is(low.getBlock()) || above < 0) {
+                continue;
+            }
+            Room next = room.follow(plan, i, above);
+            BlockPos there = tree.posOf(next.openings()[i * 3]);
+            if (there.equals(at)) {
+                room = next;
+            } else if (level.getBlockState(there).isAir() && level.getBlockState(there.above()).isAir()) {
+                int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+                level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), quiet);
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), quiet);
+                level.setBlock(there, low, quiet);
+                level.setBlock(there.above(), high, quiet);
+                room = next;
+            }
+        }
+        if (!room.equals(dress.room())) {
+            Rooms.set(tree, room);
+        }
+    }
+
     @Override
     public InteractionResult use(HeartBlockEntity tree, BlockPos pos, BlockState state, ServerPlayer player,
             InteractionHand hand, ItemStack stack) {

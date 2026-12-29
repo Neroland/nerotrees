@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerotrees.grow.Stage;
@@ -52,5 +54,16 @@ class WildRulesTest {
         assertTrue(WildRules.meets(a, new int[] {12, 0, 20, 10}, 2));
         assertFalse(WildRules.meets(a, new int[] {13, 0, 20, 10}, 2));
         assertFalse(WildRules.meets(a, new int[] {0, -9, 10, -3}, 2));
+    }
+
+    @Test
+    void aTreeKeepsOffHousesButNotOffWhatLiesDeepBelow() {
+        BoundingBox house = new BoundingBox(100, 64, 100, 110, 72, 110);
+        assertTrue(WildRules.inTheWay(house, 105, 64, 105, 9));
+        assertTrue(WildRules.inTheWay(house, 119, 66, 105, 9));
+        assertFalse(WildRules.inTheWay(house, 120, 66, 105, 9));
+        assertFalse(WildRules.inTheWay(house, 105, 64, 90, 9));
+        BoundingBox mine = new BoundingBox(100, 10, 100, 110, 20, 110);
+        assertFalse(WildRules.inTheWay(mine, 105, 64, 105, 9));
     }
 }

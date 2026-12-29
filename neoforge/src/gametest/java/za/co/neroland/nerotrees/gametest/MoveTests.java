@@ -108,6 +108,34 @@ final class MoveTests {
         }).start();
     }
 
+    /** A hut stands where the tree comes down: it stays as it is, and so does the bed of flowers beside it. */
+    static void aFallSparesAHouse(GameTestHelper helper) {
+        Field field = new Field(helper);
+        Map<BlockPos, BlockState> hut = new HashMap<>();
+        field.steps().then(() -> Moves.calm(server(field)) || save(field)).now(() -> {
+            plant(field, "heartoak", field.heart, Stage.SAPLING);
+            for (BlockPos pos : BlockPos.betweenClosed(field.heart.offset(-10, 0, -3), field.heart.offset(-6, 3, 3))) {
+                boolean wall = Math.abs(pos.getX() - field.heart.getX() + 8) == 2 || pos.getY() - field.heart.getY() == 3
+                        || Math.abs(pos.getZ() - field.heart.getZ()) == 3;
+                if (field.level.getBlockState(pos).isAir()) {
+                    BlockState state = (wall ? Blocks.GLASS : Blocks.TORCH).defaultBlockState();
+                    if (wall || pos.getY() == field.heart.getY()) {
+                        field.level.setBlockAndUpdate(pos, state);
+                        hut.put(pos.immutable(), state);
+                    }
+                }
+            }
+            field.check(hut.size() > 60, "a hut of only " + hut.size() + " blocks");
+            field.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE));
+            field.player.gameMode.destroyBlock(field.heart.above());
+        }).then(wait(12)).now(() -> field.check(Moves.running() == 1, "the hut holds it up"))
+                .then(() -> Moves.calm(server(field)) || save(field)).now(() -> {
+            field.check(Groves.heartAt(field.level, field.heart) == null, "it did not fall");
+            hut.forEach((pos, state) -> field.check(field.level.getBlockState(pos) == state,
+                    "the tree broke " + state + " at " + pos.subtract(field.heart)));
+        }).start();
+    }
+
     /** What the wood of the tree gives, log by log. @return how many blocks of wood */
     private static int logs(Field field, Map<String, Integer> gives, ItemStack axe) {
         HeartBlockEntity tree = field.tree();

@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.ancestor.AncestorStory;
 import za.co.neroland.nerotrees.ancestor.Openings;
+import za.co.neroland.nerotrees.ancestor.WildAncestors;
 import za.co.neroland.nerotrees.block.SapDoorBlock;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Stage;
@@ -300,5 +301,18 @@ final class AncestorTests {
         if (!right) {
             throw helper.assertionException(otherwise);
         }
+    }
+
+    /** The hint for the way to a wild one leaves out land that was made without it. */
+    static void onlyPointsAtLandWithOne(GameTestHelper helper) {
+        Field field = new Field(helper);
+        java.util.List<java.util.concurrent.CompletableFuture<Boolean>> asked = new java.util.ArrayList<>();
+        field.steps().now(() -> {
+            asked.add(WildAncestors.stands(field.level, field.heart));
+            asked.add(WildAncestors.stands(field.level, field.heart.offset(400_000, 0, 400_000)));
+        }).then(() -> asked.stream().allMatch(java.util.concurrent.CompletableFuture::isDone)).now(() -> {
+            field.check(!asked.get(0).join(), "it points at bare land");
+            field.check(asked.get(1).join(), "it leaves out land nobody has seen");
+        }).start();
     }
 }

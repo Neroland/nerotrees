@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.BlockPos;
@@ -123,8 +124,8 @@ public final class WildAncestors {
                 && Math.abs((site.heart.getZ() >> 4) - chunkZ) <= 2;
     }
 
-    /** The nearest one within {@code squares} squares, or null. It works out a good deal of ground: not for the server thread. */
-    public static @Nullable BlockPos nearest(ServerLevel level, BlockPos from, int squares) {
+    /** The nearest one within {@code squares} squares that is not in {@code but}, or null. It works out a good deal of ground: not for the server thread. */
+    public static @Nullable BlockPos nearest(ServerLevel level, BlockPos from, int squares, Set<BlockPos> but) {
         int side = side();
         if (side == 0) {
             return null;
@@ -139,7 +140,7 @@ public final class WildAncestors {
                         continue;
                     }
                     Site site = of(level, side, x + dx, z + dz);
-                    if (site != null && (best == null || flat(site.heart, from) < flat(best, from))) {
+                    if (site != null && !but.contains(site.heart) && (best == null || flat(site.heart, from) < flat(best, from))) {
                         best = site.heart;
                     }
                 }
@@ -150,6 +151,11 @@ public final class WildAncestors {
             }
         }
         return best;
+    }
+
+    /** Whether the one that belongs at {@code heart} is there, or its land is still to be made. Never loads a chunk. */
+    public static java.util.concurrent.CompletableFuture<Boolean> stands(ServerLevel level, BlockPos heart) {
+        return FarRoots.stands(level, heart);
     }
 
     private static double flat(BlockPos a, BlockPos b) {

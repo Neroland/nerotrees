@@ -63,6 +63,12 @@ final class RootDress {
         return state;
     }
 
+    void all(int[] cells, int[] packed) {
+        for (int i = 0; i < cells.length; i++) {
+            state(cells[i], packed[i]);
+        }
+    }
+
     BlockState state(int cell, int packed) {
         int which = Bit.which(packed);
         Direction held = SIDES[Math.min(5, Bit.side(packed))];

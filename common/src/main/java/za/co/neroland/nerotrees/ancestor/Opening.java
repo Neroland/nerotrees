@@ -77,7 +77,6 @@ final class Opening {
     private int step;
     private int cursor;
 
-    private @Nullable RootDress dress;
     /** The piece in work, or -1. */
     private int piece = -1;
     private @Nullable CompletableFuture<Cut> slice;
@@ -96,15 +95,22 @@ final class Opening {
         }
     }
 
-    /** The roots, and their pieces from the trunk outwards. */
-    private record Made(Roots roots, List<int[]> pieces) {
+    /** The roots, their pieces from the trunk outwards, and what they look like. */
+    private record Made(Roots roots, List<int[]> pieces, RootDress dress) {
 
-        static Made of(AncestorStory story, int x0, int z0) {
+        static Made of(AncestorStory story, SpeciesCatalog species, int x0, int z0) {
             Roots roots = new Roots(story.plan());
             List<int[]> pieces = new ArrayList<>(roots.pieces(x0, z0));
             pieces.sort(Comparator.comparingInt((int[] one) -> far(one)).thenComparingInt(one -> one[0])
                     .thenComparingInt(one -> one[1]));
-            return new Made(roots, pieces);
+            RootDress dress = new RootDress(story, roots.heart(), species);
+            if (!pieces.isEmpty()) {
+                // Everything that is asked for the first time takes its time, so that happens here.
+                Roots.Slice first = roots.slice(pieces.get(0)[0], pieces.get(0)[1]);
+                dress.all(first.shell(), first.shellBits());
+                dress.all(first.hollow(), first.hollowBits());
+            }
+            return new Made(roots, pieces, dress);
         }
     }
 
@@ -130,7 +136,8 @@ final class Opening {
             chunks[i] = ChunkPos.pack((heart.getX() >> 4) + raw[2 * i], (heart.getZ() >> 4) + raw[2 * i + 1]);
         }
         this.allowed = new LongList(chunks);
-        this.made = CompletableFuture.supplyAsync(() -> Made.of(story, -(heart.getX() & 15), -(heart.getZ() & 15)),
+        SpeciesCatalog species = SpeciesCatalog.of(level);
+        this.made = CompletableFuture.supplyAsync(() -> Made.of(story, species, -(heart.getX() & 15), -(heart.getZ() & 15)),
                 Util.backgroundExecutor());
     }
 
@@ -220,8 +227,9 @@ final class Opening {
         return used;
     }
 
-    int work(int blocks) {
-        return work(blocks, LOOKS);
+    /** @param warm how warm the game has become, 0 to 1: a fresh one takes far longer for the same work */
+    int work(int blocks, float warm) {
+        return work(Math.max(1, Math.round(blocks * warm)), Math.max(LOOKS_ROUND, Math.round(LOOKS * warm)));
     }
 
     private boolean late(long until) {
@@ -329,9 +337,6 @@ final class Opening {
     private int dig(int blocks, long until) {
         Roots roots = made.join().roots();
         List<int[]> all = made.join().pieces();
-        if (dress == null) {
-            dress = new RootDress(story, roots.heart(), SpeciesCatalog.of(level));
-        }
         int used = 0;
         while (used < blocks && looks > 0 && step < DONE && !late(until)) {
             if (piece < 0 && !choose(all)) {
@@ -465,7 +470,7 @@ final class Opening {
     private boolean swell(int cell, int bit) {
         BlockPos pos = tree.posOf(cell);
         BlockState now = level.getBlockState(pos);
-        BlockState to = java.util.Objects.requireNonNull(dress).state(cell, bit);
+        BlockState to = made.join().dress().state(cell, bit);
         if (now == to || level.isOutsideBuildHeight(pos) || !RootGround.passes(now, false)
                 || nearBuilt(pos)) {
             return false;
@@ -483,7 +488,7 @@ final class Opening {
     private boolean hollow(int cell, int bit) {
         BlockPos pos = tree.posOf(cell);
         BlockState now = level.getBlockState(pos);
-        BlockState to = java.util.Objects.requireNonNull(dress).state(cell, bit);
+        BlockState to = made.join().dress().state(cell, bit);
         if (now == to || level.isOutsideBuildHeight(pos)) {
             return false;
         }

@@ -20,6 +20,7 @@ All notable changes to NeroTrees are documented here. The format follows
 - Saplings and mature trees fall as one when you cut the trunk: they tip away from you and leave their wood in a line. Sneak
   to take one log. A tree with something built on it stays up, and elders never fall. Settings: `treesFall`,
   `fallingTreeDamage` (0 by default). After a crash, a tree that was falling still gives everything it had.
+- The bark of every species has three pictures, and grafted boughs of a Larder Tree show the green of the fruit they bear.
 - Elders of the Strider Elm, Lantern Willow and Chimewood can walk. Call one with the Wander Bell, or join two Wander Posts
   with the bell to send it along a route. A Strider Elm carries up to 256 blocks built on it, with everything in them, and
   posts load and unload its chests. The ground is left as it was. Settings: `treesWalk`, `wanderReach`, `wanderPostStaySeconds`.
@@ -70,7 +71,10 @@ All notable changes to NeroTrees are documented here. The format follows
 - With NeroAgriculture, both dishes can be cooked in a kitchen. With NeroStorage, tree seeds go into the Seed Pouch, and a
   Crate Dolly leaves the Heart of a tree alone.
 - With NeroFactions, six contracts ask for what trees give. With NeroEconomy, it has a price. With NeroRuins, old seeds lie in
-  vaults.
+  vaults, and now and then a relic lies among the deepest roots of an Ancestor.
+- With NeroCreatures, a healthy grove raises the balance of the wild around it, and creatures nest on the boughs of elders.
+  A tree with a nest stays where it is.
+- With NeroShips, a hull of living logs closes small holes by itself.
 - With NeroEvents, two stories: The Blight and The Great Bloom.
 
 ### Fixed

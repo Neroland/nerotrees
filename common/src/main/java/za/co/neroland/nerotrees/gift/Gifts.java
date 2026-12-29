@@ -50,6 +50,10 @@ public final class Gifts implements HeartListener {
             id("night_plum"));
     public static final Identifier MOON_CHEESE = id("moon_cheese");
 
+    /** The leaves of a Larder Tree have so many shades of green. After them comes one for each other food, then the light one. */
+    private static final int GREENS = 4;
+    public static final int LIGHT = GREENS + 3;
+
     private static final String KEY = "gifts";
     private static final String KEPT = "kept";
     private static final String NEXT = "nextGift";
@@ -247,6 +251,12 @@ public final class Gifts implements HeartListener {
         if (of == null) {
             return null;
         }
+        Identifier gives = food(own, of, grafts, graft);
+        return BuiltInRegistries.BLOCK.getOptional(gives).orElse(null) instanceof GiftBlock block ? block : null;
+    }
+
+    /** What the graft {@code of} number {@code graft} bears: on a Larder Tree every Larder branch brings another food. */
+    private static Identifier food(@Nullable Species own, Species of, List<Identifier> grafts, int graft) {
         Identifier gives = of.gift();
         if (graft > 0 && own != null && larder(own.gift()) && gives.equals(FOODS.get(0))) {
             int nth = 0;
@@ -256,7 +266,16 @@ public final class Gifts implements HeartListener {
             Identifier food = GiftRules.food(own.gift(), FOODS, nth);
             gives = food == null ? gives : food;
         }
-        return BuiltInRegistries.BLOCK.getOptional(gives).orElse(null) instanceof GiftBlock block ? block : null;
+        return gives;
+    }
+
+    /**
+     * The first shade of the leaves around the food of a Larder branch, so that every branch of a Larder Tree has a colour
+     * of its own; 0 for a branch with the leaves of its species.
+     */
+    public static int shade(@Nullable Species own, Species of, List<Identifier> grafts, int graft) {
+        int food = FOODS.indexOf(of.gift()) == 0 ? FOODS.indexOf(food(own, of, grafts, graft)) : 0;
+        return food > 0 ? GREENS + food - 1 : 0;
     }
 
     /** Whether a tree that bears this is a Larder Tree. */

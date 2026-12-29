@@ -21,7 +21,7 @@ public final class LeafFinishes {
             Map.entry("strider_elm", 0xF8705C),
             Map.entry("hollowheart", 0x5CB276),
             Map.entry("thornguard", 0xE94C3C),
-            Map.entry("airbloom", 0xB9F4DF),
+            Map.entry("airbloom", 0x92F0D8),
             Map.entry("emberpalm", 0xF9603A),
             Map.entry("frostspire", 0x9496F8),
             Map.entry("voidbloom", 0xE064D4),

@@ -14,7 +14,9 @@ NeroTrees needs only Neroland Core. With other mods of the family installed, tre
 | NeroFactions | Six contracts ask for food, seeds, air pods, Ember Nuts and Heartsap |
 | NeroEconomy | What trees give has a price |
 | NeroEvents | Two stories: The Blight and The Great Bloom |
-| NeroRuins | Old tree seeds can lie in a vault |
+| NeroRuins | Old tree seeds can lie in a vault, and now and then a relic lies among the deepest roots of an Ancestor |
+| NeroCreatures | A healthy grove raises the balance of the wild around it, and creatures nest on the boughs of elders. A tree with a nest does not walk |
+| NeroShips | A hull of living logs closes small holes by itself |
 | NeroDecor | The colours of the leaves are in the palette |
 | NeroCoasters | Logs of living trees make timber supports |
 

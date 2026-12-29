@@ -245,15 +245,11 @@ public final class WildTreeFeature implements Feature {
         if (!(level instanceof WorldGenRegion region)) {
             return false;
         }
-        int[] tree = {heart.getX() - reach, heart.getZ() - reach, heart.getX() + reach, heart.getZ() + reach};
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 for (StructureStart start : starts(region, (heart.getX() >> 4) + x, (heart.getZ() >> 4) + z)) {
                     for (StructurePiece piece : start.getPieces()) {
-                        BoundingBox box = piece.getBoundingBox();
-                        // What lies deep below, such as a mineshaft, is in nobody's way.
-                        if (box.maxY() >= heart.getY() - 6 && WildRules.meets(tree,
-                                new int[] {box.minX(), box.minZ(), box.maxX(), box.maxZ()}, 0)) {
+                        if (WildRules.inTheWay(piece.getBoundingBox(), heart.getX(), heart.getY(), heart.getZ(), reach)) {
                             return true;
                         }
                     }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "nerotrees:block/airbloom_log_top",
+    "side": "nerotrees:block/airbloom_log_2"
+  }
+}

@@ -51,7 +51,9 @@ RECIPES = {
                               {"G": "minecraft:gold_nugget", "L": "minecraft:lantern", "W": "#nerotrees:living_logs"},
                               "#nerotrees:living_logs"),
 }
-TAGS = {"minecraft:block/mineable/axe": ["wander_post"], "nerotrees:block/goes_along": []}
+TAGS = {"minecraft:block/mineable/axe": ["wander_post"], "nerotrees:block/goes_along": [],
+        # Nothing that lives on a tree is carried off.
+        "nerotrees:block/holds_still": [{"id": "nerocreatures:wild_nest", "required": False}]}
 HIGHLIGHT = {"tools": ["wander_bell"], "machines": ["wander_post"]}
 
 NOTICES = {
@@ -66,6 +68,7 @@ NOTICES = {
     "claimed": "The land on its way belongs to somebody who has not allowed it",
     "held": "It has been told to stay where it is",
     "away": "Part of its way is not loaded",
+    "nest": "Something nests on it. It stays until the nest is empty and gone",
     "off": "Walking trees are turned off on this server",
 }
 LANG = {

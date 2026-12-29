@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "nerotrees:block/strider_elm_log_top",
+    "side": "nerotrees:block/strider_elm_log_1"
+  }
+}

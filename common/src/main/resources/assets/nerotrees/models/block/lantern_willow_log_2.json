@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "nerotrees:block/lantern_willow_log_top",
+    "side": "nerotrees:block/lantern_willow_log_2"
+  }
+}

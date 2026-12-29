@@ -17,24 +17,24 @@ import za.co.neroland.nerotrees.heart.HeartBlockEntity;
  */
 final class Breathes implements Job {
 
-    static final int REACH = 8;
-    static final int ELDER_REACH = 16;
     /** Three thoughts, so that a slow server does not let anybody choke. */
     private static final int LASTS = 300;
 
     @Override
     public void thinks(ServerLevel level, HeartBlockEntity tree) {
         boolean elder = tree.data().stage == Stage.ELDER;
-        int scrubs = NeroTreesConfig.airbloomScrubs();
+        int scrubs = BreathRules.scrubs(NeroTreesConfig.airbloomScrubs(), elder);
         if (scrubs > 0) {
-            Siblings.scrub(level, tree.getBlockPos(), elder ? 3 * scrubs : scrubs);
+            Siblings.scrub(level, tree.getBlockPos(), scrubs);
         }
-        if (BreathableAir.active() && BreathableAir.airless(level) && NeroTreesConfig.airbloomTerraforms()) {
-            Siblings.terraform(level, source(tree), tree.getBlockPos(), elder ? ELDER_REACH : REACH, elder ? 2 : 1);
+        boolean airless = BreathableAir.active() && BreathableAir.airless(level);
+        int stage = BreathRules.terraforms(airless, NeroTreesConfig.airbloomTerraforms(), elder);
+        if (stage > 0) {
+            Siblings.terraform(level, source(tree), tree.getBlockPos(), BreathRules.reach(elder), stage);
         }
-        if (BreathableAir.active() && BreathableAir.airless(level)) {
+        if (airless) {
             BreathableAir.supply(level, source(tree), tree.getBlockPos().above(2),
-                    elder ? ELDER_REACH : REACH, BreathableAir.MAX_PRESSURE, LASTS);
+                    BreathRules.reach(elder), BreathableAir.MAX_PRESSURE, LASTS);
         }
     }
 

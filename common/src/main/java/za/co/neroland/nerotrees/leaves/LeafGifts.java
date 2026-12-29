@@ -225,11 +225,16 @@ public final class LeafGifts {
                 || !NeroTreesConfig.leafGifts()) {
             return;
         }
-        AABB near = new AABB(pos).inflate(5, 8, 5);
-        if (!level.getEntitiesOfClass(Mob.class, near, mob -> mob instanceof Enemy && mob.isAlive()).isEmpty()) {
+        if (hunted(level, pos)) {
             level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, rustling(),
                     SoundSource.AMBIENT, 0.9F, 0.6F + random.nextFloat() * 0.3F, false);
         }
+    }
+
+    /** Whether a monster is close to these leaves. */
+    public static boolean hunted(Level level, BlockPos pos) {
+        AABB near = new AABB(pos).inflate(5, 8, 5);
+        return !level.getEntitiesOfClass(Mob.class, near, mob -> mob instanceof Enemy && mob.isAlive()).isEmpty();
     }
 
     private static SoundEvent rustling() {

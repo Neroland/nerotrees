@@ -25,7 +25,7 @@ They are kept in `config/nerotrees-client.properties` and never sent to a server
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
-| `telemetryEnabled` | `true` | Allows anonymous crash reports. This version has nowhere to send them, so none leave your computer |
+| `telemetryEnabled` | `true` | Allows anonymous crash reports about NeroTrees's own errors. They go to Sentry's servers in the EU and hold no name, id or place. Set it to `false` to send none |
 | `growthSpeedPercent` | `100` | How fast living trees grow |
 | `growthBlocksPerTick` | `40` | The most blocks all living trees together change in one tick; lower it on a slow server |
 | `catchUpDays` | `7` | How many days a tree makes up for when its part of the world was not loaded |

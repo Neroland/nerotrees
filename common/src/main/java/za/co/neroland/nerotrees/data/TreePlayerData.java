@@ -4,6 +4,7 @@ import za.co.neroland.nerolandcore.data.PlayerDataErasure;
 import za.co.neroland.nerolandcore.data.PlayerDataExport;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.ancestor.Openings;
 import za.co.neroland.nerotrees.forest.ForestTies;
 import za.co.neroland.nerotrees.grove.GroveRecords;
 
@@ -15,8 +16,9 @@ public final class TreePlayerData {
 
     public static void init() {
         PlayerDataErasure.register((server, player) -> {
-            // What only the running game remembers goes too: rooms visited and groves watched.
+            // What only the running game remembers goes too: rooms visited, groves watched, a question to an elder.
             ForestTies.forget(player);
+            Openings.forget(player);
             GroveRecords.erase(server, player);
         });
         PlayerDataExport.register(NeroTreesCommon.MOD_ID, GroveRecords::export);

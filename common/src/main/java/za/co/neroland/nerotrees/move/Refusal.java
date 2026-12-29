@@ -25,7 +25,9 @@ public enum Refusal {
     /** The other end is not loaded. */
     AWAY,
     /** The server does not let trees walk. */
-    OFF;
+    OFF,
+    /** Something nests on it. */
+    NEST;
 
     public String key() {
         return "notice.nerotrees.walk." + name().toLowerCase(Locale.ROOT);

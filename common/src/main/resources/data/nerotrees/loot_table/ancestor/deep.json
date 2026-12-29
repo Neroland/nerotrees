@@ -188,6 +188,20 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "expand": true,
+          "name": "nerotrees:old_relics"
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 36
+        }
+      ]
     }
   ]
 }

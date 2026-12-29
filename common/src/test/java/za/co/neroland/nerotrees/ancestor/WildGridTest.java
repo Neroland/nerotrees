@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 /** Wild Ancestors never meet, every chunk agrees on where they are, and an elder points the right way. */
@@ -37,6 +39,12 @@ class WildGridTest {
 
     @Test
     void anElderPointsTheRightWay() {
+        for (String done : List.of("minecraft:full", "features", "minecraft:light")) {
+            assertTrue(FarRoots.made(done), done);
+        }
+        for (String going : List.of("minecraft:noise", "carvers", "")) {
+            assertFalse(FarRoots.made(going), going);
+        }
         assertEquals("north", FarRoots.WAYS[FarRoots.eighth(0, -50)]);
         assertEquals("east", FarRoots.WAYS[FarRoots.eighth(50, 3)]);
         assertEquals("south", FarRoots.WAYS[FarRoots.eighth(-2, 50)]);

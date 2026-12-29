@@ -19,6 +19,7 @@ import za.co.neroland.nerotrees.forest.ForestTies;
 import za.co.neroland.nerotrees.gift.Gifts;
 import za.co.neroland.nerotrees.graft.Crossing;
 import za.co.neroland.nerotrees.graft.Grafting;
+import za.co.neroland.nerotrees.grove.WildLife;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.job.Jobs;
 import za.co.neroland.nerotrees.knot.Whisper;
@@ -93,6 +94,7 @@ public final class NeroTreesCommon {
         Groves.listen(new OreRoots());
         Groves.listen(new Jobs());
         Groves.listen(new RoomKeeper());
+        Groves.listen(new WildLife());
         Openings.init();
         Moves.init();
 

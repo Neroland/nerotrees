@@ -215,8 +215,8 @@ BARK = {
 }
 
 
-def plates(r, how, seed):
-    """Bark as raised plates between cracks. It joins itself on all four sides."""
+def plates(r, how, seed, kind=0):
+    """Bark as raised plates between cracks. It joins itself, and every other ``kind`` of it, on all four sides."""
     cols, rows, push, crack = how
     wide, high = 16 / cols, 16 / rows
     points = []
@@ -226,6 +226,7 @@ def plates(r, how, seed):
             y = (k + 0.5 + (0.5 if c % 2 else 0) + (dice(c, k, seed + 1) - 0.5) * push) * high
             points.append((x, y, c * 7 + k))
     t = Tex(wrap=True)
+    whose = {}
     for y in range(16):
         bend = round(math.sin((y / 16 + dice(0, 0, seed)) * 2 * math.pi) * push * 1.6)
         for x in range(16):
@@ -248,15 +249,46 @@ def plates(r, how, seed):
                 # One short groove in every second plate.
                 if n % 2 and abs(u + 0.06) < 0.5 / wide and abs(v) < 0.22:
                     level = 1
-            t.set(x, y, r[level])
+            whose[x, y] = (n, level)
+    # A plate that reaches no side may be lighter or darker than it is in the other kinds.
+    border = {n for (x, y), (n, level) in whose.items() if x in (0, 15) or y in (0, 15)}
+    for (x, y), (n, level) in whose.items():
+        other = 0 if n in border or level < 2 or kind == 0 else (1 if (n + kind) % 2 else -1)
+        t.set(x, y, r[max(1, min(5, level + other))] if other else r[level])
     return t
 
 
-def log(name):
+class Moved:
+    """Draws on a picture that is pushed along; what leaves it on one side comes in on the other."""
+
+    def __init__(self, t, dx, dy):
+        self.t, self.dx, self.dy = t, dx, dy
+
+    def set(self, x, y, colour):
+        self.t.set(x + self.dx, y + self.dy, colour)
+
+    def rect(self, x1, y1, x2, y2, colour):
+        self.t.rect(x1 + self.dx, y1 + self.dy, x2 + self.dx, y2 + self.dy, colour)
+
+    def draw(self, x, y, rows, colours):
+        self.t.draw(x + self.dx, y + self.dy, rows, colours)
+
+
+# Every bark has so many pictures, or a tall trunk would show the same marks over and over. They join each other.
+BARKS = 3
+
+
+def log(name, kind=0):
     s = SPECIES[name]
     r = steps(*s["bark"])
     sap = ramp(s["sap"])
-    t = plates(r, BARK[name], sum(map(ord, name)))
+    picture = plates(r, BARK[name], sum(map(ord, name)), kind)
+    t = Moved(picture, *((0, 0), (5, 7), (11, 3))[kind])
+    if kind == 2 and name not in ("airbloom", "emberpalm"):
+        # No marks at all but one knot, where a branch has been.
+        glows = name in ("veinroot", "lantern_willow", "frostspire", "voidbloom", "chimewood")
+        picture.draw(6, 5, [".55..", "5441.", "42a31", "4aa31", "43321", ".211."], dict(keys(r), a=sap[4] if glows else r[0]))
+        return picture
     if name == "veinroot":
         # Fine veins of metal in the stone-like bark.
         for x, y, l in ((3, 1, 3), (3, 2, 4), (4, 3, 5), (4, 4, 3), (5, 5, 2), (11, 8, 3), (11, 9, 5), (10, 10, 4), (10, 11, 3), (9, 12, 2)):
@@ -270,18 +302,18 @@ def log(name):
             t.rect(x, y, x + w, y, r[1])
             t.rect(x, y + 1, x + w, y + 1, r[5])
     elif name == "airbloom":
-        t = Tex(wrap=True)
         for y in range(16):
             for x in range(16):
                 band = math.sin(x / 16 * 2 * math.pi + 2) + 0.35 * math.sin(y / 16 * 2 * math.pi + x)
-                t.set(x, y, r[5 if band > 0.75 else 4 if band > -0.25 else 3 if band > -0.95 else 2])
+                picture.set(x, y, r[5 if band > 0.75 else 4 if band > -0.25 else 3 if band > -0.95 else 2])
         for x, y, w in ((2, 2, 3), (10, 5, 4), (4, 9, 2), (12, 12, 2), (7, 14, 3)):
             t.rect(x, y, x + w, y, r[1])
             t.rect(x + 1, y + 1, x + w - 1, y + 1, r[2])
-        t.draw(9, 9, [".33.", "3aa3", ".33."], {"3": r[2], "a": sap[4]})
+        if kind != 1:
+            t.draw(9, 9, [".33.", "3aa3", ".33."], {"3": r[2], "a": sap[4]})
     elif name == "emberpalm":
         # The scales of a palm, one row over the other, with the glow of the sap between them.
-        t = Tex(wrap=True)
+        t = picture
         for y in range(16):
             row = y // 4
             for x in range(16):
@@ -290,7 +322,7 @@ def log(name):
                 edge = [3, 4, 6, 8][v] / 2
                 inside = abs(u - 3.5) <= edge + 0.5
                 if v == 3 and abs(u - 3.5) > 2.6:
-                    t.set(x, y, sap[3] if (x * 3 + row) % 5 else sap[4])
+                    t.set(x, y, sap[3] if (x * 3 + row + kind * 2) % 5 else sap[4])
                 elif not inside:
                     t.set(x, y, r[1])
                 else:
@@ -321,7 +353,7 @@ def log(name):
         for x, y in ((2, 6), (9, 13), (13, 3)):
             t.set(x, y, sap[4])
             t.set(x, y + 1, sap[2])
-    return t
+    return picture
 
 
 def rings(bark, wood, core, middle=(7.6, 7.8), wave=0.35):
@@ -445,7 +477,8 @@ LEAVES = {
 
 
 def leaves(name, tone, like=None):
-    r = ramp((GUISES if like else SPECIES)[name]["tones"][tone])
+    look = (GUISES if like else SPECIES)[name]
+    r = ramp((look["tones"] + look.get("extra", []))[tone])
     # Light falls through leaves: their shade is softer than that of wood, or a whole crown looks dull from afar.
     r[:4] = [mix(r[0], r[2], 0.55), mix(r[1], r[3], 0.5), mix(r[2], r[3], 0.8), mix(r[3], r[4], 0.45)]
     shapes, places = LEAVES[like or name]
@@ -549,6 +582,22 @@ def strand(name, end, tone=None):
                     t.set(x - (at == 3), y, r[4])
                     if at == 3:
                         t.set(x, y, sap[3])
+            elif name == "strider_elm":
+                # Thin twigs with round coins of leaves.
+                t.set(x, y, wood[3 if at % 4 else 2])
+                if at in (1, 2, 3):
+                    for i, c in enumerate(((None, 5, None), (5, 4, 3), (None, 2, None))[at - 1]):
+                        if c is not None and 0 <= x + side + i - 1 < 16:
+                            t.set(x + side + i - 1, y, r[c])
+            elif name == "hollowheart":
+                # Ivy: leaves on both sides, and now and then a drop of amber.
+                t.set(x, y, STEM[2])
+                if at in (1, 2, 5, 6):
+                    t.set(x + 1 if at < 4 else x - 1, y, r[5 if at in (1, 5) else 3])
+                if at in (2, 6):
+                    t.set(x + 2 if at < 4 else x - 2, y, r[4])
+                if at == 7 and side > 0:
+                    t.set(x, y, AMBER[4])
             else:
                 t.set(x, y, STEM[3])
                 if at in (1, 2, 3):
@@ -564,9 +613,9 @@ def strand(name, end, tone=None):
             t.set(x, length - 4, lights[4])
         elif end and name == "voidbloom":
             t.draw(x - 1, length - 3, [".4.", "4*4", "343", ".2."], keys(sap))
-        elif end and name in ("chimewood", "airbloom", "larder_tree", "heartoak", "emberpalm", "veinroot"):
+        elif end and name in ("chimewood", "airbloom", "larder_tree", "heartoak", "emberpalm", "veinroot", "hollowheart"):
             drop = {"chimewood": r, "airbloom": ramp("#FF9CCB"), "larder_tree": ramp("#F2564E"), "heartoak": sap,
-                    "emberpalm": sap, "veinroot": r}[name]
+                    "emberpalm": sap, "veinroot": r, "hollowheart": AMBER}[name]
             t.draw(x - 1, length - 3, [".4.", "543", "432", ".2."], keys(drop))
         elif end:
             t.set(x, length, r[4])
@@ -723,9 +772,10 @@ def seed(name):
 
 def register_species():
     for name in SPECIES:
-        BLOCK[name + "_log"] = lambda n=name: log(n)
+        for kind in range(BARKS):
+            BLOCK[name + "_log" + ("_%d" % kind if kind else "")] = lambda n=name, k=kind: log(n, k)
         BLOCK[name + "_log_top"] = lambda n=name: log_top(n)
-        for tone in range(len(SPECIES[name]["tones"])):
+        for tone in range(len(SPECIES[name]["tones"]) + len(SPECIES[name].get("extra", ()))):
             BLOCK["%s_leaves_%d" % (name, tone)] = lambda n=name, i=tone: leaves(n, i)
         BLOCK[name + "_strand"] = lambda n=name: strand(n, False)
         BLOCK[name + "_strand_end"] = lambda n=name: strand(n, True)

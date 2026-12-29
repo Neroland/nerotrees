@@ -15,7 +15,9 @@ SPECIES = {
     "larder_tree": dict(
         name="Larder Tree", shape=("round", 22, 14, 2.9, 7, 5.4, .45, .35, 6, "mixed"),
         tones=["#6FB54A", "#8CCB52", "#ABDD63", "#C6E878"],
-        bark=("#6A4526", "#9C6C3C", "#C8955A"), sap="#FFD36E", wood=("#B27B3E", "#D49C57", "#EDBE7C")),
+        bark=("#6A4526", "#9C6C3C", "#C8955A"), sap="#FFD36E", wood=("#B27B3E", "#D49C57", "#EDBE7C"),
+        # The branches with the other foods: honeycomb, sun melon, night plum, and the light leaves among them.
+        extra=["#F7BE38", "#FF8B78", "#AE82EE", "#FFE0A6"]),
     "lantern_willow": dict(
         name="Lantern Willow", shape=("weeping", 26, 14, 2.8, 13, 4.6, .54, .5, 7, "wheel"),
         tones=["#4FE0E6", "#4FB4F5", "#6D8DF7", "#9A82F5", "#C48BF4", "#F08DDD", "#C48BF4", "#6D8DF7"],
@@ -34,8 +36,8 @@ SPECIES = {
         bark=("#533F66", "#7C6090", "#AE92C2"), sap="#FF6B52", wood=("#6E3B41", "#94545A", "#B97578")),
     "airbloom": dict(
         name="Airbloom", shape=("round", 24, 13, 2.4, 16, 3.7, .52, .3, 5, "spreading"),
-        tones=["#7FE0C0", "#9BEBCF", "#B9F4DF", "#DAFBEF"],
-        bark=("#8C9FA0", "#B6C9C7", "#E2F0ED"), sap="#A8FFE8", wood=("#A3BDB5", "#C6DBD3", "#E5F3ED")),
+        tones=["#3FD3C4", "#66E4CC", "#92F0D8", "#AEE6FF", "#FFBCE2"],
+        bark=("#77AFB0", "#A6D8D2", "#E2FBF5"), sap="#A8FFE8", wood=("#A3BDB5", "#C6DBD3", "#E5F3ED")),
     "emberpalm": dict(
         name="Emberpalm", shape=("palm", 24, 14, 2.3, 13, 3.0, .8, .8, 6, "spreading"),
         tones=["#FFE45C", "#FFBE3D", "#FF9130", "#F9603A", "#EA3C62", "#C93C9C", "#9348D0"],

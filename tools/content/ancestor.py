@@ -229,12 +229,20 @@ FINDS = {
                        ("amber_lamp", 2, 4, 5), ("minecraft:ancient_debris", 1, 1, 1)]),
              ((1, 2), SEEDS)),
 }
+# Nine kinds of relic against so many empty places: one deep knot in five.
+NO_RELIC = 36
 for name, pools in FINDS.items():
     both = ([], [])
     for (least, most), what in pools:
         entries = [stack(*one) for one in what]
         for i in (0, 1):
             both[i].append({"rolls": {"type": "minecraft:uniform", "min": least, "max": most}, "entries": [e[i] for e in entries]})
+    if name == "deep":
+        # With NeroRuins, an old thing lies among the deepest roots now and then. Without it, nothing does.
+        for one, tag in zip(both, ({"name": "nerotrees:old_relics"}, {"items": "#nerotrees:old_relics"})):
+            one.append({"rolls": 1, "entries": [
+                {"type": "minecraft:tag", "expand": True, **tag},
+                {"type": "minecraft:empty", "weight": NO_RELIC}]})
     for i, where in enumerate(("", "26.3:")):
         DATA["%sdata/nerotrees/loot_table/ancestor/%s.json" % (where, name)] = {"type": "minecraft:chest", "pools": both[i]}
 

@@ -10,10 +10,10 @@
     "bend": 0.3,
     "roots": 5,
     "paint": "spreading",
-    "tones": 4
+    "tones": 5
   },
   "sap": "#A8FFE8",
-  "bark": "#B6C9C7",
+  "bark": "#A6D8D2",
   "job": "nerotrees:airbloom",
   "gift": "nerotrees:air_pod",
   "walks": false

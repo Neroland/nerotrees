@@ -1,6 +1,7 @@
 package za.co.neroland.nerotrees.heart;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.resources.Identifier;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import za.co.neroland.nerotrees.gift.Gifts;
 import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
@@ -33,10 +35,13 @@ public final class Dress {
     private final TreeBlocks own;
     private final TreeBlocks green;
     private final List<TreeBlocks> grafts;
+    /** The shade of each graft's leaves; 0 when they are as its species has them. */
+    private final int[] shades;
     private final Room room;
     private final @Nullable Woken woken;
 
-    private Dress(Species species, TreeData data, Body body, TreeBlocks green, List<TreeBlocks> grafts) {
+    private Dress(Species species, TreeData data, Body body, TreeBlocks green, List<TreeBlocks> grafts,
+            int[] shades) {
         this.species = species;
         this.leaves = data.leaves;
         this.kinds = List.copyOf(data.grafts);
@@ -44,6 +49,7 @@ public final class Dress {
         this.own = TreeBlocks.of(species);
         this.green = green;
         this.grafts = grafts;
+        this.shades = shades;
         this.woken = data.woken;
         this.room = woken == null ? Rooms.of(species, data) : Room.NONE;
     }
@@ -58,14 +64,16 @@ public final class Dress {
         leaves = leaves == null ? species : leaves;
         List<Shape> shapes = new ArrayList<>();
         List<TreeBlocks> blocks = new ArrayList<>();
+        int[] shades = new int[data.grafts.size()];
         for (Identifier id : data.grafts) {
             Species graft = catalog.get(id);
             graft = graft == null ? species : graft;
             shapes.add(graft.shape());
             blocks.add(TreeBlocks.of(graft));
+            shades[blocks.size() - 1] = Gifts.shade(catalog.get(data.gift), graft, data.grafts, blocks.size());
         }
         return new Dress(species, data, new Body(data.seed, species.shape(), leaves.shape(), shapes, data.site),
-                TreeBlocks.of(leaves), blocks);
+                TreeBlocks.of(leaves), blocks, shades);
     }
 
     public Species species() {
@@ -110,7 +118,9 @@ public final class Dress {
 
     /** A leaf of the tree itself, or of one of its grafts, counted from 1. */
     public BlockState leaf(int graft, int tone) {
-        return green(graft).leaf(tone);
+        int shade = graft == 0 || graft > shades.length ? 0 : shades[graft - 1];
+        // A quarter of the crown is lighter, or it would be a lump of one colour.
+        return green(graft).leaf(shade == 0 ? tone : tone % 4 == 3 ? Gifts.LIGHT : shade);
     }
 
     public BlockState strand(int graft) {
@@ -137,7 +147,7 @@ public final class Dress {
             case HEART -> own.heart(plan.size() > 1);
             case LOG -> wood.log(Voxel.axis(voxel));
             case WOOD, ROOT -> wood.wood(Voxel.axis(voxel));
-            case LEAF -> leaf.leaf(Voxel.tone(voxel));
+            case LEAF -> leaf(graft, Voxel.tone(voxel));
             case STRAND -> {
                 int below = plan.voxel(Cells.move(cell, 0, -1, 0));
                 yield leaf.strand(below < 0 || Voxel.part(below) != Part.STRAND);
@@ -180,6 +190,7 @@ public final class Dress {
     /** Whether the same tree has the same body and the same blocks in both. */
     public boolean same(Dress other) {
         return body.equals(other.body) && own == other.own && green == other.green && grafts.equals(other.grafts)
+                && Arrays.equals(shades, other.shades)
                 && room.equals(other.room) && Woken.same(woken, other.woken);
     }
 

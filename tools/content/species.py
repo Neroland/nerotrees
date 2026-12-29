@@ -23,6 +23,8 @@ WALKS = ("strider_elm", "lantern_willow", "chimewood")
 BLOCKSTATES, MODELS, ITEMS, LOOT, RECIPES, TAGS, LANG, DATA = {}, {}, {}, {}, {}, {}, {}, {}
 HIGHLIGHT = {"materials": []}
 MOST_TONES = 8
+# The pictures of a bark, as gen_textures.py names them
+BARKS = ("", "_1", "_2")
 
 
 def heart(name):
@@ -38,20 +40,24 @@ def heart(name):
                           "faces": glow}]}
 
 
+def barks(model, **turn):
+    """Every bark of a log, by chance: the plain one most often."""
+    return [dict({"model": kit.block(model + kind)}, **turn, **({"weight": 2} if kind == "" else {})) for kind in BARKS]
+
+
 def add(name):
     look = living.SPECIES[name]
     title = look["name"]
     log, wood, leaves, strand, hearts, seed = (name + s for s in ("_log", "_wood", "_leaves", "_strand", "_heart", "_seed"))
-    column = {"end": kit.block(log + "_top"), "side": kit.block(log)}
-    MODELS["block/" + log] = {"parent": "minecraft:block/cube_column", "textures": column}
-    MODELS["block/" + log + "_horizontal"] = {"parent": "minecraft:block/cube_column_horizontal", "textures": column}
-    MODELS["block/" + wood] = kit.cube(kit.block(log))
+    for kind in BARKS:
+        column = {"end": kit.block(log + "_top"), "side": kit.block(log + kind)}
+        MODELS["block/" + log + kind] = {"parent": "minecraft:block/cube_column", "textures": column}
+        MODELS["block/" + log + "_horizontal" + kind] = {"parent": "minecraft:block/cube_column_horizontal", "textures": column}
+        MODELS["block/" + wood + kind] = kit.cube(kit.block(log + kind))
     for block, lying in ((log, log + "_horizontal"), (wood, wood)):
         BLOCKSTATES[block] = {"variants": {
-            "axis=x": {"model": kit.block(lying), "x": 90, "y": 90},
-            "axis=y": {"model": kit.block(block)},
-            "axis=z": {"model": kit.block(lying), "x": 90}}}
-    tones = len(look["tones"])
+            "axis=x": barks(lying, x=90, y=90), "axis=y": barks(block), "axis=z": barks(lying, x=90)}}
+    tones = len(look["tones"]) + len(look.get("extra", ()))
     for tone in range(tones):
         MODELS["block/%s_%d" % (leaves, tone)] = kit.cube(kit.block("%s_%d" % (leaves, tone)))
     BLOCKSTATES[leaves] = {"variants": {"tone=%d" % t: {"model": kit.block("%s_%d" % (leaves, t % tones))}

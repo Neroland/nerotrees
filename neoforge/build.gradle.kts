@@ -9,7 +9,7 @@ plugins {
 
 // Nerospace, NeroTech and NeroSecurity, compileOnly against their public classes (compat/*Bridge); never shipped or required.
 dependencies {
-    for (sibling in listOf("nerospace", "nerotech", "nerosecurity")) {
+    for (sibling in listOf("nerospace", "nerotech", "nerosecurity", "nerocreatures")) {
         nerolandNode.siblingCompileOnly(sibling, rootProject.property("${sibling}_version").toString())
     }
 }

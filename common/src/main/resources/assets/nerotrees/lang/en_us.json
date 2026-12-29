@@ -441,6 +441,7 @@
   "notice.nerotrees.walk.built_on": "Something is built on it. Only a Strider Elm carries what you build",
   "notice.nerotrees.walk.claimed": "The land on its way belongs to somebody who has not allowed it",
   "notice.nerotrees.walk.held": "It has been told to stay where it is",
+  "notice.nerotrees.walk.nest": "Something nests on it. It stays until the nest is empty and gone",
   "notice.nerotrees.walk.no_place": "There is no place with room for it here",
   "notice.nerotrees.walk.no_way": "No way here is wide enough for it",
   "notice.nerotrees.walk.nobody": "No elder that can walk is near enough to hear the bell",

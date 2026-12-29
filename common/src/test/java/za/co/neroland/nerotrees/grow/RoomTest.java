@@ -50,6 +50,44 @@ class RoomTest {
     }
 
     @Test
+    void aDoorGoesOutWithItsWall() throws IOException {
+        int doors = 0;
+        for (int seed = 0; seed < 100; seed++) {
+            Plan young = plan(seed, Stage.MATURE);
+            Plan elder = plan(seed, Stage.ELDER);
+            Room room = new Room(1, NOTHING);
+            int outside = 9;
+            while (outside > 0 && !(young.has(Cells.at(outside, 1, 0)) && young.has(Cells.at(outside, 2, 0)))) {
+                outside--;
+            }
+            int[] low = room.through(young, Cells.at(outside, 1, 0), -1, 0);
+            int[] high = room.through(young, Cells.at(outside, 2, 0), -1, 0);
+            if (low == null || high == null || low[low.length - 1] != Cells.move(high[high.length - 1], 0, -1, 0)) {
+                continue;
+            }
+            Room open = room.with(low, -1, 0).with(high, -1, 0);
+            assertEquals(1, open.opening(high[high.length - 1]));
+            assertEquals(low[low.length - 1], open.follow(young, 0, 1).openings()[0], "nothing has grown yet in " + seed);
+            Room later = open.follow(young, 0, 1).follow(elder, 0, 1);
+            assertEquals(later, later.follow(elder, 0, 1), "it moves once in " + seed);
+            int door = later.openings()[0];
+            IntOpenHashSet free = later.open(elder);
+            assertTrue(Cells.x(door) > Cells.x(low[low.length - 1]), "it stays behind in " + seed);
+            assertTrue(free.contains(Cells.move(door, -1, 0, 0)), "it leads nowhere in " + seed);
+            for (int side = -1; side <= 1; side += 2) {
+                for (int up = 0; up < 2; up++) {
+                    int beside = Cells.move(door, 0, up, side);
+                    assertTrue(elder.has(beside) && !free.contains(beside), "a gap beside the door of " + seed);
+                }
+            }
+            int above = Cells.move(door, 0, 2, 0);
+            assertTrue(elder.has(above) && !free.contains(above), "a gap above the door of " + seed);
+            doors++;
+        }
+        assertTrue(doors > 20, "only " + doors + " doors");
+    }
+
+    @Test
     void theHeartStaysInWood() throws IOException {
         for (int seed = 0; seed < 12; seed++) {
             assertTrue(!new Room(Room.MOST_FLOORS, NOTHING).open(plan(seed, Stage.ELDER)).contains(Cells.at(0, 0, 0)));

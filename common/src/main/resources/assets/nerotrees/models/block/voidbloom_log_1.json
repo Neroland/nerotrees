@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "nerotrees:block/voidbloom_log_top",
+    "side": "nerotrees:block/voidbloom_log_1"
+  }
+}

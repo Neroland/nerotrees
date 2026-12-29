@@ -7,6 +7,7 @@ def register(g):
     """``g`` is the running generator; its tables are filled here."""
     block, item, entity = g.BLOCK, g.ITEM, g.ENTITY
     Tex, ramp, steps, keys, mix = g.Tex, g.ramp, g.steps, g.keys, g.mix
+    MOSS = steps("#4C8A3A", "#7CC653", "#B8EC7C")
     WHITE, STEM, GREY, STONE, METAL, BRASS = g.WHITE, g.STEM, g.GREY, g.STONE, g.METAL, g.BRASS
     SAP, AMBER, OAK, PALE, SILVER, SILVER_WOOD = g.SAP, g.AMBER, g.OAK, g.PALE, g.SILVER, g.SILVER_WOOD
 
@@ -586,9 +587,12 @@ def register(g):
     def knot(lit):
         t = Tex()
         t.orb(8, 8, 7.8, 7.8, PALE, square=3)
-        r = SAP if lit else PALE
-        t.draw(2, 2, SWIRL, {"2": OAK[0], "3": OAK[2], "4": r[3], "5": r[4 if lit else 5], "*": r[5]})
-        t.set(8, 8, WHITE if lit else OAK[1])
+        if lit:
+            t.draw(2, 2, SWIRL, {"2": OAK[0], "3": OAK[2], "4": SAP[3], "5": SAP[4], "*": SAP[5]})
+        else:
+            # Asleep: fresh wood and moss, and the sap in its middle still shows.
+            t.draw(2, 2, SWIRL, {"2": OAK[2], "3": PALE[2], "4": MOSS[4], "5": MOSS[5], "*": SAP[4]})
+        t.set(8, 8, WHITE if lit else SAP[5])
         return t
 
     def knot_glow():

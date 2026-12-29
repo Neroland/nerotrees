@@ -13,16 +13,16 @@
       "model": "nerotrees:block/larder_tree_leaves_3"
     },
     "tone=4": {
-      "model": "nerotrees:block/larder_tree_leaves_0"
+      "model": "nerotrees:block/larder_tree_leaves_4"
     },
     "tone=5": {
-      "model": "nerotrees:block/larder_tree_leaves_1"
+      "model": "nerotrees:block/larder_tree_leaves_5"
     },
     "tone=6": {
-      "model": "nerotrees:block/larder_tree_leaves_2"
+      "model": "nerotrees:block/larder_tree_leaves_6"
     },
     "tone=7": {
-      "model": "nerotrees:block/larder_tree_leaves_3"
+      "model": "nerotrees:block/larder_tree_leaves_7"
     }
   }
 }

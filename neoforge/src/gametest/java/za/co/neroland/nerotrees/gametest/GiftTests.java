@@ -5,6 +5,7 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.nerotrees.block.LivingBlock;
+import za.co.neroland.nerotrees.block.LivingLeavesBlock;
 import za.co.neroland.nerotrees.gift.GeodePodBlockEntity;
 import za.co.neroland.nerotrees.gift.GiftBlock;
 import za.co.neroland.nerotrees.gift.Gifts;
@@ -26,6 +28,7 @@ import za.co.neroland.nerotrees.graft.Crossing;
 import za.co.neroland.nerotrees.graft.GraftItem;
 import za.co.neroland.nerotrees.graft.Grafting;
 import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Shape;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
@@ -205,6 +208,34 @@ final class GiftTests {
         }).start();
     }
 
+    /** Four grafts on a Larder Tree bring four foods, each among leaves of its own green, and no fifth one holds. */
+    static void larderBranchesDiffer(GameTestHelper helper) {
+        Field field = new Field(helper);
+        int[] tied = new int[1];
+        field.steps().now(() -> {
+            HeartBlockEntity tree = plant(field, field.heart, "larder_tree", Stage.ELDER);
+            GraftItem graft = (GraftItem) GiftContent.graftOf(Field.species("larder_tree"));
+            while (tied[0] < 5 && Grafting.tie(tree, graft) == null) {
+                tied[0]++;
+            }
+            field.check(tied[0] >= 3, "only " + tied[0] + " Larder grafts hold");
+        }).then(() -> !field.tree().growing()).now(() -> {
+            Block leaves = BuiltInRegistries.BLOCK.getValue(Field.species("larder_tree_leaves"));
+            int[] shades = new int[Shape.MOST_TONES];
+            field.each((pos, y) -> {
+                BlockState state = field.level.getBlockState(pos);
+                if (state.is(leaves)) {
+                    shades[state.getValue(LivingLeavesBlock.TONE)]++;
+                }
+            });
+            for (int branch = 1; branch <= 3; branch++) {
+                int shade = Gifts.LIGHT - 4 + branch;
+                field.check(shades[shade] > 5, "branch " + branch + " has " + shades[shade] + " leaves of its own");
+            }
+            field.whole("the Larder Tree");
+        }).start();
+    }
+
     static void crossedSeed(GameTestHelper helper) {
         Field field = new Field(helper);
         field.steps().now(() -> {
@@ -268,6 +299,45 @@ final class GiftTests {
             Groves.clear(field.level, field.tree());
             field.check(field.living() == 0, field.living() + " blocks left behind");
         }).start();
+    }
+
+    /** A door in a young trunk is still in the wall when the tree is an elder. */
+    static void aDoorGoesWithItsWall(GameTestHelper helper) {
+        Field field = new Field(helper);
+        field.steps().now(() -> plant(field, field.heart, "hollowheart", Stage.MATURE)).now(() -> {
+            BlockPos outside = null;
+            for (int x = 9; outside == null && x > 0; x--) {
+                outside = field.tree().plan().has(Cells.at(x, 1, 0)) ? field.heart.offset(x, 1, 0) : null;
+            }
+            field.player.snapTo(outside.getX() + 2.5, outside.getY(), outside.getZ() + 0.5, 90, 0);
+            field.use(new ItemStack(Items.OAK_DOOR), outside);
+            field.check(door(field) != null, "no door grew");
+        }).then(() -> !field.tree().growing()).now(() -> {
+            field.tree().data().age = Stage.ELDER.day() - 0.5F;
+            field.sleep(3);
+        }).then(() -> field.tree().data().stage == Stage.ELDER && !field.tree().growing()
+                && field.tree().data().shown == Stage.ELDER.growth()).now(() -> {
+            BlockPos door = door(field);
+            field.check(door != null, "the door is gone");
+            for (BlockPos beside : List.of(door.north(), door.south(), door.above().north(), door.above().south(),
+                    door.above(2))) {
+                field.check(field.level.getBlockState(beside).getBlock() instanceof LivingBlock,
+                        "the door at " + door.subtract(field.heart) + " has no wall at " + beside.subtract(door));
+            }
+            field.check(field.level.getBlockState(door.west()).isAir(), "it leads nowhere");
+            for (int x = door.getX() + 1; x < field.heart.getX() + 10; x++) {
+                BlockPos at = new BlockPos(x, door.getY(), door.getZ());
+                field.check(!(field.level.getBlockState(at).getBlock() instanceof LivingBlock), "the way in is shut");
+            }
+            Groves.clear(field.level, field.tree());
+        }).start();
+    }
+
+    private static @org.jetbrains.annotations.Nullable BlockPos door(Field field) {
+        BlockPos[] out = new BlockPos[1];
+        field.each((pos, y) -> out[0] = out[0] == null && field.level.getBlockState(pos).getBlock() instanceof DoorBlock
+                ? pos : out[0]);
+        return out[0];
     }
 
     /** Some wood of the trunk at eye level, seen from the east. */

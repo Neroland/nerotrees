@@ -1,5 +1,7 @@
 package za.co.neroland.nerotrees.wild;
 
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
 import za.co.neroland.nerotrees.grow.Stage;
 
 /** How often living trees stand in a new part of the world, and how old they are. Plain sums. */
@@ -61,5 +63,11 @@ public final class WildRules {
     /** Whether two boxes along the ground come closer than {@code apart}. */
     public static boolean meets(int[] a, int[] b, int apart) {
         return a[0] - apart <= b[2] && a[2] + apart >= b[0] && a[1] - apart <= b[3] && a[3] + apart >= b[1];
+    }
+
+    /** Whether a part of a structure and a tree would meet. What lies deep below, such as a mineshaft, is in nobody's way. */
+    static boolean inTheWay(BoundingBox box, int x, int y, int z, int reach) {
+        return box.maxY() >= y - 6 && meets(new int[] {x - reach, z - reach, x + reach, z + reach},
+                new int[] {box.minX(), box.minZ(), box.maxX(), box.maxZ()}, 0);
     }
 }

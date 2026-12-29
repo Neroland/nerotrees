@@ -47,10 +47,14 @@ TAGS = {
     "nerotech:item/bio_fuels": maybe("#neroland:heartsap") + ["ember_nut"],
     "nerotech:item/inputs/resin_source": maybe("#neroland:heartsap") + ["amber_bead"],
     "neroland:block/living_logs": ["#nerotrees:living_logs"],
+    # NeroShips: a hull of this closes its own holes. A Heart is no hull.
+    "neroland:block/living_wood": [n + s for n in NAMES for s in ("_log", "_wood")],
     "nerostorage:item/pouch/seeds": ["#nerotrees:seeds"],
     # The Heart is the tree: nothing carries it away.
     "nerostorage:block/dolly_blacklist": [n + "_heart" for n in NAMES],
     "neroruins:item/loot/seeds_ancient": ["heartoak_seed", "veinroot_seed", "hollowheart_seed", "ancestor_seed"],
+    # What may lie among the deepest roots of an Ancestor beside its own finds.
+    "nerotrees:item/old_relics": maybe("#neroruins:relics"),
     "neroeconomy:item/never_commodity": ["ring_slice", "ancestor_seed"],
 }
 

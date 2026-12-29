@@ -27,8 +27,10 @@ it may work, not whose permission that was. NeroTrees writes no UUID, player nam
 
 - **Rooms of an Ancestor Tree you walked into**, so that your map can draw them. At most 128, never saved, shown only to you.
 - **How many trees of a grove were hurt** at the last look, so that its owner can be told.
+- **That you asked an elder something**: your first "yes" to its last bloom for ten seconds, and a question about the nearest
+  wild Ancestor until it is answered.
 
-Both are gone when the server stops, and your own part when your data is erased.
+All of it is gone when the server stops, and your own part when your data is erased.
 
 ### Milestones, map and companion app
 
@@ -46,7 +48,8 @@ Anonymous reports about NeroTrees's own errors go to Sentry (EU servers), under 
 - A report holds the stack trace, the NeroTrees, Minecraft, loader, operating system and Java versions, and
   the ids and versions of your other installed mods.
 - It never holds your IP address, username, UUID, position, world data or chat. File paths are scrubbed of your
-  account name. Only errors from NeroTrees code are sent, at most ten per session.
+  account name. Only errors from NeroTrees code are sent, at most ten per session,
+  and none from a test run or a development environment.
 - NeroTrees reports through its own Sentry client, separate from every other mod's, so no other mod can
   silence it or receive its reports.
 

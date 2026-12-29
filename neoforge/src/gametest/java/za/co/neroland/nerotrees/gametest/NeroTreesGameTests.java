@@ -48,6 +48,16 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("an_elder_helps_a_field", () -> TieTests::anElderHelpsAField);
         FUNCTIONS.register("a_palm_gives_its_heat", () -> TieTests::aPalmGivesItsHeat);
         FUNCTIONS.register("siblings_know_the_trees", () -> TieTests::siblingsKnowTheTrees);
+        FUNCTIONS.register("leaves_give_when_broken", () -> LeafTests::whenBroken);
+        FUNCTIONS.register("wet_leaves_fill_a_bottle", () -> LeafTests::wetLeavesFillABottle);
+        FUNCTIONS.register("dark_oaks_raise_mushrooms", () -> LeafTests::darkOaksRaiseMushrooms);
+        FUNCTIONS.register("spruce_is_soft", () -> LeafTests::spruceIsSoft);
+        FUNCTIONS.register("pale_oaks_warn", () -> LeafTests::paleOaksWarn);
+        FUNCTIONS.register("larder_branches_differ", () -> GiftTests::larderBranchesDiffer);
+        FUNCTIONS.register("a_door_goes_with_its_wall", () -> GiftTests::aDoorGoesWithItsWall);
+        FUNCTIONS.register("only_points_at_land_with_one", () -> AncestorTests::onlyPointsAtLandWithOne);
+        FUNCTIONS.register("a_nest_stays", () -> TieTests::aNestStays);
+        FUNCTIONS.register("a_fall_spares_a_house", () -> MoveTests::aFallSparesAHouse);
     }
 
     public NeroTreesGameTests(IEventBus modEventBus) {

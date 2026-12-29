@@ -52,6 +52,9 @@ record Load(List<Piece> pieces, boolean built, @Nullable Refusal why) {
                     continue;
                 }
                 BlockState state = level.getBlockState(Move.at(heart, beside));
+                if (state.is(ModTags.HOLDS_STILL)) {
+                    return new Load(out, true, Refusal.NEST);
+                }
                 if (state.is(ModTags.GOES_ALONG)) {
                     seen.add(beside);
                     out.add(piece(level, heart, beside, state));

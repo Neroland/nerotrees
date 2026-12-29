@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import org.jetbrains.annotations.Nullable;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 /**
@@ -26,6 +27,8 @@ public record Room(int floors, int[] openings) {
     /** A storey with fewer places than this is no room. */
     public static final int SMALLEST = 4;
     private static final int CLOSED = 2;
+    /** Closed as well, but only for as long as the door beside it stays there. */
+    private static final int FRAME = 3;
     /** A trunk is never thicker than this around a room. */
     private static final int THICKEST = 7;
 
@@ -46,7 +49,7 @@ public record Room(int floors, int[] openings) {
         }
         for (int i = 0; i + 2 < openings.length; i += 3) {
             int cell = openings[i];
-            if (openings[i + 1] == CLOSED) {
+            if (openings[i + 1] >= CLOSED) {
                 out.remove(cell);
                 continue;
             }
@@ -124,6 +127,72 @@ public record Room(int floors, int[] openings) {
         all[openings.length + 1] = -dx;
         all[openings.length + 2] = -dz;
         return new Room(floors, all);
+    }
+
+    /**
+     * The same after the trunk grew around the door whose lower half is the opening {@code low} and whose upper half is
+     * {@code high}: the door goes outwards with its wall, and wood closes in beside and above it. The same room when
+     * nothing has to change.
+     */
+    public Room follow(Plan plan, int low, int high) {
+        IntOpenHashSet rooms = new Room(floors, new int[0]).open(plan);
+        int step = moved(plan, rooms, low * 3, high * 3);
+        int[] all = openings.clone();
+        IntOpenHashSet before = frame(openings, low * 3);
+        for (int at : new int[] {low * 3, high * 3}) {
+            all[at] = Cells.move(all[at], all[at + 1] * step, 0, all[at + 2] * step);
+        }
+        IntOpenHashSet frame = frame(all, low * 3);
+        frame.removeIf(cell -> !rooms.contains(cell));
+        IntArrayList out = new IntArrayList(all.length);
+        for (int i = 0; i + 2 < all.length; i += 3) {
+            if (all[i + 1] != FRAME || !before.contains(all[i])) {
+                out.addElements(out.size(), all, i, 3);
+            }
+        }
+        for (int cell : frame.toIntArray()) {
+            out.add(cell);
+            out.add(FRAME);
+            out.add(0);
+        }
+        return new Room(floors, out.toIntArray());
+    }
+
+    /** So many blocks further out a door stands in the wall again: the first place that is not room from top to bottom. */
+    private int moved(Plan plan, IntOpenHashSet rooms, int low, int high) {
+        for (int step = 0; step < THICKEST; step++) {
+            int down = Cells.move(openings[low], openings[low + 1] * step, 0, openings[low + 2] * step);
+            int up = Cells.move(openings[high], openings[high + 1] * step, 0, openings[high + 2] * step);
+            if (!wood(plan, down) || !wood(plan, up)) {
+                return 0;
+            }
+            if (!rooms.contains(down) || !rooms.contains(up)) {
+                return step;
+            }
+        }
+        return 0;
+    }
+
+    /** The places beside and above a door. */
+    private static IntOpenHashSet frame(int[] openings, int low) {
+        IntOpenHashSet out = new IntOpenHashSet();
+        for (int up = 0; up < 2; up++) {
+            for (int side = -1; side <= 1; side += 2) {
+                out.add(Cells.move(openings[low], openings[low + 2] * side, up, openings[low + 1] * side));
+            }
+        }
+        out.add(Cells.move(openings[low], 0, 2, 0));
+        return out;
+    }
+
+    /** The number of the opening whose inner end is {@code cell}; negative for none. */
+    public int opening(int cell) {
+        for (int i = 0; i + 2 < openings.length; i += 3) {
+            if (openings[i] == cell && openings[i + 1] < CLOSED) {
+                return i / 3;
+            }
+        }
+        return -1;
     }
 
     /** The same with a post at {@code post}, from the floor of its storey up to the ceiling. */
