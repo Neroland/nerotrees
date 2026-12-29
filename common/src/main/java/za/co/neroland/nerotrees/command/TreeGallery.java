@@ -22,11 +22,13 @@ import za.co.neroland.nerotrees.ancestor.RoomModel;
 import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
+import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
 import za.co.neroland.nerotrees.roots.Hall;
+import za.co.neroland.nerotrees.move.Footprint;
 import za.co.neroland.nerotrees.species.Species;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 
@@ -61,7 +63,12 @@ final class TreeGallery {
         Exhibits.label(level, base.above(3), Component.translatable("nerotrees.gallery.title"), TAG);
         level.getEntities((Entity) null, box(base), one -> entityTagged(one, TAG)).forEach(one -> one.addTag(BASE));
         for (GalleryLayout.Tree of : GalleryLayout.TREES) {
-            HeartBlockEntity tree = Exhibits.tree(level, base.offset(of.x(), 0, of.z()), of);
+            BlockPos heart = base.offset(of.x(), 0, of.z());
+            Map<Integer, BlockState> ground = Footprint.of(level, heart, plan(level, of));
+            HeartBlockEntity tree = Exhibits.tree(level, heart, of);
+            if (tree != null) {
+                Footprint.keep(level, tree, ground);
+            }
             boolean grafted = !of.grafts().isEmpty();
             int front = grafted ? 9 : of.stage().ordinal() < Stage.MATURE.ordinal() ? 1 : of.z() == GalleryLayout.SECOND_ROW ? 10
                     : of.z() > 0 ? -10 : 7;
@@ -74,7 +81,7 @@ final class TreeGallery {
         }
         BlockPos oak = base.offset(GalleryLayout.OAK_X, 0, GalleryLayout.OAK_Z);
         Exhibits.wokenOak(level, oak, Direction.SOUTH);
-        Exhibits.label(level, oak.offset(0, 3, 5), Component.translatable("nerotrees.gallery.woken"), TAG);
+        Exhibits.label(level, oak.offset(0, 1, 5), Component.translatable("nerotrees.gallery.woken"), TAG);
         for (GalleryLayout.Room room : GalleryLayout.ROOMS) {
             BlockPos middle = base.offset(room.x(), 0, room.z());
             Map<BlockPos, BlockState> blocks = rooms.get(room.kind());
@@ -131,7 +138,9 @@ final class TreeGallery {
         for (GalleryLayout.Tree of : GalleryLayout.TREES) {
             HeartBlockEntity tree = Groves.heartAt(level, base.offset(of.x(), 0, of.z()));
             if (tree != null && tree.data().seed == of.seed() && tree.data().more.contains(TreeData.STILL)) {
+                Map<Integer, BlockState> ground = Footprint.kept(level, tree);
                 Groves.clear(level, tree);
+                Footprint.giveBack(level, tree.getBlockPos(), ground);
             }
         }
         BlockPos oak = base.offset(GalleryLayout.OAK_X, 0, GalleryLayout.OAK_Z);
@@ -165,7 +174,7 @@ final class TreeGallery {
             if (species == null || !free(level, heart)) {
                 return false;
             }
-            for (int cell : Grower.plan(Body.of(of.seed(), species.shape()), of.stage().growth()).order()) {
+            for (int cell : plan(level, of).order()) {
                 if (Cells.y(cell) >= 0 && !free(level, heart.offset(Cells.x(cell), Cells.y(cell), Cells.z(cell)))) {
                     return false;
                 }
@@ -176,6 +185,11 @@ final class TreeGallery {
                 && GalleryLayout.SPOTS.stream().allMatch(spot -> free(level, at(base, spot)))
                 && GalleryLayout.ROOMS.stream().allMatch(room -> rooms.get(room.kind()).keySet().stream()
                         .allMatch(at -> free(level, base.offset(room.x(), 0, room.z()).offset(at))));
+    }
+
+    private static Plan plan(ServerLevel level, GalleryLayout.Tree of) {
+        Species species = SpeciesCatalog.of(level.getServer()).get(Exhibits.id(of.species()));
+        return Grower.plan(Body.of(of.seed(), species.shape()), of.stage().growth());
     }
 
     private static boolean free(ServerLevel level, BlockPos pos) {

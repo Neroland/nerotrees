@@ -43,9 +43,9 @@ public final class NeroTreesDemoModule implements DemoModule {
             new GalleryLayout.Tree("larder_tree", GalleryLayout.seed(NORTH, 0), Stage.ELDER, 48, 74,
                     List.of("chimewood", "emberpalm", "voidbloom")),
             tree("heartoak", NORTH, Stage.ELDER, 80, 74),
-            tree("heartoak", NORTH, Stage.SEED, 34, 43),
-            tree("heartoak", NORTH, Stage.SPROUT, 37, 43),
-            tree("heartoak", NORTH, Stage.SAPLING, 41, 42));
+            tree("heartoak", NORTH, Stage.SEED, 31, 44),
+            tree("heartoak", NORTH, Stage.SPROUT, 34, 43),
+            tree("heartoak", NORTH, Stage.SAPLING, 43, 41));
 
     public static void register() {
         try {

@@ -33,7 +33,8 @@ The shots are data, in `fabric/src/gametest/resources/gallery_shots.json`:
   `open` right-clicks that block first (stand within reach), and a shot with `useItem` uses the item in the main
   hand, so the frame shows the screen that opens. Further shot options: `sneak` (sneak while opening), `key` (press a
   key, such as `"m"`), `screen` (open a client screen by class name), `invoke` (call methods of the open screen by
-  name), `hud` (show the HUD for this shot) and `renderDistance`. `{player}` in a command is the capture account's
+  name), `hud` (show the HUD for this shot), `from` (stand there first, near enough to wake a face)
+  and `renderDistance`. `{player}` in a command is the capture account's
   name.
 
 In a command list, `wait <ticks>` waits, a command that starts with `/` is sent by the player, and any other runs on

@@ -102,6 +102,9 @@ public final class GalleryCaptureClientGameTest implements FabricClientGameTest 
                 Vec3 cam = vec(shot.getAsJsonArray("camera"));
                 float yaw = floatOr(shot, "yaw", 0.0F);
                 float pitch = floatOr(shot, "pitch", 0.0F);
+                if (shot.has("from")) {
+                    hold(context, vec(shot.getAsJsonArray("from")), yaw, pitch, 50); // near enough to wake a face
+                }
                 hold(context, cam, yaw, pitch, 10);
                 waitForChunks(world);
                 int distance = intOr(shot, "renderDistance", renderDistance);
