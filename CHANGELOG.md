@@ -4,7 +4,7 @@ All notable changes to NeroTrees are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-29
 
 ### Added
 
@@ -79,9 +79,9 @@ All notable changes to NeroTrees are documented here. The format follows
 - `/nerotrees gallery` builds a show of every tree, block and item for operators in creative mode, and `gallery clear` takes it
   away. NeroTrees also has an exhibit in the Nero Mods Demo world on Minecraft 26.3 and newer.
 
-### Fixed
+### Changed
 
-- A Hollowheart takes glass for its windows on every version of Minecraft.
+- Requires Neroland Core 1.41.0.
 
 ## [1.0.0-alpha.1] - 2026-12-29
 
