@@ -151,6 +151,7 @@ public final class Canvas {
     }
 
     private final List<Pen> pens = new ArrayList<>();
+    private final List<Canvas> others = new ArrayList<>();
 
     /**
      * @param texture the whole path, such as {@code nerotrees:textures/entity/face.png}
@@ -175,13 +176,26 @@ public final class Canvas {
         return found.colour(-1).light(light);
     }
 
+    /** Draws all of {@code other} as well this frame. For what is worked out less often than it is drawn. */
+    void also(Canvas other) {
+        others.add(other);
+    }
+
     void clear() {
+        others.clear();
         for (Pen pen : pens) {
             pen.count = 0;
         }
     }
 
-    List<Pen> pens() {
-        return pens;
+    void each(java.util.function.Consumer<Pen> what) {
+        for (Pen pen : pens) {
+            if (!pen.empty()) {
+                what.accept(pen);
+            }
+        }
+        for (Canvas other : others) {
+            other.each(what);
+        }
     }
 }

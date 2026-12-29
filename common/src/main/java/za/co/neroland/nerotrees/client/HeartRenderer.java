@@ -150,11 +150,11 @@ public final class HeartRenderer implements BlockEntityRenderer<HeartBlockEntity
                 ClientTrees.spent(start, 0, 0);
             });
         }
-        for (Canvas.Pen pen : tree.canvas.pens()) {
-            if (!pen.empty()) {
-                collector.submitCustomGeometry(pose, pen.type(), (at, out) -> pen.write(at.pose(), at.normal(), out));
-            }
-        }
+        tree.canvas.each(pen -> collector.submitCustomGeometry(pose, pen.type(), (at, out) -> {
+            long start = System.nanoTime();
+            pen.write(at.pose(), at.normal(), out);
+            ClientTrees.spent(start, 0, 0);
+        }));
         pose.popPose();
     }
 

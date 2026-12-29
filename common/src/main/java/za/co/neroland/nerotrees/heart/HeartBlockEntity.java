@@ -234,6 +234,7 @@ public class HeartBlockEntity extends BlockEntity {
         data.hurt = Math.min(100, data.hurt + amount);
         note(why, "");
         feel();
+        show(FEELS_HURT);
         Groves.tell("hurt", listener -> listener.hurt(this, why));
     }
 
@@ -256,6 +257,7 @@ public class HeartBlockEntity extends BlockEntity {
         data.water = Math.min(100, data.water + amount);
         note(Diary.Event.WATERED, "");
         feel();
+        show(FEELS_JOY);
         return true;
     }
 
@@ -268,6 +270,7 @@ public class HeartBlockEntity extends BlockEntity {
         data.age = fed;
         data.growth = Math.max(data.growth, Growth.at(data.age, data.stage));
         note(Diary.Event.FED, "");
+        show(FEELS_JOY);
         grow();
         return true;
     }
@@ -623,6 +626,40 @@ public class HeartBlockEntity extends BlockEntity {
         if (wood) {
             hurt(6, Diary.Event.CUT);
         }
+    }
+
+    // What its face shows for a moment. Only a client reads it, and nothing of it is saved.
+
+    public static final int FEELS_HURT = 1;
+    public static final int FEELS_ALARM = 2;
+    public static final int FEELS_JOY = 3;
+    private int feeling;
+    private int feelings;
+
+    /** Shows everybody near what it feels right now: one of {@link #FEELS_HURT}, {@link #FEELS_ALARM}, {@link #FEELS_JOY}. */
+    public void show(int what) {
+        if (level instanceof ServerLevel server && !isRemoved() && !lifted) {
+            server.blockEvent(worldPosition, getBlockState().getBlock(), what, 0);
+        }
+    }
+
+    @Override
+    public boolean triggerEvent(int what, int more) {
+        if (what < FEELS_HURT || what > FEELS_JOY) {
+            return super.triggerEvent(what, more);
+        }
+        feeling = what;
+        feelings++;
+        return true;
+    }
+
+    /** The last thing it felt, and {@link #feelings()} how often it has felt something. */
+    public int feeling() {
+        return feeling;
+    }
+
+    public int feelings() {
+        return feelings;
     }
 
     // Block entity.

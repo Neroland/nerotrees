@@ -25,6 +25,7 @@ public final class TreeClient {
     /** Once, while the client starts. Features add their {@link TreeLayer}s here. */
     public static void init() {
         TreeSettings.load();
+        ClientTrees.layer((tree, ticks, out) -> tree.face.draw(tree, ticks, out));
         ClientSink.Holder.install(new ClientSink() {
             @Override
             public void species(SpeciesPayload payload) {

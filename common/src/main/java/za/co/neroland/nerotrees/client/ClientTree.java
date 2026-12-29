@@ -35,6 +35,8 @@ public final class ClientTree {
     private final HeartBlockEntity heart;
     private final int offset;
     final Canvas canvas = new Canvas();
+    final TreeFace face = new TreeFace();
+    private Vec3 camera = Vec3.ZERO;
     private @Nullable Made made;
     private @Nullable CompletableFuture<Made> making;
     private float[] places = new float[0];
@@ -74,6 +76,11 @@ public final class ClientTree {
     /** How far the camera is from the edge of the crown or trunk, in blocks; 0 inside it. */
     public double away() {
         return away;
+    }
+
+    /** Where the camera is this frame, from the middle of the Heart. */
+    public Vec3 camera() {
+        return camera;
     }
 
     /** The light at a place around the Heart, or just outside when that is inside a block. */
@@ -201,6 +208,7 @@ public final class ClientTree {
             return false;
         }
         BlockPos pos = heart.getBlockPos();
+        this.camera = new Vec3(camera.x - pos.getX() - 0.5, camera.y - pos.getY() - 0.5, camera.z - pos.getZ() - 0.5);
         double middle = now.plan.height() * 0.6;
         double x = pos.getX() + 0.5 - camera.x;
         double y = pos.getY() + middle - camera.y;
