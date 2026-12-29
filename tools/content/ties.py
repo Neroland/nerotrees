@@ -82,7 +82,7 @@ CONTRACTS = {
     "miner_union/ember_nuts": ("deliver", "nerotrees:ember_nut", 24, 45, 30, 1),
 }
 for path, (kind, target, count, reputation, credits, tier) in CONTRACTS.items():
-    DATA["data/nerotrees/nerofactions/contracts/%s.json" % path] = {
+    DATA["/".join(("data/nerotrees/nerofactions", "contracts", path + ".json"))] = {
         "faction": "nerofactions:" + path.split("/")[0], "type": kind, "target": target, "count": count,
         "reputation": reputation, "credits": credits, "min_tier": tier, "max_tier": 4, "weight": 1}
 
