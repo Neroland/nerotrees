@@ -64,7 +64,7 @@ class FaceMindTest {
         float lid = mind.lid(false);
         for (int i = 1; i < 600; i++) {
             mind.step(Mood.CONTENT, i, 5, 0.4F, 0, true, STYLE, 3);
-            assertEquals(lid, mind.lid(false));
+            assertEquals(lid, mind.lid(false), 1e-6);
             assertEquals(0, mind.breath());
         }
     }

@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 
+import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.grow.Body;
 import za.co.neroland.nerotrees.grow.Site;
@@ -24,6 +25,8 @@ public final class TreeData {
 
     /** How many blocks of spent stone one tree refills. */
     public static final int MOST_SPENT = 64;
+    /** A species that is not there any more. */
+    public static final Identifier UNKNOWN = Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "unknown");
 
     public Identifier species;
     /** Whose leaves it has, and whose gift it bears: its own, unless it is a cross. */
@@ -140,7 +143,7 @@ public final class TreeData {
 
     /** Reads either of the two; what is missing keeps its first value. */
     public static TreeData load(CompoundTag tag) {
-        Identifier species = id(Tags.text(tag, "species", ""), HeartBlockEntity.UNKNOWN);
+        Identifier species = id(Tags.text(tag, "species", ""), UNKNOWN);
         TreeData out = new TreeData(species, Tags.large(tag, "seed", 0));
         out.leaves = id(Tags.text(tag, "leaves", ""), species);
         out.gift = id(Tags.text(tag, "gift", ""), species);

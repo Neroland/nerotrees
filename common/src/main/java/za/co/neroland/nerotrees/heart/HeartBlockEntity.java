@@ -23,7 +23,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import org.jetbrains.annotations.Nullable;
 
-import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.grow.Body;
@@ -45,7 +44,7 @@ import za.co.neroland.nerotrees.species.SpeciesCatalog;
 public class HeartBlockEntity extends BlockEntity {
 
     /** The species of a tree whose species nobody knows any more. */
-    public static final Identifier UNKNOWN = Identifier.fromNamespaceAndPath(NeroTreesCommon.MOD_ID, "unknown");
+    public static final Identifier UNKNOWN = TreeData.UNKNOWN;
 
     private static final String TREE = "tree";
     private static final String STANDS = "stands";

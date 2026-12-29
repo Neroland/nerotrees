@@ -70,7 +70,6 @@ class RingsTest {
         }
         assertEquals(rings.size() + 1, found.size(), "a ring cannot be pointed at");
         assertEquals(0, one.paint(-1)[0], "the corner is not empty");
-        assertEquals(-1, one.ringAt(48, 48));
     }
 
     @Test

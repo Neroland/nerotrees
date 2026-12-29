@@ -572,10 +572,10 @@ def register(g):
 
     def knot(lit):
         t = Tex()
-        t.orb(8, 8, 7.8, 7.8, OAK, square=3)
-        r = SAP if lit else OAK
+        t.orb(8, 8, 7.8, 7.8, PALE, square=3)
+        r = SAP if lit else PALE
         t.draw(2, 2, SWIRL, {"2": OAK[0], "3": OAK[2], "4": r[3], "5": r[4 if lit else 5], "*": r[5]})
-        t.set(8, 8, WHITE if lit else PALE[5])
+        t.set(8, 8, WHITE if lit else OAK[1])
         return t
 
     def knot_glow():
@@ -586,7 +586,7 @@ def register(g):
     block["whisper_knot"] = lambda: knot(False)
     block["whisper_knot_lit"] = lambda: knot(True)
     block["whisper_knot_glow"] = knot_glow
-    block["whisper_knot_side"] = lambda: wood_side(OAK, 21)
+    block["whisper_knot_side"] = lambda: wood_side(PALE, 21)
 
     def post():
         t = wood_side(PALE, 13)

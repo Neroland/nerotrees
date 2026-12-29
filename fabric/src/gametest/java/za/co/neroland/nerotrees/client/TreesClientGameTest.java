@@ -29,7 +29,8 @@ public final class TreesClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        if (SpeedClientGameTest.asked() || FacesClientGameTest.asked()) {
+        if (SpeedClientGameTest.asked() || FacesClientGameTest.asked()
+                || ScreensClientGameTest.asked()) {
             return;
         }
         String only = System.getenv("NEROTREES_ONLY");

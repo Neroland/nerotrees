@@ -91,7 +91,7 @@ public record Reading(Identifier species, Identifier leaves, Identifier gift, lo
 
     /** Also what a player made up with a command: nothing in it can be wrong enough to fail. */
     public static Reading load(CompoundTag tag) {
-        Identifier species = id(tag, "species", HeartBlockEntity.UNKNOWN);
+        Identifier species = id(tag, "species", TreeData.UNKNOWN);
         List<Why> why = new ArrayList<>();
         int bits = Tags.number(tag, "why", 0);
         for (Why one : Why.values()) {
@@ -102,7 +102,7 @@ public record Reading(Identifier species, Identifier leaves, Identifier gift, lo
         List<Identifier> grafts = new ArrayList<>();
         Tags.each(tag, "grafts", graft -> {
             if (grafts.size() < Body.MOST_GRAFTS) {
-                grafts.add(id(graft, "id", HeartBlockEntity.UNKNOWN));
+                grafts.add(id(graft, "id", TreeData.UNKNOWN));
             }
         });
         Diary book = new Diary();
