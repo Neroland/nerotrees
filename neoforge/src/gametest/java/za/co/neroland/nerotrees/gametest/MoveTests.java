@@ -353,6 +353,9 @@ final class MoveTests {
         Steps steps = field.steps();
         // Trees of the tests before may still wait for the world to be saved.
         steps.then(() -> Moves.calm(server(field)) || save(field));
+        // Only this test says what is on the disk: a chunk the game saves by itself in between cannot be from before the fall.
+        boolean off = field.level.noSave;
+        steps.now(() -> field.level.noSave = true);
         for (Stop stop : List.of(new Stop(Phase.PREPARED, Old.NONE), new Stop(Phase.PREPARED, Old.ALL),
                 new Stop(Phase.MOVING, Old.NONE), new Stop(Phase.DONE, Old.NONE), new Stop(Phase.DONE, Old.LOST),
                 new Stop(Phase.DONE, Old.ALL))) {
@@ -393,6 +396,7 @@ final class MoveTests {
             }).then(() -> Moves.calm(server(field)) || save(field)).now(() ->
                     items(field).forEach(ItemEntity::discard));
         }
+        steps.now(() -> field.level.noSave = off);
         steps.start();
     }
 
