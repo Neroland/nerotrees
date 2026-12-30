@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "nerotrees_gametest:hoppers_leave_the_tenders_stock",
+  "environment": "minecraft:default",
+  "structure": "nerotrees_gametest:tree_field",
+  "max_ticks": 6000
+}

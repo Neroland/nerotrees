@@ -3,12 +3,16 @@ package za.co.neroland.nerotrees.platform;
 import java.nio.file.Path;
 import java.util.List;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
+import za.co.neroland.nerotrees.forge.ForgeGroveTender;
+import za.co.neroland.nerotrees.tender.GroveTenderBlockEntity;
 
 /**
  * Forge implementation of {@link PlatformInfo}. Registered via
@@ -58,5 +62,10 @@ public final class ForgePlatformInfo implements PlatformInfo {
     @Override
     public Path getConfigDir() {
         return FMLPaths.CONFIGDIR.get();
+    }
+
+    @Override
+    public GroveTenderBlockEntity groveTender(BlockPos pos, BlockState state) {
+        return new ForgeGroveTender(pos, state);
     }
 }

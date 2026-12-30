@@ -209,6 +209,32 @@ final class GroveTests {
         }).start();
     }
 
+    /** A hopper below takes what the Tender gathered, and leaves what it works with. */
+    static void hoppersLeaveTheTendersStock(GameTestHelper helper) {
+        Field field = new Field(helper);
+        BlockPos at = field.heart.above();
+        field.steps().now(() -> {
+            field.level.setBlockAndUpdate(field.heart, Blocks.HOPPER.defaultBlockState());
+            field.level.setBlockAndUpdate(at, GroveContent.TENDER_BLOCK.get().defaultBlockState());
+            GroveTenderBlockEntity tender = tender(field, at);
+            tender.setItem(GroveTenderBlockEntity.FEED, new ItemStack(Items.BONE_MEAL, 5));
+            tender.setItem(GroveTenderBlockEntity.AXE, new ItemStack(Items.IRON_AXE));
+            tender.setItem(GroveTenderBlockEntity.OUT, new ItemStack(Items.OAK_LOG, 3));
+        }).then(new java.util.function.BooleanSupplier() {
+            private int ticks;
+
+            @Override
+            public boolean getAsBoolean() {
+                return ++ticks > 80;
+            }
+        }).now(() -> {
+            GroveTenderBlockEntity tender = tender(field, at);
+            field.check(tender.getItem(GroveTenderBlockEntity.OUT).isEmpty(), "the wood is still in it");
+            field.check(tender.getItem(GroveTenderBlockEntity.FEED).getCount() == 5, "the fertiliser is gone");
+            field.check(!tender.getItem(GroveTenderBlockEntity.AXE).isEmpty(), "the axe is gone");
+        }).start();
+    }
+
     private static GroveTenderBlockEntity tender(Field field, BlockPos at) {
         field.check(field.level.getBlockEntity(at) instanceof GroveTenderBlockEntity, "the Tender is gone");
         return (GroveTenderBlockEntity) field.level.getBlockEntity(at);

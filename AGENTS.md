@@ -7,7 +7,7 @@ elder, drink ore through their roots, bear food and get a face only as elders. I
 kitchens are NeroAgriculture's, item networks NeroLogistics', and energy and the HUD notification stack are Core's.
 Vanilla trees are never replaced.
 
-**Status: 1.0.0** (`mod_version`; Core pin 1.41.0): twelve species that grow
+**Status: 1.0.1** (`mod_version`; Core pin 1.41.0): twelve species that grow
 from a seed to an elder, each with its own wood, leaves, strands and Heart, and leaves that sway around the nearest trees.
 Telemetry is opt-out and goes to the NeroTrees Sentry project (EU).
 
