@@ -35,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 import za.co.neroland.nerotrees.block.MachineBlock;
 import za.co.neroland.nerotrees.menu.MenuOpener;
+import za.co.neroland.nerotrees.platform.Services;
 
 /** The Grove Tender: waters, feeds and mends every living tree around it, and fells young ones if it is told to. */
 public class GroveTenderBlock extends MachineBlock implements EntityBlock {
@@ -59,7 +60,7 @@ public class GroveTenderBlock extends MachineBlock implements EntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new GroveTenderBlockEntity(pos, state);
+        return Services.PLATFORM.groveTender(pos, state);
     }
 
     @Override

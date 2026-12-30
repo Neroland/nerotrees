@@ -4,6 +4,18 @@ All notable changes to NeroTrees are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-30
+
+### Fixed
+
+- Forge: a hopper or pipe under a Grove Tender no longer pulls out its Heartsap, axe, fertiliser and seeds. It takes only
+  what the machine gathered, as on Fabric and NeoForge.
+
+### Changed
+
+- Built against newer Forge versions for Minecraft 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4.1,
+  Nerospace 2.25.0, NeroTech 0.22.0 and NeroSecurity 0.19.0.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

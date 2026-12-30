@@ -3,6 +3,11 @@ package za.co.neroland.nerotrees.platform;
 import java.nio.file.Path;
 import java.util.List;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+
+import za.co.neroland.nerotrees.tender.GroveTenderBlockEntity;
+
 /**
  * The loader-specific facts the common module is allowed to depend on.
  *
@@ -40,4 +45,9 @@ public interface PlatformInfo {
 
     /** The instance's config directory (where Core writes {@code nerotrees.properties}). */
     Path getConfigDir();
+
+    /** A new Grove Tender. Forge has its own, because its containers need their item handler built in. */
+    default GroveTenderBlockEntity groveTender(BlockPos pos, BlockState state) {
+        return new GroveTenderBlockEntity(pos, state);
+    }
 }

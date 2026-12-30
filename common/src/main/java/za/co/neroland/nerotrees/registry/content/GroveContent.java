@@ -23,6 +23,7 @@ import za.co.neroland.nerotrees.grove.Rootweb;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.item.TipItem;
 import za.co.neroland.nerotrees.item.TreeBlockItem;
+import za.co.neroland.nerotrees.platform.Services;
 import za.co.neroland.nerotrees.registry.ModRegistries;
 import za.co.neroland.nerotrees.tender.GroveTenderBlock;
 import za.co.neroland.nerotrees.tender.GroveTenderBlockEntity;
@@ -39,7 +40,7 @@ public final class GroveContent {
                     .lightLevel(state -> state.getValue(GrovekeepersStoneBlock.OPEN) ? 0 : 9)));
 
     public static final RegistryEntry<BlockEntityType<GroveTenderBlockEntity>> TENDER =
-            ModRegistries.blockEntity("grove_tender", GroveTenderBlockEntity::new, List.of(TENDER_BLOCK));
+            ModRegistries.blockEntity("grove_tender", Services.PLATFORM::groveTender, List.of(TENDER_BLOCK));
     public static final RegistryEntry<BlockEntityType<GrovekeepersStoneBlockEntity>> STONE =
             ModRegistries.blockEntity("grovekeepers_stone", GrovekeepersStoneBlockEntity::new, List.of(STONE_BLOCK));
 
