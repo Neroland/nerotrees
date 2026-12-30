@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -93,7 +94,7 @@ final class Bystanders {
         *///?}
     }
 
-    /** Gently out of the way of the trunk. */
+    /** Gently out of the way of the trunk. Players see to that themselves. */
     static void push(ServerLevel level, Vec3 middle, double radius) {
         AABB box = new AABB(middle.x - radius, middle.y - 3, middle.z - radius, middle.x + radius, middle.y + 4,
                 middle.z + radius);
@@ -101,7 +102,7 @@ final class Bystanders {
             double x = one.getX() - middle.x;
             double z = one.getZ() - middle.z;
             double far = Math.hypot(x, z);
-            if (!one.isPassenger() && far < radius && far > 1e-3) {
+            if (!one.isPassenger() && !(one instanceof Player) && far < radius && far > 1e-3) {
                 double speed = 0.12 * (1.3 - far / radius);
                 shove(one, x / far * speed, 0, z / far * speed);
             }

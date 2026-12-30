@@ -1,6 +1,5 @@
 package za.co.neroland.nerotrees.client;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -9,9 +8,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.IntUnaryOperator;
 
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
@@ -47,14 +44,14 @@ import za.co.neroland.nerotrees.client.mesh.Veil;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.grow.Cells;
 import za.co.neroland.nerotrees.grow.Grower;
-import za.co.neroland.nerotrees.grow.Part;
 import za.co.neroland.nerotrees.grow.Plan;
-import za.co.neroland.nerotrees.grow.Voxel;
 import za.co.neroland.nerotrees.heart.Dress;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
 import za.co.neroland.nerotrees.move.FallRules;
 import za.co.neroland.nerotrees.move.Gait;
+import za.co.neroland.nerotrees.move.Legs;
+import za.co.neroland.nerotrees.move.Solid;
 import za.co.neroland.nerotrees.move.WalkWay;
 import za.co.neroland.nerotrees.species.SpeciesCatalog;
 import za.co.neroland.nerotrees.telemetry.NeroTreesTelemetry;
@@ -78,13 +75,6 @@ final class MovingLook {
         }
     }
 
-    /** A root starts to bend this far outside the trunk. */
-    private static final double STIFF = 1.2;
-    /** How thick the stem between the legs of a tree on legs is. */
-    private static final double STEM = 1.5;
-    /** So high wood still goes with the roots. */
-    private static final int FOOT = 2;
-
     private final CompoundTag told;
     private final BlockPos from;
     final boolean walks;
@@ -101,6 +91,8 @@ final class MovingLook {
     final List<BlockEntity> load = new ArrayList<>();
     /** Its leaves that sway, and its face. */
     final @Nullable ClientTree sway;
+    /** What of it nobody walks through; null until it has been made, and for a tree that falls. */
+    private volatile @Nullable Solid solid;
     private double radius = 4;
     private int height = 8;
 
@@ -198,24 +190,28 @@ final class MovingLook {
 
     private Map<Layer, BlockMesh> make(ClientLevel level, @Nullable Dress dress, int shown, int[] own,
             Long2ObjectOpenHashMap<BlockState> blocks) {
-        Int2IntMap legs = new Int2IntOpenHashMap();
-        legs.defaultReturnValue(-1);
-        double[] ends = new double[Gait.LEGS];
-        double trunk = 1;
-        float hip = 0;
+        Legs legs = Legs.NONE;
         if (dress != null) {
             Plan plan = dress.plan(shown);
+            if (walks) {
+                legs = Legs.of(plan, own, Grower.hip(dress.body(), shown));
+                IntOpenHashSet wood = Legs.wood(plan, own);
+                for (var one : blocks.long2ObjectEntrySet()) {
+                    if (one.getValue().canOcclude()) {
+                        BlockPos at = BlockPos.of(one.getLongKey()).subtract(from);
+                        wood.add(Cells.at(at.getX(), at.getY(), at.getZ()));
+                    }
+                }
+                solid = new Solid(legs, wood, way);
+            }
             for (int cell : own) {
                 BlockState state = dress.state(plan, cell);
-                // The roots of a tree that falls stay in the ground.
-                if (state != null && (walks || Cells.y(cell) >= 0)) {
+                // What is in the ground: a tree that falls leaves it there, and a tree on legs has nothing of it to show.
+                // The ends of roots would lie in the grass.
+                boolean seen = Cells.y(cell) >= 0 || walks && !legs.high() && legs.leg(cell) < 0;
+                if (state != null && seen) {
                     blocks.put(from.offset(Cells.x(cell), Cells.y(cell), Cells.z(cell)).asLong(), state);
                 }
-            }
-            if (walks) {
-                hip = Grower.hip(dress.body(), shown);
-                trunk = hip > 0 ? STEM : trunk(plan, own) + STIFF;
-                legs(plan, own, trunk, hip, legs, ends);
             }
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -233,12 +229,12 @@ final class MovingLook {
         Map<Layer, BlockMesh> out = new EnumMap<>(Layer.class);
         PoseStack pose = new PoseStack();
         Int2IntOpenHashMap veils = new Int2IntOpenHashMap();
+        Legs apart = legs;
         IntUnaryOperator thick = cell -> {
             BlockState state = blocks.get(from.offset(Cells.x(cell), Cells.y(cell), Cells.z(cell)).asLong());
-            return state == null ? 0 : leaf(state) ? 1 : state.canOcclude() ? 2 : 0;
+            // What moves by itself covers nothing.
+            return state == null || apart.leg(cell) >= 0 ? 0 : leaf(state) ? 1 : state.canOcclude() ? 2 : 0;
         };
-        double stiff = trunk;
-        float hips = hip;
         for (var entry : blocks.long2ObjectEntrySet()) {
             BlockState state = entry.getValue();
             BlockPos pos = BlockPos.of(entry.getLongKey());
@@ -251,14 +247,14 @@ final class MovingLook {
                 continue;
             }
             int cell = Cells.at(x, y, z);
-            int leg = legs.get(cell);
-            pieces.apart(leg < 0 ? at -> false : at -> {
-                int other = legs.get(Cells.at(BlockPos.getX(at) - from.getX(), BlockPos.getY(at) - from.getY(),
+            int leg = apart.leg(cell);
+            // On legs they come apart from the trunk too; roots hold on to it.
+            pieces.apart(leg < 0 && !apart.high() ? at -> false : at -> {
+                int other = apart.leg(Cells.at(BlockPos.getX(at) - from.getX(), BlockPos.getY(at) - from.getY(),
                         BlockPos.getZ(at) - from.getZ()));
-                return other >= 0 && other != leg;
+                return other != leg && (apart.high() || other >= 0);
             });
-            BlockMesh.Follows follows = hips > 0 ? (cx, cy, cz) -> (float) Gait.strides(cy, hips)
-                    : (cx, cy, cz) -> (float) Gait.follows(Math.hypot(cx, cz), stiff, ends[leg]);
+            BlockMesh.Follows follows = (cx, cy, cz) -> (float) apart.follows(leg, cx, cy, cz);
             //? if >=26.1 {
             boolean solid = ModelBlockRenderer.forceOpaque(leaves, state);
             // In the middle of a curtain one of its two crossed pictures is enough, the same one all the way down.
@@ -367,90 +363,6 @@ final class MovingLook {
         return false;
     }
 
-    private static double trunk(Plan plan, int[] own) {
-        double out = 1;
-        for (int cell : own) {
-            int voxel = plan.voxel(cell);
-            if (Cells.y(cell) >= 3 && Cells.y(cell) <= 5 && voxel >= 0 && Voxel.part(voxel) == Part.LOG) {
-                out = Math.max(out, Math.min(4, Math.hypot(Cells.x(cell), Cells.z(cell))));
-            }
-        }
-        return out;
-    }
-
-    /** Every root outside the trunk is a leg, or a part of one; of a tree on legs, all wood under its hip but the stem. */
-    private static void legs(Plan plan, int[] own, double trunk, float hip, Int2IntMap legs, double[] ends) {
-        IntArrayList roots = new IntArrayList();
-        for (int cell : own) {
-            int voxel = plan.voxel(cell);
-            if (voxel >= 0 && (hip > 0 ? Voxel.part(voxel).wooden() && Cells.y(cell) < hip * 0.6
-                    : Voxel.part(voxel) == Part.ROOT) && Math.hypot(Cells.x(cell), Cells.z(cell)) > trunk) {
-                roots.add(cell);
-                legs.put(cell, Gait.LEGS);
-            }
-        }
-        for (int start : roots) {
-            if (legs.get(start) != Gait.LEGS) {
-                continue;
-            }
-            IntArrayList all = new IntArrayList();
-            ArrayDeque<Integer> open = new ArrayDeque<>();
-            open.add(start);
-            legs.put(start, -2);
-            double x = 0;
-            double z = 0;
-            double end = 0;
-            while (!open.isEmpty()) {
-                int cell = open.poll();
-                all.add(cell);
-                x += Cells.x(cell);
-                z += Cells.z(cell);
-                end = Math.max(end, Math.hypot(Cells.x(cell), Cells.z(cell)));
-                for (int side = 0; side < 27; side++) {
-                    int next = Cells.move(cell, side % 3 - 1, side / 3 % 3 - 1, side / 9 - 1);
-                    if (legs.get(next) == Gait.LEGS) {
-                        legs.put(next, -2);
-                        open.add(next);
-                    }
-                }
-            }
-            int leg = Gait.leg(x, z);
-            ends[leg] = Math.max(ends[leg], end);
-            for (int cell : all) {
-                legs.put(cell, leg);
-            }
-        }
-        foot(plan, own, hip > 0 ? trunk : trunk - 1.5, hip > 0 ? hip : FOOT, legs, ends);
-    }
-
-    /** The wood at the foot of the trunk goes with the root it is nearest to, or they would come apart. */
-    private static void foot(Plan plan, int[] own, double trunk, double top, Int2IntMap legs,
-            double[] ends) {
-        IntOpenHashSet left = new IntOpenHashSet();
-        ArrayDeque<Integer> open = new ArrayDeque<>();
-        for (int cell : own) {
-            int voxel = plan.voxel(cell);
-            if (legs.get(cell) >= 0) {
-                open.add(cell);
-            } else if (voxel >= 0 && Voxel.part(voxel).wooden() && Cells.y(cell) <= top
-                    && Math.hypot(Cells.x(cell), Cells.z(cell)) > trunk) {
-                left.add(cell);
-            }
-        }
-        while (!open.isEmpty()) {
-            int cell = open.poll();
-            for (int side = 0; side < 27; side++) {
-                int next = Cells.move(cell, side % 3 - 1, side / 3 % 3 - 1, side / 9 - 1);
-                if (left.remove(next)) {
-                    int leg = legs.get(cell);
-                    legs.put(next, leg);
-                    ends[leg] = Math.max(ends[leg], Math.hypot(Cells.x(next), Cells.z(next)));
-                    open.add(next);
-                }
-            }
-        }
-    }
-
     // On its way.
 
     void tick(ClientLevel level, long time) {
@@ -515,6 +427,10 @@ final class MovingLook {
         double gone = gone(time);
         double[] place = way.at(gone);
         return new Vec3(place[0] + 0.5, place[1] + high(time), place[2] + 0.5);
+    }
+
+    @Nullable Solid solid() {
+        return solid;
     }
 
     double radius() {

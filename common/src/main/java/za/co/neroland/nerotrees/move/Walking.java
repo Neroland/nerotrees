@@ -3,6 +3,7 @@ package za.co.neroland.nerotrees.move;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -24,8 +25,11 @@ import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.config.NeroTreesConfig;
 import za.co.neroland.nerotrees.grow.Cells;
+import za.co.neroland.nerotrees.grow.Grower;
+import za.co.neroland.nerotrees.grow.Plan;
 import za.co.neroland.nerotrees.grow.Stage;
 import za.co.neroland.nerotrees.heart.Diary;
+import za.co.neroland.nerotrees.heart.Dress;
 import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.network.NoticePayload;
@@ -46,6 +50,8 @@ public final class Walking implements Moves.Running {
     /** How far from where it is called it may end up. */
     private static final int AROUND = 12;
     private static final int SPOTS = 6;
+    /** For less than this it does not get up. */
+    private static final int STEP = 5;
     private static final int PLACES = 36;
     private static final int MOST_PLACES = 5000;
     /** Players this near hear why it does not come. */
@@ -119,6 +125,10 @@ public final class Walking implements Moves.Running {
     private At at = At.ASKED;
     private @Nullable Room room;
     private List<int[]> spots = List.of();
+    /** The nearest place with room where nothing grows: taken when there is no better one. */
+    private @Nullable BlockPos firm;
+    /** So many more places it looks at for a better one, so that nobody waits long for an answer. */
+    private int patience = 60;
     private int spot;
     private @Nullable BlockPos to;
     private @Nullable Route route;
@@ -240,17 +250,34 @@ public final class Walking implements Moves.Running {
 
     private void spot() {
         for (int i = 0; i < SPOTS; i++) {
-            if (spot >= spots.size()) {
+            if (spot >= spots.size() || patience <= 0) {
+                if (firm != null) {
+                    route(firm);
+                    return;
+                }
                 refuse(room.claimed() ? Refusal.CLAIMED : Refusal.NO_PLACE);
                 return;
             }
             int[] next = spots.get(spot++);
             BlockPos place = room.spot(call.goal.getX() + next[0], call.goal.getZ() + next[1], call.goal.getY(), 6);
-            if (place != null) {
+            if (place == null || near(place)) {
+                continue;
+            }
+            if (room.soft(place)) {
                 route(place);
                 return;
             }
+            if (firm == null) {
+                firm = place;
+            } else {
+                patience--;
+            }
         }
+    }
+
+    /** Whether it is hardly a step from where it stands. */
+    private boolean near(BlockPos place) {
+        return Math.max(Math.abs(place.getX() - from.getX()), Math.abs(place.getZ() - from.getZ())) < STEP;
     }
 
     private void route(BlockPos goal) {
@@ -350,6 +377,10 @@ public final class Walking implements Moves.Running {
         double gone = Gait.gone(t, way.length());
         double[] place = way.at(gone);
         now.setPos(place[0] + 0.5, place[1] + Gait.high(t, way.length()), place[2] + 0.5);
+        Solid solid = now.solid();
+        if (solid != null) {
+            solid.step(t, box -> level.getEntities(now, box, one -> !(one instanceof ServerPlayer)));
+        }
         if (t < total) {
             goes(now, t, gone, place);
             return true;
@@ -390,6 +421,7 @@ public final class Walking implements Moves.Running {
         Vec3 middle = Vec3.atBottomCenterOf(from);
         List<LivingEntity> on = Bystanders.on(level, from, pieces);
         CompoundTag saved = tree.save();
+        Solid solid = solid();
         tree.lift();
         Journal journal = Journal.of(level.getServer());
         Move next = new Move(journal.nextId(), true, Move.name(level), from, to, saved, pieces);
@@ -402,6 +434,7 @@ public final class Walking implements Moves.Running {
         Handling.settle(level, changed);
         room.left();
         Moves.watch(level, next);
+        now.solid(solid);
         for (LivingEntity one : on) {
             if (carries(tree)) {
                 now.seat(one, middle);
@@ -412,6 +445,22 @@ public final class Walking implements Moves.Running {
         // Once more: something may have been put on it, and now there are riders.
         now.tell(told());
         return true;
+    }
+
+    private @Nullable Solid solid() {
+        Dress dress = tree.standing();
+        Plan plan = tree.plan();
+        if (dress == null || plan == null) {
+            return null;
+        }
+        int[] own = pieces.stream().filter(piece -> !piece.load()).mapToInt(Piece::cell).sorted().toArray();
+        IntOpenHashSet wood = Legs.wood(plan, own);
+        for (Piece piece : pieces) {
+            if (piece.load() && piece.state().canOcclude()) {
+                wood.add(piece.cell());
+            }
+        }
+        return new Solid(Legs.of(plan, own, Grower.hip(dress.body(), tree.data().shown)), wood, way);
     }
 
     /** Plants it at {@code goal}, or as near as it can. */

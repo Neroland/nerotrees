@@ -4,6 +4,21 @@ All notable changes to NeroTrees are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-30
+
+### Fixed
+
+- The Wander Bell no longer says that there is no room where there is plenty. An elder also comes to sand, sandstone, stone
+  and other firm ground, and to somebody who flies. It still prefers soft ground, and never stands on a roof.
+- A walking tree keeps its shape: its legs no longer come apart from its trunk or show holes, no root ends hang under the
+  ground, and it no longer jerks back and forth.
+- A walking tree is solid. You can't walk through its trunk, legs and boughs any more. It pushes aside who stands in its way
+  and carries who stands on it.
+
+### Changed
+
+- Requires Neroland Core 1.41.1.
+
 ## [1.0.1] - 2026-12-30
 
 ### Fixed

@@ -1,5 +1,6 @@
 package za.co.neroland.nerotrees.gametest;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.nerotrees.block.LivingBlock;
 import za.co.neroland.nerotrees.gift.GiftBlock;
@@ -36,6 +39,7 @@ import za.co.neroland.nerotrees.heart.TreeData;
 import za.co.neroland.nerotrees.move.Moves;
 import za.co.neroland.nerotrees.move.MovingTree;
 import za.co.neroland.nerotrees.move.Phase;
+import za.co.neroland.nerotrees.move.Solid;
 import za.co.neroland.nerotrees.move.Walking;
 import za.co.neroland.nerotrees.registry.content.MoveContent;
 
@@ -238,7 +242,7 @@ final class MoveTests {
             field.each((pos, y) -> planks[0] += field.level.getBlockState(pos).is(Blocks.SPRUCE_PLANKS) ? 1 : 0);
             field.check(planks[0] == 24, planks[0] + " of 24 planks");
             field.check(pig[0].isAlive() && !pig[0].isPassenger() && pig[0].distanceToSqr(
-                    net.minecraft.world.phys.Vec3.atCenterOf(elm.posOf(cells[1]))) < 9, "the pig is at " + pig[0].blockPosition());
+                    Vec3.atCenterOf(elm.posOf(cells[1]))) < 9, "the pig is at " + pig[0].blockPosition());
             field.check(alone(field, elm), "a part of it stayed behind");
             field.check(!field.level.getBlockState(from.below()).isAir(), "it left a hole");
         }).then(() -> count(field, second.south(), "minecraft:cobblestone") == 192).now(() -> {
@@ -253,6 +257,86 @@ final class MoveTests {
             Groves.clear(field.level, Groves.heartAt(field.level, at[2]));
             field.level.setBlockAndUpdate(first, Blocks.AIR.defaultBlockState());
             field.level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
+        }).start();
+    }
+
+    /**
+     * The bell is rung by somebody who flies high over a floor of sandstone. The elm finds room there, and on its way
+     * nobody is ever in its wood: not who stands in its way, and not who runs against it.
+     */
+    static void aWalkingTreeIsSolid(GameTestHelper helper) {
+        Field field = new Field(helper);
+        BlockPos from = field.heart.offset(-7, 0, 0);
+        BlockPos to = field.heart.offset(9, 0, 0);
+        List<Pig> pigs = new ArrayList<>();
+        int[] seen = new int[3];
+        double[] been = new double[8];
+        field.steps().then(() -> Moves.calm(server(field)) || save(field)).now(() -> {
+            field.each((pos, y) -> {
+                if (y < 20 && y > 13 && pos.getX() > from.getX() + 4) {
+                    field.level.setBlock(pos, Blocks.SANDSTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            });
+            plant(field, "strider_elm", from, Stage.ELDER);
+            for (int i = 0; i < been.length; i++) {
+                Pig pig = EntityTypes.PIG.create(field.level, EntitySpawnReason.COMMAND);
+                pig.setNoAi(true);
+                pig.snapTo(from.getX() + 8.5 + i % 4 * 3, from.getY(), from.getZ() + 0.5 + (i < 4 ? 0 : 2.3));
+                field.level.addFreshEntity(pig);
+                pigs.add(pig);
+                been[i] = pig.getX();
+            }
+            field.player.snapTo(to.getX() + 0.5, to.getY() + 14, to.getZ() + 0.5, 90, 0);
+            ItemStack bell = new ItemStack(MoveContent.WANDER_BELL.get());
+            field.player.setItemInHand(InteractionHand.MAIN_HAND, bell);
+            field.player.gameMode.useItem(field.player, field.level, bell, InteractionHand.MAIN_HAND);
+        }).then(wait(25)).now(() -> field.check(Moves.running() == 1, "it finds no room on sandstone or takes too long")).then(() -> {
+            for (Pig pig : pigs) {
+                AABB box = pig.getBoundingBox();
+                if (Solid.any(field.level, box.inflate(0.1))) {
+                    seen[0]++;
+                    // Right through the tree, if nothing stopped it.
+                    pig.move(MoverType.SELF, new Vec3(-0.3, 0, 0));
+                }
+                seen[1]++;
+                if (Solid.any(field.level, pig.getBoundingBox().deflate(0.02))) {
+                    seen[2]++;
+                }
+            }
+            return Moves.running() == 0;
+        }).now(() -> {
+            field.check(seen[0] > 40, "the elm touched them only " + seen[0] + " times");
+            field.check(seen[2] == 0, "in its wood " + seen[2] + " of " + seen[1] + " times");
+            HeartBlockEntity elm = Groves.near(field.level, to, 8).stream().findFirst().orElse(null);
+            field.check(elm != null, "it did not come to the bell");
+            for (Pig pig : pigs) {
+                field.check(pig.isAlive() && field.level.noCollision(pig, pig.getBoundingBox().deflate(0.05)),
+                        "a pig is stuck at " + pig.blockPosition().subtract(field.heart));
+                pig.discard();
+            }
+            Groves.clear(field.level, elm);
+        }).then(() -> Moves.calm(server(field)) || save(field)).start();
+    }
+
+    /** Nobody wants a tree on a roof: a floor with a room below it is refused. */
+    static void aRoofIsNoPlaceForATree(GameTestHelper helper) {
+        Field field = new Field(helper);
+        BlockPos from = field.heart.offset(-7, 0, 0);
+        String[] why = new String[1];
+        field.steps().then(() -> Moves.calm(server(field)) || save(field)).now(() -> {
+            field.each((pos, y) -> {
+                if (y < 20 && y > 13 && (Math.abs(pos.getX() - from.getX()) > 3
+                        || Math.abs(pos.getZ() - from.getZ()) > 3)) {
+                    field.level.setBlock(pos, (y == 19 ? Blocks.OAK_PLANKS : Blocks.AIR).defaultBlockState(),
+                            Block.UPDATE_CLIENTS);
+                }
+            });
+            HeartBlockEntity elm = plant(field, "strider_elm", from, Stage.ELDER);
+            new Walking.Call(field.level, elm, field.heart.offset(12, 0, 0), pos -> true)
+                    .refuses(reason -> why[0] = String.valueOf(reason)).go();
+        }).then(() -> why[0] != null || Moves.running() > 0).now(() -> {
+            field.check(why[0] != null && Moves.running() == 0, "it goes onto a roof");
+            Groves.clear(field.level, Groves.heartAt(field.level, from));
         }).start();
     }
 

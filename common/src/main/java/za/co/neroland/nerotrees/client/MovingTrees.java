@@ -2,18 +2,21 @@ package za.co.neroland.nerotrees.client;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import za.co.neroland.nerotrees.compat.Tags;
 import za.co.neroland.nerotrees.move.MovingTree;
+import za.co.neroland.nerotrees.move.Solid;
 import za.co.neroland.nerotrees.network.MovePayload;
 
 /** What this client knows about the trees that fall or walk. */
@@ -60,15 +63,33 @@ final class MovingTrees {
         if (look != null) {
             Vec3 at = look.at(tree.clock(1));
             if (at != null) {
-                tree.setPos(at.x, at.y, at.z);
+                tree.goesTo(at);
+                step(tree, look);
             }
         }
+    }
+
+    /** Only for the player here; the server does it for all others. */
+    private static void step(MovingTree tree, MovingLook look) {
+        Solid solid = look.solid();
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (solid == null || player == null) {
+            return;
+        }
+        if (tree.solid() != solid) {
+            tree.solid(solid);
+        }
+        solid.step(look.time(tree.clock(1)),
+                box -> player.getBoundingBox().intersects(box) ? List.of(player) : List.of());
     }
 
     static void tick(Minecraft minecraft) {
         ticks++;
         ClientLevel in = minecraft.level;
         if (in != level) {
+            if (level != null) {
+                Solid.leave(level);
+            }
             level = in;
             LOOKS.clear();
             EARLY.clear();

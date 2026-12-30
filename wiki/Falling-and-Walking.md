@@ -17,8 +17,13 @@ If the game stops while a tree is falling, nothing of it is lost. The setting `t
 
 Elders of the **Strider Elm**, the **Lantern Willow** and the **Chimewood** pull up their roots when you call.
 
+![An elder Strider Elm on its way on four legs](images/walking.jpg)
+
 - Ring the **Wander Bell** where you want one. The nearest comes, from up to 64 blocks away.
+- It likes soft ground best, but also comes to sand, stone and other firm ground at least three blocks deep. It never stands
+  on a roof. If you fly, it comes to the ground below you.
 - It goes round what is in its way, and leaves the ground as it was.
+- It is as solid as when it stands. It gently pushes you aside if you are in its way, and carries you if you stand on it.
 - It does not come if there is no room, if the way is blocked, or if the land in between belongs to somebody who has not let
   you in. It tells you why.
 - At most four trees move at the same time.

@@ -5,12 +5,14 @@ import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import za.co.neroland.nerolandcore.protection.ClaimChecks;
 
@@ -95,8 +98,20 @@ public class WanderBellItem extends Item {
             tell(ringer, "notice.nerotrees.walk.not_yours");
             return;
         }
-        new Walking.Call(level, tree, here, pos -> !ClaimChecks.active() || ClaimChecks.mayInteract(ringer, level, pos))
+        new Walking.Call(level, tree, under(level, here), pos -> !ClaimChecks.active() || ClaimChecks.mayInteract(ringer, level, pos))
                 .ringer(ringer).arrives(at -> TreeMilestones.record(ringer, TreeMilestones.FIRST_WALK)).go();
+    }
+
+    /** The ground below somebody who flies or stands in a crown. */
+    private static BlockPos under(ServerLevel level, BlockPos here) {
+        BlockPos.MutableBlockPos pos = here.mutable();
+        while (!level.isOutsideBuildHeight(pos.getY() - 1)) {
+            BlockState below = level.getBlockState(pos.move(Direction.DOWN));
+            if (!below.getFluidState().isEmpty() || Handling.solid(level, pos, below) && !below.is(BlockTags.LEAVES)) {
+                return pos.above().immutable();
+            }
+        }
+        return here;
     }
 
     static void tell(ServerPlayer player, String key) {

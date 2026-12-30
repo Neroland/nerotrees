@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 import za.co.neroland.nerotrees.NeroTreesCommon;
 import za.co.neroland.nerotrees.block.LivingBlock;
@@ -21,6 +22,8 @@ import za.co.neroland.nerotrees.heart.Groves;
 import za.co.neroland.nerotrees.heart.HeartBlockEntity;
 import za.co.neroland.nerotrees.heart.TreeData;
 import za.co.neroland.nerotrees.move.Moves;
+import za.co.neroland.nerotrees.move.MovingTree;
+import za.co.neroland.nerotrees.move.Solid;
 import za.co.neroland.nerotrees.move.Walking;
 import za.co.neroland.nerotrees.registry.content.MoveContent;
 
@@ -41,6 +44,8 @@ public final class MovesClientGameTest implements FabricClientGameTest {
             return;
         }
         try (TestSingleplayerContext world = TreesClientGameTest.open(context, 8)) {
+            stops(context, world, "strider_elm", 480);
+            stops(context, world, "lantern_willow", 600);
             falls(context, world, "heartoak", Stage.SAPLING, 0, 17);
             falls(context, world, "chimewood", Stage.MATURE, 100, 30);
             walks(context, world, "strider_elm", 200, true);
@@ -76,6 +81,50 @@ public final class MovesClientGameTest implements FabricClientGameTest {
         context.waitTicks(20);
         context.takeScreenshot("fall_" + species + "_after");
         world.getServer().runCommand("kill @e[type=item]");
+    }
+
+    /** Somebody runs at the trunk of a tree that comes towards them, and never gets into its wood. */
+    private static void stops(ClientGameTestContext context, TestSingleplayerContext world, String species, int x) {
+        TreesClientGameTest.look(world, x + 14, -48, -44, 0, 5);
+        context.waitTicks(60);
+        world.getServer().runOnServer(server -> plant(server, species, x, Stage.ELDER));
+        context.waitTicks(60);
+        world.getServer().runCommand("gamemode survival @a");
+        TreesClientGameTest.look(world, x + 11.5, -60, 0.5, 90, 0);
+        world.getServer().runOnServer(server -> new Walking.Call(server.overworld(),
+                Groves.near(server.overworld(), new BlockPos(x, -60, 0), 3).get(0), new BlockPos(x + 34, -60, 0),
+                pos -> true).refuses(why -> System.out.println("solid: it refuses: " + why)).go());
+        context.waitTicks(60);
+        int[] seen = new int[3];
+        double[] at = {0, 0};
+        context.getInput().holdKey(options -> options.keyUp);
+        for (int i = 0; i < 300; i++) {
+            context.waitTick();
+            if (i == 150) {
+                context.takeScreenshot("solid_" + species);
+            }
+            context.runOnClient(mc -> {
+                AABB box = mc.player.getBoundingBox();
+                seen[0] += Solid.any(mc.level, box.inflate(0.1)) ? 1 : 0;
+                seen[1] += Solid.any(mc.level, box.deflate(0.02)) ? 1 : 0;
+                for (var entity : mc.level.entitiesForRendering()) {
+                    if (entity instanceof MovingTree) {
+                        at[0] = entity.getX();
+                    }
+                }
+                at[1] = mc.player.getX();
+            });
+        }
+        context.getInput().releaseKey(options -> options.keyUp);
+        System.out.println("solid: " + species + " touched " + seen[0] + ", inside " + seen[1] + " of 300 ticks, tree at "
+                + at[0] + ", player at " + at[1]);
+        if (seen[0] < 20 || seen[1] > 0) {
+            throw new AssertionError(species + " does not stop a player");
+        }
+        for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> Moves.running()) > 0; i++) {
+            context.waitTicks(20);
+        }
+        world.getServer().runCommand("gamemode spectator @a");
     }
 
     private static void walks(ClientGameTestContext context, TestSingleplayerContext world, String species, int x,
@@ -121,7 +170,7 @@ public final class MovesClientGameTest implements FabricClientGameTest {
             if (near) {
                 double heart = context.computeOnClient(mc -> {
                     for (var entity : mc.level.entitiesForRendering()) {
-                        if (entity instanceof za.co.neroland.nerotrees.move.MovingTree) {
+                        if (entity instanceof MovingTree) {
                             return entity.getX();
                         }
                     }

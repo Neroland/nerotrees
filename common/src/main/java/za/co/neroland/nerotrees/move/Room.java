@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -27,6 +28,8 @@ final class Room implements Route.Ground {
     /** So many blocks of its crown are held against the world on the way. */
     private static final int SAMPLES = 72;
     private static final int WADES = 2;
+    /** So thick a floor has to be that is not of earth. */
+    private static final int FIRM = 3;
 
     private final ServerLevel level;
     private final BlockPos from;
@@ -157,8 +160,31 @@ final class Room implements Route.Ground {
             return null;
         }
         BlockPos heart = new BlockPos(x, y, z);
-        BlockState below = at(heart.below());
-        return below.is(ModTags.GROWS_ON) && fits(heart) ? heart : null;
+        return (soft(heart) || firm(heart)) && fits(heart) ? heart : null;
+    }
+
+    /** Whether the ground under it is some that trees grow on. */
+    boolean soft(BlockPos heart) {
+        BlockPos below = heart.below();
+        // Not where only its own roots are: they go with it.
+        return level.getBlockState(below).is(ModTags.GROWS_ON) && at(below).is(ModTags.GROWS_ON);
+    }
+
+    /** Whether it can stand there although nothing grows there: on rock, or on a floor with ground under it, never on a roof. */
+    private boolean firm(BlockPos heart) {
+        BlockPos below = heart.below();
+        BlockState ground = at(below);
+        if (ground.is(BlockTags.LOGS) || ground.getBlock() instanceof LivingBlock || ground.hasBlockEntity()
+                || !Handling.natural(ground) && !ground.isFaceSturdy(level, below, Direction.UP)) {
+            return false;
+        }
+        for (int deep = 2; deep <= FIRM; deep++) {
+            BlockPos pos = heart.below(deep);
+            if (!level.isOutsideBuildHeight(pos.getY()) && !blocks(pos, at(pos))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether all of its wood, everything it carries and nearly all of its leaves have room. */

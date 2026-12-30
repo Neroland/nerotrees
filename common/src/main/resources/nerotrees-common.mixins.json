@@ -8,8 +8,10 @@
     "AbstractFurnaceMenuMixin",
     "BlockMixin",
     "BlockStateMixin",
+    "EntityMixin",
     "ItemStackMixin",
     "LeavesBlockMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin"
   ],
   "client": [],

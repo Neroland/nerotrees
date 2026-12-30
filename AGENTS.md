@@ -7,7 +7,7 @@ elder, drink ore through their roots, bear food and get a face only as elders. I
 kitchens are NeroAgriculture's, item networks NeroLogistics', and energy and the HUD notification stack are Core's.
 Vanilla trees are never replaced.
 
-**Status: 1.0.1** (`mod_version`; Core pin 1.41.0): twelve species that grow
+**Status: 1.0.2** (`mod_version`; Core pin 1.41.1): twelve species that grow
 from a seed to an elder, each with its own wood, leaves, strands and Heart, and leaves that sway around the nearest trees.
 Telemetry is opt-out and goes to the NeroTrees Sentry project (EU).
 
@@ -32,6 +32,9 @@ Rules of the tree code:
   other mods (put their jars into the `mods` folder of the GameTest run).
 - **A tree that moves is in the journal** (`move/Journal`) from the first tick. The page of a fallen tree goes only once the world with its
   drops is saved (`Moves.saved`). What a walked tree stood on is in its data under `ground` and goes back with `Handling.heal`.
+- **A walking tree is solid** (`move/Solid`, through `EntityMixin`) on both sides, in the very shape that is drawn: `move/Legs` (pure)
+  says which block goes with which leg, and `client/MovingLook` and `Solid` both ask it. The client moves its own player, the server
+  everybody else. Run `:fabric:26.4.1:runClientGameTest` with `NEROTREES_MOVES=1` after a change there.
 - **The client draws only what can be seen.** `client/mesh/Veil` knows from which sides thick leaves cover a block, and `Detail`
   how much is drawn from how far; both hold for standing and for walking trees. A layer that moves slowly keeps its own `Canvas`.
 - **Enum orders are saved and sent.** `Stage`, `Mood` and `Diary.Event` are append only.
