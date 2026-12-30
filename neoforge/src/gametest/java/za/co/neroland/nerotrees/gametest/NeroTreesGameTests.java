@@ -36,6 +36,8 @@ public final class NeroTreesGameTests {
         FUNCTIONS.register("a_sapling_falls", () -> MoveTests::aSaplingFalls);
         FUNCTIONS.register("an_elm_walks_to_a_post", () -> MoveTests::anElmWalksToAPost);
         FUNCTIONS.register("a_walk_is_put_right", () -> MoveTests::aWalkIsPutRight);
+        FUNCTIONS.register("a_walking_tree_is_solid", () -> MoveTests::aWalkingTreeIsSolid);
+        FUNCTIONS.register("a_roof_is_no_place_for_a_tree", () -> MoveTests::aRoofIsNoPlaceForATree);
         FUNCTIONS.register("a_fall_is_put_right", () -> MoveTests::aFallIsPutRight);
         FUNCTIONS.register("a_trunk_leaves_a_slice", () -> RingTests::aTrunkLeavesASlice);
         FUNCTIONS.register("a_knot_whispers", () -> RingTests::aKnotWhispers);

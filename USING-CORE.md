@@ -6,7 +6,7 @@ reach NeroTrees only through Core's APIs and event buses, or through a sibling's
 
 ## Version pin and floor
 
-`nerolandcore_version` in `gradle.properties` (currently **1.41.0**) is the Core version NeroTrees compiles
+`nerolandcore_version` in `gradle.properties` (currently **1.41.1**) is the Core version NeroTrees compiles
 against. Every manifest derives its floor from it, so the loader refuses a Core older than the one NeroTrees
 was built against:
 

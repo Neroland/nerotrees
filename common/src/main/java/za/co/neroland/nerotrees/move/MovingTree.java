@@ -62,6 +62,9 @@ public class MovingTree extends Entity {
     private double clock = -1;
     private double before;
     private @Nullable Vec3 off;
+    private @Nullable Solid solid;
+    /** Client: it goes by its own clock, and nobody else moves it. */
+    private boolean follows;
 
     public MovingTree(EntityType<? extends MovingTree> type, Level level) {
         super(type, level);
@@ -161,6 +164,7 @@ public class MovingTree extends Entity {
 
     /** A client has been told what it is. */
     public void started(int age, Map<Integer, Vec3> riders) {
+        follows = true;
         if (clock < 0 || Math.abs(clock - age) > 10) {
             clock = age;
             before = age;
@@ -187,7 +191,40 @@ public class MovingTree extends Entity {
     }
     //?}
 
+    /** A client puts it where it is by its clock. */
+    public void goesTo(Vec3 at) {
+        follows = false;
+        setPos(at.x, at.y, at.z);
+        follows = true;
+    }
+
     // Both.
+
+    /** What of it nobody gets through; only on its way. */
+    public @Nullable Solid solid() {
+        return solid;
+    }
+
+    public void solid(@Nullable Solid now) {
+        solid = now;
+        if (now != null && !isRemoved()) {
+            Solid.add(this);
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        Solid.drop(this);
+    }
+
+    /** What the server says about its place now and then is a little late, and would make it jump. */
+    @Override
+    public void setPos(double x, double y, double z) {
+        if (!follows) {
+            super.setPos(x, y, z);
+        }
+    }
 
     @Override
     public void tick() {

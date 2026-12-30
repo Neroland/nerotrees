@@ -74,7 +74,7 @@ Only the leaves of the nearest trees move, and all trees together change a few b
 ## Good to know
 
 - **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and up), Forge (every version except 1.20.5) and Fabric.
-- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core) 1.41.0 or later, plus Fabric API on Fabric.
+- **Required:** [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core) 1.41.1 or later, plus Fabric API on Fabric.
 - **Multiplayer:** the server and every player need the mod.
 - **Trying it out:** in creative mode, operators can build a show of every tree, block and item with `/nerotrees gallery`.
 - **Modpacks are welcome.** No need to ask, just credit "NeroTrees by Neroland" and link this page and the [GitHub repository](https://github.com/Neroland/nerotrees).

@@ -33,4 +33,4 @@ stay as they are.
 ## Requirements
 
 - Minecraft 1.20 to 26.4.1 on NeoForge (1.20.2 and later), Forge (all but 1.20.5) or Fabric with Fabric API.
-- Neroland Core 1.41.0 or later. No other mod is needed.
+- Neroland Core 1.41.1 or later. No other mod is needed.
